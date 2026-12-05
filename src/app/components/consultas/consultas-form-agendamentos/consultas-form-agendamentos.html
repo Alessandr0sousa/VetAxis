@@ -1,0 +1,263 @@
+<section class="page">
+  <header class="page-header">
+    <div class="page-header-main">
+      <h4 class="screen-title">{{ titulo }}</h4>
+      <p class="page-subtitle">Escolha o veterinário, o dia disponível na escala e o horário.</p>
+    </div>
+    <div class="page-header-actions">
+      <button type="button" class="btn btn-outline-secondary" (click)="cancelarAgendamento()">
+        <i class="fa-solid fa-arrow-left me-1"></i> Voltar
+      </button>
+    </div>
+  </header>
+
+  <div class="agendamento-layout">
+    <form class="card" [formGroup]="form" (ngSubmit)="salvarAgendamento()" novalidate>
+      <div class="card-body">
+        @if (semDadosProfissionais) {
+          <div class="aviso-dados-profissionais" role="alert">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div>
+              <span>{{ msgSemDados }} Depois disso, saia e entre de novo no sistema.</span>
+              <button type="button" class="btn btn-sm btn-outline-secondary mt-2 d-block" (click)="sairEEntrarDeNovo()">
+                <i class="fa-solid fa-right-from-bracket me-1"></i> Sair e entrar de novo
+              </button>
+            </div>
+          </div>
+        }
+        <div class="row">
+          <div class="col-12 col-md-6 form-field">
+            <label for="veterinario" class="form-label">Veterinário *</label>
+            <!-- O autônomo agenda sempre para si mesmo: campo somente leitura. -->
+            <input
+              id="veterinario"
+              class="formControl"
+              [attr.list]="ehAutonomo ? null : 'vetOptions'"
+              formControlName="veterinarioNome"
+              [placeholder]="ehAutonomo ? 'Você' : 'Selecione o veterinário'"
+              [readOnly]="ehAutonomo"
+              autocomplete="off"
+              (change)="onChangeSelecionado($event, 'vet')"
+            />
+            <datalist id="vetOptions">
+              @for (v of vets(); track v.id) {
+                <option [value]="v.nome"></option>
+              }
+            </datalist>
+            @if (form.get('veterinario')?.invalid && form.get('veterinario')?.touched) {
+              <div class="field-error">Selecione um veterinário válido da lista.</div>
+            }
+          </div>
+
+          <div class="col-12 col-md-6 form-field">
+            <label for="petNome" class="form-label">Pet *</label>
+            <input
+              id="petNome"
+              class="formControl"
+              list="petOptions"
+              formControlName="petNome"
+              placeholder="Selecione o pet"
+              autocomplete="off"
+              (change)="onChangeSelecionado($event, 'pet')"
+            />
+            <datalist id="petOptions">
+              @for (p of pets(); track p.id) {
+                <option [value]="p.nome">{{ p.cliente?.nome }}</option>
+              }
+            </datalist>
+            @if (form.get('pet')?.invalid && form.get('pet')?.touched) {
+              <div class="field-error">Selecione um pet válido da lista.</div>
+            }
+          </div>
+
+          <div class="col-6 col-md-4 form-field">
+            <label for="dia" class="form-label">Dia *</label>
+            <input id="dia" type="text" class="formControl" formControlName="dia" readonly placeholder="Use o calendário" />
+            @if (form.get('dia')?.invalid && form.get('dia')?.touched) {
+              <div class="field-error">Selecione um dia no calendário.</div>
+            }
+          </div>
+
+          <div class="col-6 col-md-4 form-field">
+            <label for="peso" class="form-label">Peso (kg)</label>
+            <input id="peso" type="number" class="formControl" formControlName="peso" min="0" step="0.1" />
+            @if (form.get('peso')?.invalid && form.get('peso')?.touched) {
+              <div class="field-error">Peso deve ser um valor positivo.</div>
+            }
+          </div>
+
+          <div class="col-12 col-md-4 form-field justify-content-end">
+            <div class="form-check form-switch mt-md-4">
+              <input id="isRetorno" type="checkbox" role="switch" class="form-check-input" formControlName="isRetorno" />
+              <label for="isRetorno" class="form-check-label">Retorno</label>
+            </div>
+          </div>
+
+          <div class="col-12 form-field">
+            <span class="form-label">Horário *</span>
+            @if (horariosDisponiveis().length > 0) {
+              <div class="horarios" role="radiogroup" aria-label="Horários disponíveis">
+                @for (h of horariosDisponiveis(); track h.horario) {
+                  <div class="horario-option" [class.horario-agendado]="h.agendado" [attr.title]="h.agendado ? 'Ocupado' : null">
+                    <input
+                      type="radio"
+                      [value]="h.horario"
+                      formControlName="horario"
+                      id="horario-{{ h.horario }}"
+                      [attr.aria-disabled]="h.agendado ? 'true' : null"
+                      (click)="onHorarioClick($event, h)"
+                    />
+                    <label for="horario-{{ h.horario }}">{{ h.horario }}</label>
+                  </div>
+                }
+              </div>
+              <small class="text-muted"><span class="legenda-ocupado"></span> Ocupado</small>
+            } @else if (semHorariosHoje()) {
+              <p class="text-muted small mb-0">
+                <i class="fa-solid fa-clock"></i>
+                Sem horários disponíveis hoje. Escolha outro dia no calendário.
+              </p>
+            } @else {
+              <p class="text-muted small mb-0">
+                <i class="fa-solid fa-circle-info"></i>
+                Selecione um veterinário e um dia disponível no calendário para ver os horários.
+              </p>
+            }
+            @if (form.get('horario')?.invalid && form.get('horario')?.touched) {
+              <div class="field-error">Selecione um horário.</div>
+            }
+          </div>
+
+          @switch (tipoAgendamento) {
+            @case (tipoAgendamentoEnum.EXAME) {
+              <ng-container formGroupName="exame">
+                <div class="col-12 col-md-6 form-field">
+                  <label for="exame-tipo" class="form-label">Tipo de exame *</label>
+                  <input id="exame-tipo" class="formControl" formControlName="tipo" />
+                </div>
+                <div class="col-12 col-md-6 form-field">
+                  <label for="exame-material" class="form-label">Material coletado *</label>
+                  <input id="exame-material" class="formControl" formControlName="materialColetado" />
+                </div>
+                <div class="col-12 form-field">
+                  <label for="exame-descricao" class="form-label">Descrição *</label>
+                  <textarea id="exame-descricao" rows="2" class="formControl" formControlName="descricao"></textarea>
+                </div>
+              </ng-container>
+            }
+            @case (tipoAgendamentoEnum.CIRURGIA) {
+              <ng-container formGroupName="cirurgia">
+                <div class="col-12 col-md-6 form-field">
+                  <label for="cirurgia-tipo" class="form-label">Tipo de cirurgia *</label>
+                  <input id="cirurgia-tipo" class="formControl" formControlName="tipo" />
+                </div>
+                <div class="col-12 col-md-6 form-field">
+                  <label for="cirurgia-protocolo" class="form-label">Protocolo de anestesia *</label>
+                  <input id="cirurgia-protocolo" class="formControl" formControlName="protocoloAnestesia" />
+                </div>
+                <div class="col-12 form-field">
+                  <label for="cirurgia-descricao" class="form-label">Descrição *</label>
+                  <textarea id="cirurgia-descricao" rows="2" class="formControl" formControlName="descricao"></textarea>
+                </div>
+                <div class="col-12">
+                  <div class="form-check form-switch">
+                    <input id="cirurgia-internamento" type="checkbox" role="switch" class="form-check-input" formControlName="internamento" />
+                    <label for="cirurgia-internamento" class="form-check-label">Requer internamento</label>
+                  </div>
+                </div>
+              </ng-container>
+            }
+            @case (tipoAgendamentoEnum.VACINA) {
+              <ng-container formGroupName="vacina">
+                <div class="col-12 col-md-8 form-field">
+                  <label for="vacina-estoque" class="form-label">Vacina do estoque</label>
+                  <select
+                    id="vacina-estoque"
+                    class="formControl"
+                    (change)="onVacinaEstoqueChange($any($event.target).value)"
+                  >
+                    <option value="" [selected]="!vacinaEstoqueId()">Não usar o estoque (informar manualmente)</option>
+                    @for (v of vacinasEstoque(); track v.id) {
+                      <option [value]="v.id" [selected]="v.id === vacinaEstoqueId()">{{ rotuloVacinaEstoque(v) }}</option>
+                    }
+                    @if (vacinaEstoqueId() && !vacinaEstoque()) {
+                      <option [value]="vacinaEstoqueId()" selected>{{ form.get('vacina.nome')?.value || 'Item atual' }} (inativo)</option>
+                    }
+                  </select>
+                  <small class="text-muted">A baixa no estoque acontece quando a vacina é aplicada.</small>
+                </div>
+                @if (vacinaEstoqueId()) {
+                  <div class="col-12 col-md-4 form-field">
+                    <label for="vacina-dose-qtd" class="form-label">
+                      Sai por aplicação{{ vacinaEstoque() ? ' (' + vacinaEstoque()!.unidade + ')' : '' }} *
+                    </label>
+                    <input id="vacina-dose-qtd" type="number" class="formControl" formControlName="doseQuantidade" min="0" step="0.001" />
+                  </div>
+                }
+                <div class="col-12 col-md-4 form-field">
+                  <label for="vacina-tipo" class="form-label">Tipo de vacina *</label>
+                  <input id="vacina-tipo" class="formControl" formControlName="tipo" placeholder="Ex.: V10, antirrábica" />
+                </div>
+                <div class="col-12 col-md-4 form-field">
+                  <label for="vacina-nome" class="form-label">Nome *</label>
+                  <input id="vacina-nome" class="formControl" formControlName="nome" [readOnly]="!!vacinaEstoqueId()" />
+                </div>
+                <div class="col-12 col-md-4 form-field">
+                  <label for="vacina-dose" class="form-label">Dose *</label>
+                  <input id="vacina-dose" class="formControl" formControlName="dose" placeholder="Ex.: 1ª dose, reforço" />
+                </div>
+                @if (vacinaEstoqueId()) {
+                  <div class="col-12">
+                    <p class="vacina-estoque-info">
+                      <i class="fa-solid fa-box-open"></i>
+                      Fabricante: {{ form.get('vacina.fabricante')?.value || '—' }} · Lote:
+                      {{ form.get('vacina.lote')?.value || '—' }} · Validade: {{ form.get('vacina.dataValidade')?.value || '—' }}
+                      @if (vacinaEstoque(); as item) {
+                        · Saldo: {{ item.saldoDescricao || item.quantidade + ' ' + item.unidade }}
+                      }
+                    </p>
+                  </div>
+                }
+              </ng-container>
+            }
+            @default {
+              <div class="col-12 form-field" formGroupName="consulta">
+                <label for="anamnese" class="form-label">Anamnese / motivo *</label>
+                <textarea id="anamnese" rows="3" class="formControl" formControlName="anamnese"></textarea>
+                @if (form.get('consulta.anamnese')?.invalid && form.get('consulta.anamnese')?.touched) {
+                  <div class="field-error">Descreva o motivo com pelo menos 10 caracteres.</div>
+                }
+              </div>
+            }
+          }
+
+          <div class="col-12">
+            <app-anexos-upload [agendamentoId]="dto?.id" formControlName="anexos"></app-anexos-upload>
+          </div>
+        </div>
+      </div>
+
+      <footer class="card-footer form-actions">
+        <button type="button" class="btn btn-outline-secondary" (click)="cancelarAgendamento()">Descartar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="salvando() || semDadosProfissionais">
+          @if (salvando()) {
+            <span class="spinner-border spinner-border-sm me-1"></span>
+          }
+          {{ dto?.id ? 'Salvar alterações' : 'Agendar' }}
+        </button>
+      </footer>
+    </form>
+
+    <aside class="agendamento-aside">
+      <div class="card">
+        <div class="card-body p-2">
+          <app-agenda-calendario
+            [diasHabilitados]="diasHabilitados()"
+            (diaSelecionado)="onDiaSelecionado($event)"
+          ></app-agenda-calendario>
+        </div>
+      </div>
+      <app-consultas-list [diaSelected]="diaSelected"></app-consultas-list>
+    </aside>
+  </div>
+</section>

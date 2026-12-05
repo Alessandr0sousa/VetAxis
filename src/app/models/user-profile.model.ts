@@ -1,0 +1,16 @@
+export interface UserProfile {
+  /** Ausente em sessões salvas antes do backend enviar o id. */
+  id?: number;
+  nome: string;
+  login: string;
+  role: string;
+  /** No autônomo é a clínica pessoal dele. */
+  clinicaId: number;
+  clinicaNome: string | null;
+  /** Veterinário autônomo: ADMIN da clínica pessoal, sem veterinários/funcionários/cirurgias/internações. */
+  autonomo?: boolean;
+  /** Cadastro profissional do autônomo; só é atualizado no próximo login. */
+  veterinarioId?: number | null;
+  /** Data URL do logo da clínica (ou null). */
+  clinicaLogo: string | null;
+}

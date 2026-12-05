@@ -1,1 +1,280 @@
-<p>usuarios works!</p>
+<section class="page">
+  @if (formAberto()) {
+    <form class="card form-card" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <div class="card-header form-card-header">
+        <h4 class="screen-title mb-0">{{ editando() ? 'Editar usuário' : 'Novo usuário' }}</h4>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="fecharForm()">
+          <i class="fa-solid fa-arrow-left me-1"></i> Voltar
+        </button>
+      </div>
+
+      <div class="card-body">
+        @if (editando()?.autonomo && !editando()?.veterinario) {
+          <div class="aviso-proprio aviso-alerta">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Complete os dados profissionais: sem CPF e CRMV, este veterinário não aparece no select de veterinário da agenda.
+          </div>
+        }
+
+        @if (ehProprioUsuario()) {
+          <div class="aviso-proprio">
+            <i class="fa-solid fa-circle-info"></i>
+            Você está editando o seu próprio usuário: clínica, perfil e situação não podem ser alterados.
+          </div>
+        }
+
+        <div class="row">
+          <div class="col-12 col-md-6 form-field">
+            <label for="nome" class="form-label">Nome *</label>
+            <input id="nome" class="formControl" formControlName="nome" maxlength="200" autocomplete="off" />
+            @if (erro('nome'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+
+          <div class="col-12 col-md-6 form-field">
+            <label for="login" class="form-label">Login (e-mail) *</label>
+            <input id="login" type="email" class="formControl" formControlName="login" maxlength="100" autocomplete="off" />
+            @if (erro('login'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+
+          <div class="col-12 col-md-6 form-field">
+            <label for="clinicaId" class="form-label">Clínica *</label>
+            <select id="clinicaId" class="form-select" formControlName="clinicaId">
+              <option [ngValue]="null" disabled>Selecione a clínica</option>
+              <!-- Usuário de clínica não vira autônomo por edição: é preciso cadastrar um novo. -->
+              <option [ngValue]="semClinica" [disabled]="!!editando() && !editando()?.autonomo">Nenhuma (veterinário autônomo)</option>
+              @for (c of clinicas(); track c.id) {
+                <option [ngValue]="c.id">{{ c.nome }}{{ c.ativo ? '' : ' (inativa)' }}</option>
+              }
+            </select>
+            @if (erro('clinicaId'); as msg) { <div class="field-error">{{ msg }}</div> }
+            @if (form.hasError('autonomoSoVeterinario')) {
+              <div class="field-error">Só o perfil Veterinário pode ficar sem clínica (autônomo).</div>
+            }
+          </div>
+
+          <div class="col-12 col-md-6 form-field">
+            <label for="role" class="form-label">Perfil *</label>
+            <select id="role" class="form-select" formControlName="role">
+              @for (r of roles; track r.valor) {
+                <option [value]="r.valor">{{ r.label }}</option>
+              }
+            </select>
+            @if (erro('role'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+
+          <div class="col-12 form-field">
+            <div class="form-check form-switch">
+              <input id="ativo" type="checkbox" role="switch" class="form-check-input" formControlName="ativo" />
+              <label for="ativo" class="form-check-label">
+                Usuário ativo <small class="text-muted">(inativos não conseguem entrar)</small>
+              </label>
+            </div>
+          </div>
+
+          @if (ehAutonomoNoForm()) {
+            <div class="col-12" formGroupName="veterinario">
+              <h6 class="secao-form">Dados profissionais</h6>
+              <p class="text-muted small mb-2">
+                Se o CPF e o CRMV já forem de um veterinário cadastrado, o cadastro existente é vinculado a este usuário.
+              </p>
+              <div class="row">
+                <div class="col-12 col-md-4 form-field">
+                  <label for="vetCpf" class="form-label">CPF *</label>
+                  <input id="vetCpf" class="formControl" formControlName="cpf" inputmode="numeric" placeholder="000.000.000-00" />
+                  @if (erro('veterinario.cpf'); as msg) { <div class="field-error">{{ msg }}</div> }
+                </div>
+                <div class="col-12 col-md-4 form-field">
+                  <label for="vetCrmv" class="form-label">CRMV *</label>
+                  <input id="vetCrmv" class="formControl text-uppercase" formControlName="crmv" placeholder="SP-12345" />
+                  @if (erro('veterinario.crmv'); as msg) { <div class="field-error">{{ msg }}</div> }
+                </div>
+                <div class="col-12 col-md-4 form-field">
+                  <label for="vetTelefone" class="form-label">Telefone *</label>
+                  <input id="vetTelefone" class="formControl" formControlName="telefone" inputmode="tel" placeholder="(00) 00000-0000" />
+                  @if (erro('veterinario.telefone'); as msg) { <div class="field-error">{{ msg }}</div> }
+                </div>
+                <div class="col-12 col-md-6 form-field">
+                  <label for="vetEmail" class="form-label">E-mail profissional *</label>
+                  <input id="vetEmail" type="email" class="formControl" formControlName="email" />
+                  @if (erro('veterinario.email'); as msg) { <div class="field-error">{{ msg }}</div> }
+                </div>
+                <div class="col-12 col-md-6 form-field">
+                  <label for="vetEspecialidade" class="form-label">Especialidade *</label>
+                  <input id="vetEspecialidade" class="formControl" formControlName="especialidade" list="usuarios-especialidades" />
+                  <datalist id="usuarios-especialidades">
+                    @for (e of especialidades; track e) { <option [value]="e"></option> }
+                  </datalist>
+                  @if (erro('veterinario.especialidade'); as msg) { <div class="field-error">{{ msg }}</div> }
+                </div>
+                @if (erro('veterinario'); as msg) { <div class="col-12 field-error">{{ msg }}</div> }
+              </div>
+            </div>
+          }
+
+          <div class="col-12 col-md-6 form-field">
+            <label for="password" class="form-label">Senha {{ editando() ? '' : '*' }}</label>
+            <input
+              id="password"
+              type="password"
+              class="formControl"
+              formControlName="password"
+              autocomplete="new-password"
+              [placeholder]="editando() ? 'Deixe em branco para manter a atual' : 'Mínimo de ' + senhaMin + ' caracteres'"
+            />
+            @if (erro('password'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+
+          <div class="col-12 col-md-6 form-field">
+            <label for="confirmacao" class="form-label">Confirmar senha</label>
+            <input id="confirmacao" type="password" class="formControl" formControlName="confirmacao" autocomplete="new-password" />
+            @if (form.hasError('senhasDiferentes') && form.controls.confirmacao.touched) {
+              <div class="field-error">As senhas não coincidem.</div>
+            }
+          </div>
+
+          <div class="col-12 form-actions justify-content-end">
+            <button type="button" class="btn btn-outline-secondary" (click)="fecharForm()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="salvando()">
+              @if (salvando()) {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+              } @else {
+                <i class="fa-solid fa-floppy-disk me-1"></i>
+              }
+              {{ editando() ? 'Salvar alterações' : 'Cadastrar' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  } @else {
+    <header class="page-header">
+      <div class="page-header-main">
+        <h4 class="screen-title">Usuários</h4>
+        <p class="page-subtitle">{{ totalElementos() }} usuário(s) com acesso ao sistema</p>
+      </div>
+      <div class="page-header-actions">
+        <button type="button" class="btn btn-primary" (click)="novo()">
+          <i class="fa-solid fa-user-plus me-1"></i> Novo usuário
+        </button>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="card-header filtros">
+        <div class="search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="search"
+            class="formControl"
+            placeholder="Buscar por nome ou login..."
+            aria-label="Buscar usuários"
+            [value]="termo()"
+            (input)="onBusca($any($event.target).value)"
+          />
+        </div>
+        <select class="form-select" aria-label="Filtrar por clínica" (change)="onFiltroClinica($any($event.target).value)">
+          <option value="">Todas as clínicas</option>
+          @for (c of clinicas(); track c.id) {
+            <option [value]="c.id" [selected]="c.id === filtroClinica()">{{ c.nome }}</option>
+          }
+        </select>
+        <select class="form-select" aria-label="Filtrar por perfil" [value]="filtroRole()" (change)="onFiltroRole($any($event.target).value)">
+          <option value="">Todos os perfis</option>
+          @for (r of roles; track r.valor) {
+            <option [value]="r.valor">{{ r.label }}</option>
+          }
+        </select>
+        <select class="form-select" aria-label="Filtrar por situação" [value]="filtroAtivo()" (change)="onFiltroAtivo($any($event.target).value)">
+          <option value="">Todas as situações</option>
+          <option value="true">Ativos</option>
+          <option value="false">Inativos</option>
+        </select>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Login</th>
+              <th>Clínica</th>
+              <th>Perfil</th>
+              <th>Situação</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (carregando()) {
+              <tr>
+                <td colspan="6" class="empty-state">
+                  <div class="spinner-border spinner-border-sm text-secondary" role="status"></div> Carregando...
+                </td>
+              </tr>
+            } @else {
+              @for (u of usuarios(); track u.id) {
+                <tr>
+                  <td>
+                    {{ u.nome }}
+                    @if (ehUsuarioLogado(u)) { <span class="voce">você</span> }
+                  </td>
+                  <td class="text-muted">{{ u.login }}</td>
+                  <td>
+                    @if (u.autonomo) {
+                      <span class="text-muted fst-italic">Autônomo</span>
+                      @if (!u.veterinario) {
+                        <div><span class="badge-pendente" title="Sem CPF/CRMV ele não aparece no select de veterinário da agenda">Complete os dados profissionais</span></div>
+                      }
+                    } @else {
+                      {{ u.clinicaNome || '—' }}
+                    }
+                  </td>
+                  <td><span class="role-badge" [class]="'role-' + u.role.toLowerCase()">{{ roleLabel(u.role) }}</span></td>
+                  <td>
+                    <span class="status-chip" [class]="u.ativo ? 'status-confirmado' : 'status-cancelado'">
+                      {{ u.ativo ? 'Ativo' : 'Inativo' }}
+                    </span>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-sm btn-icon" title="Editar" aria-label="Editar" (click)="editar(u)">
+                      <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-icon btn-icon-danger"
+                      [title]="ehUsuarioLogado(u) ? 'Você não pode excluir o próprio usuário' : 'Excluir'"
+                      aria-label="Excluir"
+                      [disabled]="ehUsuarioLogado(u)"
+                      (click)="excluir(u)"
+                    >
+                      <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="empty-state">
+                    <i class="fa-regular fa-folder-open"></i> Nenhum usuário encontrado.
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPaginas() > 1) {
+        <footer class="card-footer paginacao">
+          <span class="text-muted small">Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaPagina(pagina() - 1)" [disabled]="pagina() === 0" title="Anterior">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1" title="Próxima">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </footer>
+      }
+    </div>
+  }
+</section>

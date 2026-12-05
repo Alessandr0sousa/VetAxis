@@ -1,0 +1,106 @@
+<section class="page">
+  @if (formVisible()) {
+    <ng-container #formContainer></ng-container>
+  } @else {
+    <header class="page-header">
+      <div class="page-header-main">
+        <h4 class="screen-title">{{ title }}</h4>
+        <p class="page-subtitle">{{ totalElements() }} registro(s) cadastrado(s)</p>
+      </div>
+      <div class="page-header-actions">
+        <button type="button" class="btn btn-primary" (click)="abrirForm()">
+          <i [class]="iconAdd + ' me-1'"></i> Novo {{ itemLabel }}
+        </button>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="card-header list-toolbar">
+        <div class="search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="search"
+            class="formControl"
+            [ngModel]="filtro()"
+            (ngModelChange)="filtro.set($event)"
+            placeholder="Filtrar nesta página..."
+            aria-label="Filtrar registros"
+          />
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              @for (col of columns; track col.header) {
+                <th [class.text-end]="!!col.actions">{{ col.header }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @if (carregando()) {
+              <tr>
+                <td [attr.colspan]="columns.length" class="empty-state">
+                  <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+                  Carregando...
+                </td>
+              </tr>
+            } @else {
+              @for (row of filtrados(); track row.id) {
+                <tr>
+                  @for (col of columns; track col.header) {
+                    @if (col.actions) {
+                      <td class="text-end text-nowrap">
+                        @for (acao of acoesVisiveis(col.actions); track acao.title) {
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-icon"
+                            [title]="acao.title"
+                            [attr.aria-label]="acao.title"
+                            (click)="executarAcao(acao, row)"
+                          >
+                            <i [class]="acao.icon"></i>
+                          </button>
+                        }
+                      </td>
+                    } @else {
+                      <td class="cell">{{ valorCelula(row, col) ?? '—' }}</td>
+                    }
+                  }
+                </tr>
+              } @empty {
+                <tr>
+                  <td [attr.colspan]="columns.length" class="empty-state">
+                    <i class="fa-regular fa-folder-open"></i>
+                    {{ filtro() ? 'Nenhum registro corresponde ao filtro.' : 'Nenhum registro cadastrado.' }}
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPages() > 1) {
+        <footer class="card-footer pagination-bar">
+          <span class="text-muted small">Página {{ currentPage() + 1 }} de {{ totalPages() }}</span>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaPagina(0)" [disabled]="currentPage() === 0" title="Primeira">
+              <i class="fa-solid fa-angles-left"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaPagina(currentPage() - 1)" [disabled]="currentPage() === 0" title="Anterior">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaPagina(currentPage() + 1)" [disabled]="currentPage() >= totalPages() - 1" title="Próxima">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaPagina(totalPages() - 1)" [disabled]="currentPage() >= totalPages() - 1" title="Última">
+              <i class="fa-solid fa-angles-right"></i>
+            </button>
+          </div>
+        </footer>
+      }
+    </div>
+  }
+</section>

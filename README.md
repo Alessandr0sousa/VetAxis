@@ -1,10 +1,6 @@
-<<<<<<< HEAD
 ## 🚀 Visão Geral
 O **VetAxis** é uma aplicação desenvolvida em **Angular 20** com foco em gestão veterinária.  
 Ela oferece um **menu lateral responsivo** que se adapta ao tamanho da tela e integra diferentes módulos da clínica, como **dashboard, agenda, internações, estoque e financeiro**.
-=======
-# vetaxis
->>>>>>> db8aad3 (Primeiro commit: projeto VetAxis)
 
 ---
 
@@ -47,9 +43,14 @@ src/
 - **Agenda de cirurgias e exames** com calendário interativo.  
 - **Gestão de pets**: formulário de cadastro e lista de pets vinculados aos clientes.  
 - **Internações**: controle de pacientes internados.  
-- **Estoque**: gerenciamento de medicamentos e insumos.  
+- **Estoque**: gerenciamento de medicamentos e insumos, com baixa automática nos atendimentos (veja abaixo).  
 - **Financeiro**: controle de receitas e despesas.  
 - **Autenticação**: login seguro com JWT.  
+
+### Estoque nos atendimentos
+- **Vacinas**: no agendamento e na aplicação, a vacina pode ser escolhida do estoque (medicamentos ativos de categoria *Vacina*). O front envia `estoqueItemId` e `doseQuantidade` (quanto sai por aplicação, na unidade de uso do item). Nome, fabricante, lote e validade vêm do item e ficam somente leitura. A baixa acontece quando a vacina é aplicada; vacinas sem item continuam sendo informadas à mão.
+- **Consultas**: no atendimento, o bloco *Medicamentos usados* envia `medicamentos: [{ itemId, quantidade, emEmbalagens }]` com o **total** usado. O backend lança só a diferença. O campo só é enviado se o bloco foi alterado; ao editar, a lista vem de `insumos` (origem `CONSULTA`, na unidade de uso).
+- Erros de estoque (ex.: saldo insuficiente) chegam como 400 com `message` e são exibidos no alerta.
 
 ---
 

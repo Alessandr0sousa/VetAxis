@@ -1,1 +1,32 @@
-<p>exames works!</p>
+@switch (modo()) {
+  @case ('atendimento') {
+    @if (selecionado(); as item) {
+      <section class="page">
+        <app-pet-resumo [pet]="item.pet" titulo="Atendimento de Exame"></app-pet-resumo>
+        <div class="card">
+          <app-exame-form
+            [agendamento]="item"
+            (cancelar)="voltarParaLista()"
+            (atendimentoConcluido)="concluir($event)"
+          ></app-exame-form>
+        </div>
+      </section>
+    }
+  }
+  @case ('agendar') {
+    <app-consultas-form-agendamentos
+      [tipoAgendamento]="tipo"
+      (cancelar)="voltarParaLista()"
+    ></app-consultas-form-agendamentos>
+  }
+  @default {
+    <app-agendamentos-do-dia
+      [tipo]="tipo"
+      titulo="Exames"
+      icone="fa-solid fa-vials"
+      textoVazio="Nenhum exame agendado para este dia."
+      (agendar)="agendar()"
+      (iniciar)="iniciar($event)"
+    ></app-agendamentos-do-dia>
+  }
+}

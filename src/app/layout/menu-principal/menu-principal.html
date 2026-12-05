@@ -1,0 +1,56 @@
+<nav class="sidebar" [class.collapsed]="layout.sidebarCollapsed()" aria-label="Menu principal">
+  <ul class="menu">
+    @for (item of itens; track item.label) {
+      <li>
+        @if (item.children) {
+          <button
+            type="button"
+            class="menu-link"
+            [class.group-active]="grupoAtivo(item)"
+            (click)="alternarGrupo(item.label)"
+            [attr.aria-expanded]="estaExpandido(item.label)"
+            [title]="item.label"
+          >
+            <i [class]="item.icon + ' menu-icon'"></i>
+            <span class="menu-label">{{ item.label }}</span>
+            <i class="fa-solid fa-chevron-down menu-chevron" [class.rotate]="estaExpandido(item.label)"></i>
+          </button>
+
+          @if (estaExpandido(item.label) && !layout.sidebarCollapsed()) {
+            <ul class="submenu">
+              @for (child of item.children; track child.label) {
+                <li>
+                  <a
+                    class="menu-link"
+                    [routerLink]="child.routerLink"
+                    routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: true }"
+                    [title]="child.label"
+                  >
+                    <i [class]="child.icon + ' menu-icon'"></i>
+                    <span class="menu-label">{{ child.label }}</span>
+                    @if (child.emBreve) {
+                      <span class="em-breve">em breve</span>
+                    }
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        } @else {
+          <a
+            class="menu-link"
+            [routerLink]="item.routerLink"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            [title]="item.label"
+          >
+            <i [class]="item.icon + ' menu-icon'"></i>
+            <span class="menu-label">{{ item.label }}</span>
+          </a>
+        }
+      </li>
+    }
+  </ul>
+  <footer class="sidebar-footer">VetAxis</footer>
+</nav>

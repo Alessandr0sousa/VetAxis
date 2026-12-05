@@ -1,0 +1,202 @@
+/* Os estilos de lista/tabela vêm de ../configuracoes/usuarios/usuarios.scss (ver styleUrls). */
+
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.resumo-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  text-align: left;
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-radius-md);
+  background: var(--va-surface);
+  box-shadow: var(--va-shadow-sm);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    border-color: var(--va-primary);
+  }
+
+  &.ativo {
+    border-color: var(--va-primary);
+    box-shadow: 0 0 0 2px var(--va-primary-soft);
+  }
+
+  strong {
+    display: block;
+    font-size: 1.35rem;
+    line-height: 1.1;
+    color: var(--va-text);
+  }
+}
+
+.resumo-texto {
+  font-size: 0.8rem;
+  color: var(--va-text-muted);
+}
+
+.resumo-icone {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 1rem;
+
+  &.azul { background: #dbeafe; color: #1e40af; }
+  &.laranja { background: #ffedd5; color: #c2410c; }
+  &.amarelo { background: #fef3c7; color: #92400e; }
+  &.vermelho { background: #fee2e2; color: #b91c1c; }
+}
+
+.item-nome {
+  font-weight: 600;
+}
+
+tr.inativo td {
+  opacity: 0.6;
+}
+
+.badge-estoque {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #f1f5f9;
+  color: #475569;
+
+  td > div > & {
+    margin-left: 0;
+    margin-top: 0.2rem;
+  }
+
+  &.laranja { background: #ffedd5; color: #c2410c; }
+  &.amarelo { background: #fef3c7; color: #92400e; }
+  &.vermelho { background: #fee2e2; color: #b91c1c; }
+  &.roxo { background: #ede9fe; color: #5b21b6; }
+  &.cinza { background: #e2e8f0; color: #475569; }
+  &.mov-entrada { background: #d1fae5; color: #065f46; margin: 0; }
+  &.mov-saida { background: #ffedd5; color: #c2410c; margin: 0; }
+  &.mov-ajuste { background: #dbeafe; color: #1e40af; margin: 0; }
+}
+
+.btn-icon-success:hover:not(:disabled) { color: #059669 !important; }
+.btn-icon-warning:hover:not(:disabled) { color: #c2410c !important; }
+
+.secao {
+  margin: 1.25rem 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--va-border);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--va-text-muted);
+
+  &:first-child { margin-top: 0; }
+}
+
+.form-actions {
+  margin-top: 1.25rem;
+}
+
+.modal-sm-plus {
+  max-width: 460px !important;
+}
+
+.saldo {
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--va-radius-sm);
+  background: var(--va-surface-soft);
+}
+
+.modal-dialog,
+.modal-content {
+  pointer-events: auto;
+}
+
+.dica-embalagem {
+  align-self: flex-start;
+  margin-top: 1.9rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--va-primary-soft);
+  color: var(--va-primary-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.unidade-toggle .btn {
+  min-width: 52px;
+}
+
+.hist-filtros {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--va-border);
+
+  .form-select {
+    width: auto;
+  }
+}
+
+.motivo-perda {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.rel-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  .formControl {
+    width: auto;
+  }
+}
+
+.rel-totais {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.rel-total {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-radius-sm);
+  background: var(--va-surface-soft);
+
+  strong { font-size: 1.2rem; line-height: 1.1; }
+  span { font-size: 0.82rem; }
+  small { color: var(--va-text-muted); font-size: 0.72rem; }
+
+  &.perda {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+}
+
+tr.linha-perda td {
+  background: #fef2f2;
+  color: #991b1b;
+}

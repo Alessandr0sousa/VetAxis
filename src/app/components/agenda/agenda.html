@@ -1,1 +1,107 @@
-<p>agenda works!</p>
+@if (formTipo(); as tipo) {
+  <app-consultas-form-agendamentos
+    [tipoAgendamento]="tipo"
+    [dto]="formDto()"
+    [petInicial]="petInicial()"
+    (cancelar)="fecharFormulario()"
+  ></app-consultas-form-agendamentos>
+} @else {
+  <section class="page">
+    <header class="page-header">
+      <div class="page-header-main">
+        <h4 class="screen-title">Agenda</h4>
+        <p class="page-subtitle text-capitalize">{{ diaFormatado() }}</p>
+      </div>
+      <div class="page-header-actions">
+        <div class="btn-group" role="group" aria-label="Navegação de datas">
+          <button type="button" class="btn btn-outline-secondary" (click)="mudarDia(-1)" title="Dia anterior">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button type="button" class="btn btn-outline-secondary" (click)="irParaHoje()" [disabled]="ehHoje()">Hoje</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="mudarDia(1)" title="Próximo dia">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="novo-agendamento" aria-label="Novo agendamento">
+      @for (secao of secoes; track secao.tipo) {
+        <button type="button" class="novo-card" [class]="'cor-' + secao.cor" (click)="novoAgendamento(secao.tipo)">
+          <span class="novo-icone"><i [class]="secao.icone"></i></span>
+          <span>
+            <strong>Agendar {{ secao.titulo.slice(0, -1).toLowerCase() }}</strong>
+            <small>{{ porTipo().get(secao.tipo)?.length ?? 0 }} no dia</small>
+          </span>
+          <i class="fa-solid fa-plus ms-auto"></i>
+        </button>
+      }
+    </section>
+
+    @if (carregando()) {
+      <div class="empty-state">
+        <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+        Carregando agendamentos...
+      </div>
+    } @else if (agendamentos().length === 0) {
+      <div class="empty-state">
+        <i class="fa-regular fa-calendar"></i>
+        Nenhum agendamento para este dia.
+      </div>
+    } @else {
+      <div class="agenda-colunas">
+        @for (secao of secoes; track secao.tipo) {
+          @let itens = porTipo().get(secao.tipo) ?? [];
+          @if (itens.length > 0) {
+            <section class="card agenda-secao" [class]="'cor-' + secao.cor">
+              <header class="card-header">
+                <i [class]="secao.icone"></i>
+                <strong>{{ secao.titulo }}</strong>
+                <span class="badge rounded-pill text-bg-light ms-auto">{{ itens.length }}</span>
+              </header>
+              <ul class="list-unstyled mb-0">
+                @for (item of itens; track item.id) {
+                  <li class="agenda-item" [class]="classeStatus(item.status)">
+                    <div class="d-flex align-items-start gap-2">
+                      <span class="hora">{{ item.horario }}</span>
+                      <div class="flex-grow-1 min-w-0">
+                        <strong class="d-block text-truncate">{{ item.pet?.nome || 'Pet não informado' }}</strong>
+                        <small class="text-muted d-block text-truncate">
+                          <i class="fa-solid fa-user-doctor"></i> {{ item.veterinario?.nome || '—' }}
+                        </small>
+                      </div>
+                      <span class="status-chip" [class]="classeStatus(item.status)">{{ rotuloStatus(item.status) }}</span>
+                    </div>
+                    <div class="agenda-acoes">
+                      @switch (item.status) {
+                        @case ('CANCELADO') {
+                          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="reagendar(item)">
+                            <i class="fa-solid fa-rotate-left"></i> Reagendar
+                          </button>
+                        }
+                        @case ('REALIZADO') {}
+                        @default {
+                          @if (!item.status || item.status === 'AGENDADO') {
+                            <button type="button" class="btn btn-sm btn-outline-success" (click)="confirmar(item, true)">
+                              <i class="fa-solid fa-check"></i> Confirmar
+                            </button>
+                          }
+                          <button type="button" class="btn btn-sm btn-outline-danger" (click)="confirmar(item, false)">
+                            <i class="fa-solid fa-xmark"></i> Cancelar
+                          </button>
+                          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="editarAgendamento(item)" title="Editar">
+                            <i class="fa-solid fa-pen"></i>
+                          </button>
+                        }
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        }
+      </div>
+    }
+  </section>
+}

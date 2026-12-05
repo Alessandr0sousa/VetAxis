@@ -1,0 +1,65 @@
+<section class="page">
+  <header class="page-header">
+    <div class="page-header-main">
+      <h4 class="screen-title"><i [class]="icone()" aria-hidden="true"></i> {{ titulo() }}</h4>
+      <p class="page-subtitle text-capitalize">{{ diaLabel() }}</p>
+    </div>
+    <div class="page-header-actions">
+      <div class="btn-group" role="group" aria-label="Navegação de datas">
+        <button type="button" class="btn btn-outline-secondary" (click)="mudarDia(-1)" title="Dia anterior">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="irParaHoje()" [disabled]="ehHoje()">
+          Hoje
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="mudarDia(1)" title="Próximo dia">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="agendar.emit()">
+        <i class="fa-solid fa-plus me-1"></i> Agendar
+      </button>
+    </div>
+  </header>
+
+  @if (carregando()) {
+    <div class="empty-state">
+      <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+      <span>Carregando agendamentos...</span>
+    </div>
+  } @else if (erro()) {
+    <div class="empty-state text-danger">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>Não foi possível carregar os agendamentos.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="recarregar()">Tentar novamente</button>
+    </div>
+  } @else if (itens().length === 0) {
+    <div class="empty-state">
+      <i class="fa-regular fa-calendar"></i>
+      <span>{{ textoVazio() }}</span>
+    </div>
+  } @else {
+    <div class="agendamento-grid">
+      @for (item of itens(); track item.id) {
+        <article class="agendamento-card" [class]="classeStatus(item.status)">
+          <header>
+            <span class="horario"><i class="fa-regular fa-clock"></i> {{ item.horario }}</span>
+            <span class="status-chip" [class]="classeStatus(item.status)">{{ rotuloStatus(item.status) }}</span>
+          </header>
+          <strong class="pet">{{ item.pet?.nome || 'Pet não informado' }}</strong>
+          <span class="meta">
+            @if (item.pet?.especie) { {{ item.pet.especie }} · }
+            {{ item.pet?.cliente?.nome || 'Tutor não informado' }}
+          </span>
+          <span class="meta"><i class="fa-solid fa-user-doctor"></i> {{ item.veterinario?.nome || '—' }}</span>
+          @if (podeIniciar(item.status)) {
+            <button type="button" class="btn btn-sm btn-primary mt-2 align-self-end" (click)="iniciar.emit(item)">
+              <i class="fa-solid fa-play me-1"></i>
+              {{ item.status === 'INICIADO' ? 'Continuar' : 'Iniciar' }}
+            </button>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

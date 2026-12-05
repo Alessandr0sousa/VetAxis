@@ -1,0 +1,206 @@
+<div class="card form-card">
+  <div class="card-header form-card-header">
+    <h4 class="screen-title mb-0">{{ dto ? 'Editar' : 'Cadastrar' }} Veterinário</h4>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelarForm()">
+      <i class="fa-solid fa-arrow-left me-1"></i> Voltar
+    </button>
+  </div>
+<div class="card-body">
+    <form [formGroup]="form" (ngSubmit)="salvarForm()" class="p-3" novalidate>
+      <div class="container-fluid">
+        <div class="row g-1">
+          <!-- Nome -->
+          <div class="mb-3 col-12 col-md-6 form-field">
+            <label for="nome" class="form-label">Nome</label>
+            <input
+              id="nome"
+              type="text"
+              class="formControl"
+              formControlName="nome"
+              placeholder="Digite o nome"
+            />
+            @if (form.get('nome')?.invalid && form.get('nome')?.touched) {
+            <div class="field-error">Nome é obrigatório.</div>
+            }
+          </div>
+
+          <!-- CPF -->
+          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field">
+            <label for="cpf" class="form-label">CPF</label>
+            <input
+              id="cpf"
+              type="text"
+              class="formControl"
+              formControlName="cpf"
+              placeholder="Digite o CPF"
+              (keyup)="formatarCampo($event)"
+              maxlength="14"
+            />
+            @if (form.get('cpf')?.invalid && form.get('cpf')?.touched) {
+            <div class="field-error">CPF é obrigatório.</div>
+            }
+          </div>
+
+          <!-- Telefone -->
+          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field">
+            <label for="telefone" class="form-label">Telefone</label>
+            <input
+              id="telefone"
+              type="tel"
+              class="formControl"
+              formControlName="telefone"
+              placeholder="Digite o telefone"
+              (keyup)="formatarCampo($event)"
+              maxlength="15"
+            />
+            @if (form.get('telefone')?.invalid && form.get('telefone')?.touched) {
+            <div class="field-error">Telefone é obrigatório.</div>
+            }
+          </div>
+
+          <!-- crmv -->
+          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field">
+            <label class="form-label">CRMV</label>
+            <input type="text" class="formControl" formControlName="crmv" />
+          </div>
+
+          <!-- Especialidade -->
+          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field">
+            <label for="especialidade" class="form-label">Especialidade</label>
+            <input
+              formControlName="especialidade"
+              id="especialidade"
+              list="listaEspecialidade"
+              class="formControl"
+              placeholder="Digite a especialidade"
+            />
+            <datalist id="listaEspecialidade">
+              @for (e of especialidades; track e) {
+              <option [value]="e"></option>
+              }
+            </datalist>
+          </div>
+
+          <!-- Email -->
+          <div class="mb-3 col-12 col-md-6 form-field">
+            <label for="email" class="form-label">Email</label>
+            <input
+              id="email"
+              type="email"
+              class="formControl"
+              formControlName="email"
+              placeholder="Digite o email"
+            />
+            @if (form.get('email')?.invalid && form.get('email')?.touched) {
+            <div class="field-error">Email inválido.</div>
+            }
+          </div>
+
+          <div class="mb-3 col-6 col-md-2 form-field" formGroupName="endereco">
+            <label for="cep" class="form-label">CEP</label>
+            <input
+              id="cep"
+              type="text"
+              class="formControl"
+              formControlName="cep"
+              placeholder="Digite o cep"
+              (keyup)="formatarCampo($event)"
+              (blur)="buscarEnderecoPorCep()"
+              maxlength="9"
+            />
+            @if (form.get('endereco.cep')?.invalid &&
+            form.get('endereco.cep')?.touched) {
+            <div class="field-error">CEP inválido.</div>
+            }
+          </div>
+
+          <div class="mb-3 col-6 col-md-1 form-field" formGroupName="endereco">
+            <label for="uf" class="form-label">UF</label>
+            <input
+              formControlName="uf"
+              id="uf"
+              type="text"
+              class="formControl"
+              placeholder="UF"
+            />
+            @if (form.get('endereco.uf')?.invalid && form.get('endereco.uf')?.touched) {
+            <div class="field-error">UF é obrigatória.</div>
+            }
+          </div>
+
+          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field" formGroupName="endereco">
+            <label for="cidade" class="form-label">Município</label>
+            <input
+              formControlName="cidade"
+              id="cidade"
+              type="text"
+              class="formControl"
+              placeholder="Digite a cidade"
+            />
+            @if (form.get('endereco.cidade')?.invalid && form.get('endereco.cidade')?.touched) {
+            <div class="field-error">Município é obrigatório.</div>
+            }
+          </div>
+
+          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field" formGroupName="endereco">
+            <label for="bairro" class="form-label">Bairro</label>
+            <input
+              id="bairro"
+              type="text"
+              class="formControl"
+              formControlName="bairro"
+              placeholder="Digite o bairro"
+            />
+            @if (form.get('endereco.bairro')?.invalid && form.get('endereco.bairro')?.touched) {
+            <div class="field-error">Bairro é obrigatório.</div>
+            }
+          </div>
+
+          <div class="mb-3 col-12 col-md-6 form-field" formGroupName="endereco">
+            <label for="logradouro" class="form-label">Logradouro</label>
+            <input
+              id="logradouro"
+              type="text"
+              class="formControl"
+              formControlName="logradouro"
+              placeholder="Digite o logradouro"
+            />
+            @if (form.get('endereco.logradouro')?.invalid && form.get('endereco.logradouro')?.touched) {
+            <div class="field-error">Logradouro é obrigatório.</div>
+            }
+          </div>
+
+          <div class="mb-3 col-6 col-md-2 form-field" formGroupName="endereco">
+            <label for="numero" class="form-label">Nº</label>
+            <input
+              id="numero"
+              type="text"
+              class="formControl"
+              formControlName="numero"
+              placeholder="Digite o numero"
+            />
+            @if (form.get('endereco.numero')?.invalid && form.get('endereco.numero')?.touched) {
+            <div class="field-error">Número é obrigatório.</div>
+            }
+          </div>
+          <div class="form-check form-switch mb-3 col-12 col-sm-6 col-md-3 check form-field">
+            <label class="form-label" for="status">Ativo</label>
+            <input
+              class="form-check-input formControl"
+              type="checkbox"
+              role="switch"
+              id="status"
+              formControlName="status"
+            />
+          </div>
+          <div class="col-12 form-actions justify-content-end">
+            <button type="button" class="btn btn-outline-secondary" (click)="cancelarForm()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-floppy-disk me-1"></i> {{ dto ? 'Salvar alterações' : 'Cadastrar' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

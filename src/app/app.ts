@@ -1,22 +1,41 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { MenuPrincipal } from './components/menu-principal/menu-principal';
-import { Navbar } from './components/navbar/navbar';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { AuthTokenService, NavigationStateService } from '@infrastructure/storage';
+import { LayoutService } from './layout/layout.service';
+import { MenuPrincipal } from './layout/menu-principal/menu-principal';
+import { Navbar } from './layout/navbar/navbar';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, MenuPrincipal, Navbar, CommonModule, FormsModule],
+  imports: [RouterOutlet, MenuPrincipal, Navbar],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
-  protected readonly title = signal('VetAxis');
-  isCollapsed = false;
+  private readonly tokenService = inject(AuthTokenService);
+  private readonly navState = inject(NavigationStateService);
+  private readonly router = inject(Router);
+  readonly layout = inject(LayoutService);
 
-  toggleSidebar() {
-    this.isCollapsed = !this.isCollapsed;
+  /** Evita renderizar antes de o token/perfil serem lidos do sessionStorage (no navegador). */
+  readonly ready = signal(false);
+  readonly showLayout = computed(() => this.tokenService.isAuthenticated());
+
+  constructor() {
+    afterNextRender(() => {
+      this.ready.set(true);
+      if (this.tokenService.isAuthenticated() && this.router.url === '/login') {
+        void this.router.navigateByUrl('/dashboard');
+      }
+    });
+
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(inject(DestroyRef)),
+      )
+      .subscribe((event) => this.navState.setLastRoute(event.urlAfterRedirects));
   }
-
 }

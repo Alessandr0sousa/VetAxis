@@ -1,0 +1,32 @@
+@switch (modo()) {
+  @case ('atendimento') {
+    @if (selecionado(); as item) {
+      <section class="page">
+        <app-pet-resumo [pet]="item.pet" titulo="Atendimento de Vacina"></app-pet-resumo>
+        <div class="card">
+          <app-vacina-form
+            [agendamento]="item"
+            (cancelar)="voltarParaLista()"
+            (atendimentoConcluido)="concluir($event)"
+          ></app-vacina-form>
+        </div>
+      </section>
+    }
+  }
+  @case ('agendar') {
+    <app-consultas-form-agendamentos
+      [tipoAgendamento]="tipo"
+      (cancelar)="voltarParaLista()"
+    ></app-consultas-form-agendamentos>
+  }
+  @default {
+    <app-agendamentos-do-dia
+      [tipo]="tipo"
+      titulo="Vacinas"
+      icone="fa-solid fa-syringe"
+      textoVazio="Nenhuma vacina agendada para este dia."
+      (agendar)="agendar()"
+      (iniciar)="iniciar($event)"
+    ></app-agendamentos-do-dia>
+  }
+}

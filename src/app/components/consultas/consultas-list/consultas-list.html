@@ -1,0 +1,33 @@
+<div class="card">
+  <div class="card-header">
+    <strong>Agenda de {{ diaSelected() }}</strong>
+  </div>
+  <div class="tabs" role="tablist">
+    @for (aba of abas; track aba.tipo) {
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [class.active]="abaAtiva() === aba.tipo"
+        [attr.aria-selected]="abaAtiva() === aba.tipo"
+        (click)="abaAtiva.set(aba.tipo)"
+      >
+        {{ aba.label }} <span class="count">{{ total(aba.tipo) }}</span>
+      </button>
+    }
+  </div>
+  <ul class="list-unstyled mb-0">
+    @for (item of itensAba(); track item.id) {
+      <li class="item" [class]="classeStatus(item.status)">
+        <span class="hora">{{ item.horario }}</span>
+        <div class="info">
+          <strong>{{ item.pet?.nome || '—' }}</strong>
+          <small>{{ item.veterinario?.nome || '—' }}</small>
+        </div>
+        <span class="status-chip" [class]="classeStatus(item.status)">{{ rotuloStatus(item.status) }}</span>
+      </li>
+    } @empty {
+      <li class="empty-state py-3">Nenhum agendamento.</li>
+    }
+  </ul>
+</div>

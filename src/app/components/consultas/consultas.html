@@ -1,1 +1,33 @@
-<p>consultas works!</p>
+@switch (modo()) {
+  @case ('atendimento') {
+    @if (emAtendimento(); as item) {
+      <section class="page">
+        <app-pet-resumo [pet]="item.pet" titulo="Atendimento de Consulta"></app-pet-resumo>
+        <div class="card">
+          <app-consulta-form
+            [agendamento]="item"
+            (consultaConcluida)="onConsultaConcluida($event)"
+            (cancelar)="voltarParaLista()"
+          ></app-consulta-form>
+        </div>
+      </section>
+    }
+  }
+  @case ('agendar') {
+    <app-consultas-form-agendamentos
+      [tipoAgendamento]="tipo"
+      [retornoDe]="retorno()"
+      (cancelar)="voltarParaLista()"
+    ></app-consultas-form-agendamentos>
+  }
+  @default {
+    <app-agendamentos-do-dia
+      [tipo]="tipo"
+      titulo="Consultas"
+      icone="fa-solid fa-stethoscope"
+      textoVazio="Nenhuma consulta agendada para este dia."
+      (agendar)="agendar()"
+      (iniciar)="iniciarConsulta($event)"
+    ></app-agendamentos-do-dia>
+  }
+}

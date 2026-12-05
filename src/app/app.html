@@ -1,13 +1,11 @@
-<app-navbar></app-navbar>
-
-<div class="d-flex">
-  <!-- Passa o estado e escuta o evento -->
-  <app-menu-principal
-    [isCollapsed]="isCollapsed"
-    (toggle)="toggleSidebar()">
-  </app-menu-principal>
-
-  <div class="content flex-grow-1 p-3" [ngClass]="{ 'collapsed': isCollapsed }">
+@if (ready()) {
+  @if (showLayout()) {
+    <app-navbar></app-navbar>
+    <app-menu-principal></app-menu-principal>
+    <main class="content" [class.collapsed]="layout.sidebarCollapsed()">
+      <router-outlet></router-outlet>
+    </main>
+  } @else {
     <router-outlet></router-outlet>
-  </div>
-</div>
+  }
+}

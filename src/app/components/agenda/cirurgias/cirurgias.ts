@@ -1,11 +1,72 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { AgendamentoCompleto, StatusAgendamento, TipoAgendamento } from '@core/models';
+import { AgendamentosService } from '@features/agendamentos';
+import { AlertService } from '@shared/services';
+import { ConsultasFormAgendamentos } from '../../consultas/consultas-form-agendamentos/consultas-form-agendamentos';
+import { AgendamentosDoDia } from '../../shared/agendamentos-do-dia/agendamentos-do-dia';
+import { PetResumo } from '../../shared/pet-resumo/pet-resumo';
+import { CirurgiaForm } from './cirurgia-form/cirurgia-form';
+
+type Modo = 'lista' | 'agendar' | 'atendimento';
 
 @Component({
   selector: 'app-cirurgias',
-  imports: [],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AgendamentosDoDia, ConsultasFormAgendamentos, PetResumo, CirurgiaForm],
   templateUrl: './cirurgias.html',
-  styleUrl: './cirurgias.scss',
 })
 export class Cirurgias {
+  private readonly agendamentoService = inject(AgendamentosService);
+  private readonly alertService = inject(AlertService);
+  private readonly lista = viewChild(AgendamentosDoDia);
 
+  readonly tipo = TipoAgendamento.CIRURGIA;
+  readonly modo = signal<Modo>('lista');
+  readonly selecionado = signal<AgendamentoCompleto | undefined>(undefined);
+
+  agendar(): void {
+    this.selecionado.set(undefined);
+    this.modo.set('agendar');
+  }
+
+  voltarParaLista(): void {
+    this.selecionado.set(undefined);
+    this.modo.set('lista');
+  }
+
+  iniciar(item: AgendamentoCompleto): void {
+    const status = StatusAgendamento.INICIADO;
+    const atualizado = {
+      ...item,
+      status,
+      statusCirurgia: status,
+      cirurgia: { ...(item as any).cirurgia, status, statusCirurgia: status },
+    } as AgendamentoCompleto;
+
+    // Abre o atendimento imediatamente; reverte em caso de erro.
+    this.selecionado.set(atualizado);
+    this.modo.set('atendimento');
+
+    if (item.status === status) {
+      return;
+    }
+
+    this.agendamentoService.atualizarAgendamento(atualizado).subscribe({
+      error: () => {
+        this.alertService.error('Erro ao iniciar cirurgia');
+        this.voltarParaLista();
+      },
+    });
+  }
+
+  concluir(item: AgendamentoCompleto): void {
+    this.agendamentoService.atualizarAgendamento(item).subscribe({
+      next: () => {
+        this.alertService.success('Cirurgia finalizada com sucesso!');
+        this.voltarParaLista();
+        this.lista()?.recarregar();
+      },
+      error: () => this.alertService.error('Erro ao finalizar cirurgia'),
+    });
+  }
 }
