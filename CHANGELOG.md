@@ -1,0 +1,42 @@
+# Changelog
+
+Todas as mudanças relevantes do frontend VetAxis. O formato segue o
+[Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
+[versionamento semântico](https://semver.org/lang/pt-BR/). Enquanto a versão
+for 0.x, telas e contratos ainda podem mudar em versões *minor*.
+
+## [0.1.0] - 2026-12-05
+
+Primeira versão numerada. Compatível com a API VetAxis 0.1.0.
+
+### Adicionado
+- Nova identidade visual: logo, favicon, ícone para iOS e tela de login com imagem institucional.
+- Perfis de acesso:
+  - `ADMIN_SISTEMA` e guards por perfil;
+  - menu filtrado conforme o perfil.
+- Veterinário autônomo:
+  - menu e rotas restritos;
+  - foto de perfil na barra superior;
+  - o veterinário fica fixo no agendamento.
+- Configurações: telas de clínicas (logo, máscaras de CNPJ/telefone/CEP, busca de CEP) e de usuários (filtros, dados profissionais).
+- Estoque de medicamentos e produtos:
+  - embalagens e movimentações por motivo;
+  - histórico e relatório de saídas e perdas.
+- Atendimentos:
+  - vacina escolhida do estoque, com baixa ao aplicar;
+  - bloco "Medicamentos usados" na consulta.
+- Escala de veterinários como item do menu principal.
+
+### Alterado
+- Formulário de agendamento único para consulta, exame, cirurgia e vacina.
+- Telas de exames, cirurgias e vacinas mostram os agendamentos do dia.
+- Só são oferecidos horários futuros; dias passados ficam bloqueados.
+- O aviso de campos obrigatórios lista o que falta preencher.
+- As mensagens de erro do backend são mostradas ao usuário.
+
+### Corrigido
+- Vacinas eram criadas como "aplicadas" já no agendamento.
+- Dados de exame, cirurgia e vacina digitados no agendamento não chegavam ao backend.
+
+### Removido
+- Formulários de agendamento duplicados por tipo e telas sem uso (cadastro, card de cliente, configurações antigas).
