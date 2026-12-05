@@ -1,0 +1,158 @@
+:host {
+  display: block;
+}
+
+.topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--va-topbar-height);
+  z-index: 1030;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  background: var(--va-sidebar-bg);
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.topbar-toggle {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: var(--va-radius-sm);
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 1.1rem;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.05rem;
+
+  img {
+    border-radius: 8px;
+    object-fit: contain;
+
+    &.logo-clinica {
+      background: #fff;
+    }
+  }
+}
+
+.user-menu {
+  position: relative;
+}
+
+.user-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 0;
+  background: transparent;
+  color: #e2e8f0;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--va-radius-sm);
+  line-height: 1.15;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  small {
+    color: #94a3b8;
+    font-size: 0.72rem;
+    text-transform: lowercase;
+  }
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--va-primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.user-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  min-width: 220px;
+  background: var(--va-surface);
+  color: var(--va-text);
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-radius-md);
+  box-shadow: var(--va-shadow-md);
+  overflow: hidden;
+}
+
+.user-dropdown-header {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--va-border);
+
+  small {
+    color: var(--va-text-muted);
+  }
+}
+
+.user-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-weight: 600;
+
+  &:hover {
+    background: var(--va-surface-soft);
+  }
+}
+
+.avatar-foto {
+  object-fit: cover;
+  background: #fff;
+}
+
+.foto-dialog {
+  max-width: 380px !important;
+  pointer-events: auto;
+}
+
+.foto-preview {
+  width: 120px;
+  height: 120px;
+  margin: 0.5rem auto 1rem;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--va-primary);
+  color: #fff;
+  font-size: 2.2rem;
+  font-weight: 700;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

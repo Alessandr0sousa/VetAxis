@@ -131,6 +131,31 @@ export interface VacinaData {
   dataValidade?: string;
   dose?: string;
   statusVacina?: string;
+  /** Item do estoque (medicamento de categoria Vacina): o backend preenche nome/fabricante/lote/validade. */
+  estoqueItemId?: number | null;
+  /** Quanto sai do estoque a cada aplicação, na unidade de uso do item (padrão 1). */
+  doseQuantidade?: number | null;
+}
+
+/** Item do estoque consumido no atendimento (resposta de qualquer agendamento). */
+export interface InsumoAgendamento {
+  itemId: number;
+  nome: string | null;
+  /** Unidade de uso do item: `quantidade` está nela. */
+  unidade: string | null;
+  quantidade: number;
+  origem: 'VACINA' | 'CONSULTA';
+}
+
+/**
+ * Medicamento usado na consulta (PUT/POST /agendamentos/consultas, campo `medicamentos`).
+ * A lista é o TOTAL usado: o backend lança só a diferença no estoque.
+ */
+export interface MedicamentoUsado {
+  itemId: number;
+  quantidade: number;
+  /** true = quantidade em embalagens (ex.: 1 FR); false = unidade de uso (ex.: 2,5 ML). */
+  emEmbalagens: boolean;
 }
 
 /**
@@ -143,6 +168,10 @@ export interface AgendamentoCompleto
     Omit<ExameData, 'id'>,
     Omit<VacinaData, 'nome' | 'id'> {
   status?: string;
+  /** Dados da vacina como vêm da API (aninhados). */
+  vacina?: VacinaData | null;
+  insumos?: InsumoAgendamento[];
+  medicamentos?: MedicamentoUsado[];
 }
 
 /**

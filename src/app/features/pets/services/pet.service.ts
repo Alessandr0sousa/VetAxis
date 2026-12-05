@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { ApiService } from '../../../api-services/api-sevice';
+import { ApiService } from '../../../api-services/api.service';
 import { Pet } from '../../../components/models/pet';
 import { Page } from '../../../components/models/page';
 

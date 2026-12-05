@@ -1,17 +1,10 @@
 @if (ready()) {
   @if (showLayout()) {
     <app-navbar></app-navbar>
-
-    <div class="d-flex">
-      <app-menu-principal
-        [isCollapsed]="isCollapsed"
-        (toggle)="toggleSidebar()">
-      </app-menu-principal>
-
-      <div class="content flex-grow-1 p-2" [class.collapsed]="isCollapsed">
-        <router-outlet></router-outlet>
-      </div>
-    </div>
+    <app-menu-principal></app-menu-principal>
+    <main class="content" [class.collapsed]="layout.sidebarCollapsed()">
+      <router-outlet></router-outlet>
+    </main>
   } @else {
     <router-outlet></router-outlet>
   }

@@ -1,78 +1,101 @@
-<section class="dashboard-shell">
-	<header class="dashboard-header page-header">
-		<div class="page-header-main">
-			<h4 class="screen-title">Dashboard</h4>
-			<p class="page-subtitle">Visao consolidada da clinica para {{ dataHojeLabel() }}</p>
-		</div>
-	</header>
+<section class="page">
+  <header class="page-header">
+    <div class="page-header-main">
+      <h4 class="screen-title">Dashboard</h4>
+      <p class="page-subtitle">Visão consolidada da clínica em {{ dataHojeLabel() }}</p>
+    </div>
+    <div class="page-header-actions">
+      <button type="button" class="btn btn-outline-secondary" (click)="carregarResumo()" [disabled]="carregando()">
+        <i class="fa-solid fa-rotate" [class.fa-spin]="carregando()"></i> Atualizar
+      </button>
+    </div>
+  </header>
 
-	<section class="kpi-grid" aria-label="Resumo numerico do sistema">
-		<article class="kpi-card">
-			<span class="kpi-label">Clientes cadastrados</span>
-			<strong class="kpi-value">{{ totalClientes() }}</strong>
-		</article>
+  <section class="kpi-grid" aria-label="Resumo numérico do sistema">
+    <a class="kpi-card" routerLink="/clientes">
+      <span class="kpi-icon kpi-teal"><i class="fa-solid fa-user"></i></span>
+      <span class="kpi-label">Clientes cadastrados</span>
+      <strong class="kpi-value">{{ totalClientes() }}</strong>
+    </a>
 
-		<article class="kpi-card">
-			<span class="kpi-label">Pets cadastrados</span>
-			<strong class="kpi-value">{{ totalPets() }}</strong>
-		</article>
+    <a class="kpi-card" routerLink="/pets">
+      <span class="kpi-icon kpi-blue"><i class="fa-solid fa-paw"></i></span>
+      <span class="kpi-label">Pets cadastrados</span>
+      <strong class="kpi-value">{{ totalPets() }}</strong>
+    </a>
 
-		<article class="kpi-card">
-			<span class="kpi-label">Pets internados</span>
-			<strong class="kpi-value">{{ totalInternados() }}</strong>
-		</article>
+    @if (!ehAutonomo) {
+      <a class="kpi-card" routerLink="/internacoes">
+        <span class="kpi-icon kpi-orange"><i class="fa-solid fa-procedures"></i></span>
+        <span class="kpi-label">Pets internados</span>
+        <strong class="kpi-value">{{ totalInternados() }}</strong>
+      </a>
+    }
 
-		<article class="kpi-card">
-			<span class="kpi-label">Agendamentos de hoje</span>
-			<strong class="kpi-value">{{ totalAgendamentosHoje() }}</strong>
-		</article>
+    <a class="kpi-card" routerLink="/agenda">
+      <span class="kpi-icon kpi-violet"><i class="fa-solid fa-calendar-day"></i></span>
+      <span class="kpi-label">Agendamentos hoje</span>
+      <strong class="kpi-value">{{ totalAgendamentosHoje() }}</strong>
+    </a>
 
-		<article class="kpi-card kpi-card-highlight">
-			<span class="kpi-label">Confirmados para hoje</span>
-			<strong class="kpi-value">{{ totalConfirmadosHoje() }}</strong>
-		</article>
-	</section>
+    <a class="kpi-card" routerLink="/agenda">
+      <span class="kpi-icon kpi-green"><i class="fa-solid fa-circle-check"></i></span>
+      <span class="kpi-label">Confirmados hoje</span>
+      <strong class="kpi-value">{{ totalConfirmadosHoje() }}</strong>
+    </a>
+  </section>
 
-	<section class="dashboard-grid">
-		<article class="panel">
-			<header class="panel-header">
-				<h2>Agendamentos do dia</h2>
-				<span>{{ agendamentosHojeLista().length }} item(ns)</span>
-			</header>
+  <section class="dashboard-grid">
+    <article class="card">
+      <header class="card-header panel-header">
+        <h2><i class="fa-solid fa-calendar-day"></i> Agendamentos do dia</h2>
+        <span>{{ agendamentosHojeLista().length }} item(ns)</span>
+      </header>
+      <div class="card-body">
+        @if (agendamentosHojeLista().length === 0) {
+          <div class="empty-state"><i class="fa-regular fa-calendar"></i> Nenhum agendamento para hoje.</div>
+        } @else {
+          <ul class="list-unstyled info-list">
+            @for (agendamento of agendamentosHojeLista(); track agendamento.id) {
+              <li class="agendamento-item" [class]="obterClasseCardStatus(agendamento)">
+                <span class="hora">{{ agendamento.horario }}</span>
+                <div class="flex-grow-1">
+                  <span class="title">{{ agendamento.nome || 'Atendimento' }}</span>
+                  <span class="detail">{{ agendamento.pet?.nome || 'Pet não informado' }} · {{ agendamento.veterinario?.nome || '—' }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </article>
 
-			@if (agendamentosHojeLista().length === 0) {
-				<p class="empty-state">Nenhum agendamento para hoje.</p>
-			} @else {
-				<ul class="list-unstyled info-list">
-					@for (agendamento of agendamentosHojeLista(); track agendamento.id) {
-						<li class="agendamento-card" [class]="obterClasseCardStatus(agendamento)">
-							<span class="title">{{ agendamento.nome || 'Atendimento' }} · {{ agendamento.horario }}</span>
-							<span class="detail">{{ agendamento.pet.nome || 'Pet nao informado' }}</span>
-						</li>
-					}
-				</ul>
-			}
-		</article>
-
-		<article class="panel">
-			<header class="panel-header">
-				<h2>Veterinarios disponiveis hoje</h2>
-				<span>{{ veterinariosDisponiveisHoje().length }} profissional(is)</span>
-			</header>
-
-			@if (veterinariosDisponiveisHoje().length === 0) {
-				<p class="empty-state">Nao ha escala cadastrada para hoje.</p>
-			} @else {
-				<ul class="list-unstyled info-list">
-					@for (vet of veterinariosDisponiveisHoje(); track vet.id) {
-						<li>
-							<span class="title">{{ vet.nome }}</span>
-							<span class="detail">{{ vet.especialidade }}</span>
-							<span class="detail">{{ vet.horarios.join(' | ') }}</span>
-						</li>
-					}
-				</ul>
-			}
-		</article>
-	</section>
+    <article class="card">
+      <header class="card-header panel-header">
+        <h2><i class="fa-solid fa-user-doctor"></i> Veterinários disponíveis hoje</h2>
+        <span>{{ veterinariosDisponiveisHoje().length }} profissional(is)</span>
+      </header>
+      <div class="card-body">
+        @if (veterinariosDisponiveisHoje().length === 0) {
+          <div class="empty-state">
+            <i class="fa-regular fa-calendar-xmark"></i> Não há escala cadastrada para hoje.
+            <a routerLink="/configuracoes/escala" class="btn btn-sm btn-outline-secondary">Configurar escala</a>
+          </div>
+        } @else {
+          <ul class="list-unstyled info-list">
+            @for (vet of veterinariosDisponiveisHoje(); track vet.id) {
+              <li>
+                <span class="vet-avatar">{{ vet.nome.charAt(0) }}</span>
+                <div class="flex-grow-1">
+                  <span class="title">{{ vet.nome }}</span>
+                  <span class="detail">{{ vet.especialidade }}</span>
+                </div>
+                <span class="detail text-end">{{ vet.horarios.join(' | ') }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </article>
+  </section>
 </section>

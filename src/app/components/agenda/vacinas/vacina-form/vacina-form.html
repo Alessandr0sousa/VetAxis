@@ -11,34 +11,81 @@
         <input class="formControl readonly" [value]="agendamento?.pet?.nome || ''" readonly />
       </div>
 
+      <div class="mb-3 col-md-8 form-field">
+        <label for="vacina-estoque" class="form-label">Vacina do estoque</label>
+        <select id="vacina-estoque" class="formControl" (change)="onEstoqueChange($any($event.target).value)">
+          <option value="" [selected]="!estoqueItemId()">Não usar o estoque (informar manualmente)</option>
+          @for (v of vacinasEstoque(); track v.id) {
+            <option [value]="v.id" [selected]="v.id === estoqueItemId()">{{ rotulo(v) }}</option>
+          }
+          @if (estoqueItemId() && !itemSelecionado()) {
+            <option [value]="estoqueItemId()" selected>{{ form.value.nome || 'Item atual' }} (inativo)</option>
+          }
+        </select>
+        <small class="text-muted">Ao salvar, a dose sai do estoque.</small>
+      </div>
+
+      @if (estoqueItemId()) {
+        <div class="mb-3 col-md-4 form-field">
+          <label for="doseQuantidade" class="form-label">
+            Sai por aplicação{{ itemSelecionado() ? ' (' + itemSelecionado()!.unidade + ')' : '' }}
+          </label>
+          <input id="doseQuantidade" type="number" class="formControl" formControlName="doseQuantidade" min="0" step="0.001" />
+          @if (doseQuantidadeInvalida) {
+            <div class="text-danger small">Informe uma quantidade maior que zero.</div>
+          }
+        </div>
+      }
+
       <div class="mb-3 col-md-6 form-field">
-        <label for="tipo" class="form-label">Tipo de Vacina</label>
+        <label for="tipo" class="form-label">Tipo de vacina</label>
         <input id="tipo" class="formControl" formControlName="tipo" />
       </div>
 
       <div class="mb-3 col-md-6 form-field">
         <label for="dose" class="form-label">Dose</label>
-        <input id="dose" class="formControl" formControlName="dose" />
+        <input id="dose" class="formControl" formControlName="dose" placeholder="Ex.: 1ª dose, reforço" />
       </div>
 
-      <div class="mb-3 col-md-4 form-field">
-        <label for="lote" class="form-label">Lote</label>
-        <input id="lote" class="formControl" formControlName="lote" />
-      </div>
-
-      <div class="mb-3 col-md-4 form-field">
-        <label for="fabricante" class="form-label">Fabricante</label>
-        <input id="fabricante" class="formControl" formControlName="fabricante" />
-      </div>
-
-      <div class="mb-3 col-md-4 form-field">
-        <label for="dataValidade" class="form-label">Data de Validade</label>
-        <input id="dataValidade" type="date" class="formControl" formControlName="dataValidade" />
-      </div>
+      @if (estoqueItemId()) {
+        <!-- Vacina do estoque: dados vêm do item (somente leitura). -->
+        <div class="mb-3 col-md-4 form-field">
+          <label class="form-label">Lote</label>
+          <input class="formControl readonly" [value]="form.value.lote || '—'" readonly />
+        </div>
+        <div class="mb-3 col-md-4 form-field">
+          <label class="form-label">Fabricante</label>
+          <input class="formControl readonly" [value]="form.value.fabricante || '—'" readonly />
+        </div>
+        <div class="mb-3 col-md-4 form-field">
+          <label class="form-label">Validade</label>
+          <input class="formControl readonly" [value]="form.value.dataValidade || '—'" readonly />
+        </div>
+        @if (itemSelecionado(); as item) {
+          <div class="col-12 mb-3">
+            <small class="text-muted">
+              <i class="fa-solid fa-box-open me-1"></i>Saldo atual: {{ item.saldoDescricao || item.quantidade + ' ' + item.unidade }}
+            </small>
+          </div>
+        }
+      } @else {
+        <div class="mb-3 col-md-4 form-field">
+          <label for="lote" class="form-label">Lote</label>
+          <input id="lote" class="formControl" formControlName="lote" />
+        </div>
+        <div class="mb-3 col-md-4 form-field">
+          <label for="fabricante" class="form-label">Fabricante</label>
+          <input id="fabricante" class="formControl" formControlName="fabricante" />
+        </div>
+        <div class="mb-3 col-md-4 form-field">
+          <label for="dataValidade" class="form-label">Validade</label>
+          <input id="dataValidade" class="formControl" formControlName="dataValidade" placeholder="dd/mm/aaaa" />
+        </div>
+      }
 
       <div class="col-12 d-flex justify-content-end">
         <button type="button" class="btn btn-secondary me-2" (click)="onCancelar()">Cancelar</button>
-        <button type="submit" class="btn btn-success" [disabled]="form.invalid">Salvar</button>
+        <button type="submit" class="btn btn-success" [disabled]="form.invalid || doseQuantidadeInvalida">Aplicar vacina</button>
       </div>
     </div>
   </form>

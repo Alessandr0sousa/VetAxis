@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { ApiService } from '../../../api-services/api-sevice';
+import { ApiService } from '../../../api-services/api.service';
 import { Page } from '../../../components/models/page';
 import { ConsultasFormAgendamentosModel } from '../../../components/models/consultas-form-agendametos-model';
 import { Observable, BehaviorSubject, throwError } from 'rxjs';
@@ -197,7 +197,6 @@ export class AgendamentosService extends ApiService {
       const veterinarioIdRaw = (consulta as any)?.veterinario?.id ?? (consulta as any)?.veterinarioId;
       const petIdRaw = (consulta as any)?.pet?.id ?? (consulta as any)?.petId;
 
-      console.log('AgendamentosService.salvarConsulta - Validando IDs:', { veterinarioIdRaw, petIdRaw });
 
       const veterinarioId = Number(veterinarioIdRaw);
       const petId = Number(petIdRaw);
@@ -231,14 +230,11 @@ export class AgendamentosService extends ApiService {
         status: (consulta as any)?.consulta?.status ?? 'AGENDADA',
       };
 
-      console.log('AgendamentosService.salvarConsulta - Payload para POST /agendamentos/consultas:', tipoPayload);
 
       // Passo 1: Criar consulta usando ConsultaService
-      console.log('AgendamentosService - Iniciando POST /agendamentos/consultas');
 
       return this.consultaService.criar(tipoPayload).pipe(
         map((consultaCriada) => {
-          console.log('AgendamentosService - Consulta criada, ID:', consultaCriada.id);
 
           return {
             ...(consulta as any),
@@ -253,7 +249,6 @@ export class AgendamentosService extends ApiService {
         tap((agendamentoCriado) => {
           const listaAtual = this.agendamentosSource.value;
           this.agendamentosSource.next([...listaAtual, agendamentoCriado]);
-          console.log('AgendamentosService - Agendamento criado com sucesso, ID:', agendamentoCriado.id);
         }),
         catchError((error) => {
           console.error('❌ AgendamentosService.salvarConsulta - ERRO AO CRIAR CONSULTA:', {
@@ -272,11 +267,8 @@ export class AgendamentosService extends ApiService {
           if (error.status === 401) {
             return throwError(() => new Error('Sessão expirada. Por favor, faça login novamente.'));
           }
-          if (error.status === 400) {
-            const mensagemBackend = error.error?.message || error.error?.resultado?.mensagem || 'Dados inválidos';
-            return throwError(() => new Error(`Dados inválidos: ${mensagemBackend}`));
-          }
-          return throwError(() => new Error(`Erro ao criar consulta: ${error.message || 'Erro desconhecido'}`));
+          // Demais erros seguem como vieram: a tela mostra error.error.message (ex.: horário que já passou).
+          return throwError(() => error);
         }),
       );
     } catch (error) {
@@ -295,7 +287,6 @@ export class AgendamentosService extends ApiService {
       const veterinarioIdRaw = (cirurgia as any)?.veterinario?.id ?? (cirurgia as any)?.veterinarioId;
       const petIdRaw = (cirurgia as any)?.pet?.id ?? (cirurgia as any)?.petId;
 
-      console.log('AgendamentosService.salvarCirurgia - Validando IDs:', { veterinarioIdRaw, petIdRaw });
 
       const veterinarioId = Number(veterinarioIdRaw);
       const petId = Number(petIdRaw);
@@ -330,14 +321,11 @@ export class AgendamentosService extends ApiService {
         statusCirurgia: (cirurgia as any)?.statusCirurgia ?? 'AGENDADA',
       };
 
-      console.log('AgendamentosService.salvarCirurgia - Payload para POST /agendamentos/cirurgias:', tipoPayload);
 
       // Passo 1: Criar cirurgia usando CirurgiaService
-      console.log('AgendamentosService - Iniciando POST /agendamentos/cirurgias');
 
       return this.cirurgiaService.criar(tipoPayload).pipe(
         map((cirurgiaCriada) => {
-          console.log('AgendamentosService - Cirurgia criada, ID:', cirurgiaCriada.id);
 
           return {
             ...(cirurgia as any),
@@ -352,7 +340,6 @@ export class AgendamentosService extends ApiService {
         tap((agendamentoCriado) => {
           const listaAtual = this.agendamentosSource.value;
           this.agendamentosSource.next([...listaAtual, agendamentoCriado]);
-          console.log('AgendamentosService - Agendamento criado com sucesso, ID:', agendamentoCriado.id);
         }),
         catchError((error) => {
           console.error('❌ AgendamentosService.salvarCirurgia - ERRO AO CRIAR CIRURGIA:', {
@@ -389,7 +376,6 @@ export class AgendamentosService extends ApiService {
       const veterinarioIdRaw = (exame as any)?.veterinario?.id ?? (exame as any)?.veterinarioId;
       const petIdRaw = (exame as any)?.pet?.id ?? (exame as any)?.petId;
 
-      console.log('AgendamentosService.salvarExame - Validando IDs:', { veterinarioIdRaw, petIdRaw });
 
       const veterinarioId = Number(veterinarioIdRaw);
       const petId = Number(petIdRaw);
@@ -422,14 +408,11 @@ export class AgendamentosService extends ApiService {
         statusExame: (exame as any)?.statusExame ?? 'SOLICITADO',
       };
 
-      console.log('AgendamentosService.salvarExame - Payload para POST /agendamentos/exames:', tipoPayload);
 
       // Passo 1: Criar exame usando ExameService
-      console.log('AgendamentosService - Iniciando POST /agendamentos/exames');
 
       return this.exameService.criar(tipoPayload).pipe(
         map((exameCriado) => {
-          console.log('AgendamentosService - Exame criado, ID:', exameCriado.id);
 
           return {
             ...(exame as any),
@@ -444,7 +427,6 @@ export class AgendamentosService extends ApiService {
         tap((agendamentoCriado) => {
           const listaAtual = this.agendamentosSource.value;
           this.agendamentosSource.next([...listaAtual, agendamentoCriado]);
-          console.log('AgendamentosService - Agendamento criado com sucesso, ID:', agendamentoCriado.id);
         }),
         catchError((error) => {
           console.error('❌ AgendamentosService.salvarExame - ERRO AO CRIAR EXAME:', {
@@ -481,7 +463,6 @@ export class AgendamentosService extends ApiService {
       const veterinarioIdRaw = (vacina as any)?.veterinario?.id ?? (vacina as any)?.veterinarioId;
       const petIdRaw = (vacina as any)?.pet?.id ?? (vacina as any)?.petId;
 
-      console.log('AgendamentosService.salvarVacina - Validando IDs:', { veterinarioIdRaw, petIdRaw });
 
       const veterinarioId = Number(veterinarioIdRaw);
       const petId = Number(petIdRaw);
@@ -517,17 +498,18 @@ export class AgendamentosService extends ApiService {
         fabricante: (vacina as any)?.fabricante ?? '',
         dataValidade: (vacina as any)?.dataValidade ?? null,
         dose: (vacina as any)?.dose ?? '',
-        statusVacina: (vacina as any)?.statusVacina ?? 'APLICADA',
+        // Agendar não aplica a vacina: um status efetivo (APLICADA...) daria baixa no estoque.
+        statusVacina: (vacina as any)?.statusVacina ?? 'AGENDADO',
+        // Vacina do estoque: o backend preenche nome/fabricante/lote/validade a partir do item.
+        estoqueItemId: (vacina as any)?.estoqueItemId ?? null,
+        ...((vacina as any)?.estoqueItemId ? { doseQuantidade: (vacina as any)?.doseQuantidade ?? 1 } : {}),
       };
 
-      console.log('AgendamentosService.salvarVacina - Payload para POST /agendamentos/vacinas:', tipoPayload);
 
       // Passo 1: Criar vacina usando VacinaService
-      console.log('AgendamentosService - Iniciando POST /agendamentos/vacinas');
 
       return this.vacinaService.criar(tipoPayload).pipe(
         map((vacinaCriada) => {
-          console.log('AgendamentosService - Vacina criada, ID:', vacinaCriada.id);
 
           return {
             ...(vacina as any),
@@ -542,7 +524,6 @@ export class AgendamentosService extends ApiService {
         tap((agendamentoCriado) => {
           const listaAtual = this.agendamentosSource.value;
           this.agendamentosSource.next([...listaAtual, agendamentoCriado]);
-          console.log('AgendamentosService - Agendamento criado com sucesso, ID:', agendamentoCriado.id);
         }),
         catchError((error) => {
           console.error('❌ AgendamentosService.salvarVacina - ERRO AO CRIAR VACINA:', {
@@ -618,7 +599,6 @@ export class AgendamentosService extends ApiService {
       const payload = this.normalizarPayload(agendamento);
       const tipoAgendamento = (payload as any)?.tipoAgendamento;
 
-      console.log('📨 AgendamentosService.atualizarAgendamento - Tipo detectado:', tipoAgendamento, 'ID:', payload.id);
 
       // Preparar payload com status em todos os níveis
       const payloadComStatus = {
@@ -656,22 +636,17 @@ export class AgendamentosService extends ApiService {
           : {}),
       } as ConsultasFormAgendamentosModel;
 
-      console.log('📨 AgendamentosService.atualizarAgendamento - Payload completo:', payloadComStatus);
 
       // Escolher serviço específico por tipo de agendamento
       let updateRequest$: Observable<any>;
 
       if (tipoAgendamento === TipoAgendamento.CONSULTA) {
-        console.log('🔄 Usando ConsultaService para atualizar PUT /agendamentos/consultas/' + payload.id);
         updateRequest$ = this.consultaService.atualizar(payload.id, payloadComStatus as any);
       } else if (tipoAgendamento === TipoAgendamento.CIRURGIA) {
-        console.log('🔄 Usando CirurgiaService para atualizar PUT /agendamentos/cirurgias/' + payload.id);
         updateRequest$ = this.cirurgiaService.atualizar(payload.id, payloadComStatus as any);
       } else if (tipoAgendamento === TipoAgendamento.EXAME) {
-        console.log('🔄 Usando ExameService para atualizar PUT /agendamentos/exames/' + payload.id);
         updateRequest$ = this.exameService.atualizar(payload.id, payloadComStatus as any);
       } else if (tipoAgendamento === TipoAgendamento.VACINA) {
-        console.log('🔄 Usando VacinaService para atualizar PUT /agendamentos/vacinas/' + payload.id);
         updateRequest$ = this.vacinaService.atualizar(payload.id, payloadComStatus as any);
       } else {
         console.warn('⚠️ Tipo de agendamento não identificado, usando endpoint genérico');
@@ -694,7 +669,6 @@ export class AgendamentosService extends ApiService {
           return throwError(() => error);
         }),
         tap((atualizado) => {
-          console.log('✅ AgendamentosService.atualizarAgendamento - Resposta:', atualizado);
           const listaAtual = this.agendamentosSource.value.map((a) =>
             a.id === atualizado.id ? atualizado : a,
           );

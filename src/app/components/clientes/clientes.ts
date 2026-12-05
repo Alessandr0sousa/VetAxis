@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { contemTexto, formatarCPF, formatarTelefone } from '@shared/utils';
 import { GenericList } from '../shared/generic-list/generic-list';
 import { Cliente } from './../models/cliente';
 import { ClientesService } from '@features/clientes';
@@ -15,12 +16,12 @@ import { Columns } from '../models/columns';
 export class Clientes {
   clienteService = inject(ClientesService);
   clienteForm = ClienteForm;
-  icone = "fa-solid fa-user-plus fa-2xl";
+  icone = 'fa-solid fa-user-plus';
 
   clienteColumns: Columns<Cliente>[] = [
     { header: 'Nome', field: 'nome' },
-    { header: 'CPF', field: 'cpf' },
-    { header: 'Telefone', field: 'telefone' },
+    { header: 'CPF', field: (c: Cliente) => formatarCPF(c.cpf) },
+    { header: 'Telefone', field: (c: Cliente) => formatarTelefone(c.telefone) },
     { header: 'E-mail', field: 'email' },
     {
       header: 'Ações',
@@ -28,7 +29,7 @@ export class Clientes {
         {
           type: 'edit',
           class: 'btn btn-sm',
-          icon: 'fa-regular fa-pen-to-square warning',
+          icon: 'fa-regular fa-pen-to-square',
           title: 'Editar',
           callback: '',
         },
@@ -37,12 +38,7 @@ export class Clientes {
   ];
 
   filtrarClientes(cli: Cliente, filtro: string): boolean {
-    const f = filtro.toLowerCase();
-    return (
-      cli.nome.toLowerCase().includes(f) ||
-      cli.telefone.includes(f) ||
-      cli.email.toLowerCase().includes(f) ||
-      cli.cpf.includes(f)
-    );
+    return contemTexto(filtro, cli.nome, cli.cpf, cli.telefone, cli.email);
   }
+
 }

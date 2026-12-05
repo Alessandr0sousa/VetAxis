@@ -1,6 +1,7 @@
 import { FuncionarioModel } from './../models/funcionario-model';
 import { FuncionarioService } from '@features/funcionarios';
 import { Component, inject } from '@angular/core';
+import { contemTexto, formatarCPF, formatarTelefone } from '@shared/utils';
 import { GenericList } from '../shared/generic-list/generic-list';
 import { FuncionariosForm } from './funcionarios-form/funcionarios-form';
 import { Columns } from '../models/columns';
@@ -15,12 +16,12 @@ import { Columns } from '../models/columns';
 export class Funcionarios {
   funcionarioService = inject(FuncionarioService);
   funcionariosForm = FuncionariosForm;
-  icone = "fa-solid fa-users fa-2xl";
+  icone = 'fa-solid fa-user-plus';
 
   funcionarioColumns: Columns<FuncionarioModel>[] = [
     { header: 'Nome', field: 'nome' },
-    { header: 'CPF', field: 'cpf' },
-    { header: 'Telefone', field: 'telefone' },
+    { header: 'CPF', field: (f: FuncionarioModel) => formatarCPF(f.cpf) },
+    { header: 'Telefone', field: (f: FuncionarioModel) => formatarTelefone(f.telefone) },
     { header: 'E-mail', field: 'email' },
     { header: 'Cargo', field: 'cargo' },
     {
@@ -29,7 +30,7 @@ export class Funcionarios {
         {
           type: 'edit',
           class: 'btn btn-sm',
-          icon: 'fa-regular fa-pen-to-square warning',
+          icon: 'fa-regular fa-pen-to-square',
           title: 'Editar',
           callback: '',
         },
@@ -38,13 +39,6 @@ export class Funcionarios {
   ];
 
   filtrarFuncionarios(func: FuncionarioModel, filtro: string): boolean {
-      const f = filtro.toLowerCase();
-      return (
-        func.nome.toLowerCase().includes(f) ||
-        func.telefone.includes(f) ||
-        func.email.toLowerCase().includes(f) ||
-        func.cpf.toLowerCase().includes(f) ||
-        func.cargo.toLowerCase().includes(f)
-      );
-    }
+    return contemTexto(filtro, func.nome, func.cpf, func.telefone, func.email, func.cargo);
+  }
 }

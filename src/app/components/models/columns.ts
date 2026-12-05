@@ -9,6 +9,10 @@ export interface ColumnAction<T> {
   title: string;
   callback: any;
   class: string;
-  type?: 'edit' | 'consultar' | string; // opcional
+  type?: 'edit' | 'consultar' | 'delete' | string; // opcional
+  /** Perfis que podem ver a ação; ausente = todos. */
+  roles?: string[];
+  /** Texto da confirmação (ações 'delete'). */
+  confirmacao?: (row: T) => string;
 }
 

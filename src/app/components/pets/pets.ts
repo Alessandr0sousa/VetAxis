@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { contemTexto } from '@shared/utils';
 import { Columns } from '../models/columns';
 import { PetService } from '@features/pets';
 import { Pet } from './../models/pet';
@@ -15,7 +16,7 @@ import { PetForm } from './pet-form/pet-form';
 export class Pets {
   petService = inject(PetService);
   petForm = PetForm;
-  icone = 'fa-solid fa-paw fa-2xl';
+  icone = 'fa-solid fa-paw';
 
   petColumns: Columns<Pet>[] = [
     { header: 'Nome', field: 'nome' },
@@ -28,15 +29,15 @@ export class Pets {
         {
           type: 'edit',
           class: 'btn btn-sm',
-          icon: 'fa-regular fa-pen-to-square warning',
+          icon: 'fa-regular fa-pen-to-square',
           title: 'Editar',
           callback: '',
         },
         {
           type: 'consultar',
           class: 'btn btn-sm',
-          icon: 'fa-solid fa-stethoscope info',
-          title: 'Consultar',
+          icon: 'fa-solid fa-calendar-plus',
+          title: 'Agendar consulta',
           callback: '',
         },
       ],
@@ -44,26 +45,6 @@ export class Pets {
   ];
 
   filtrarPets(pet: Pet, filtro: string): boolean {
-    const f = filtro.toLowerCase();
-    return (
-      pet.nome.toLowerCase().includes(f) ||
-      pet.especie.toLowerCase().includes(f) ||
-      (pet.cliente?.nome?.toLowerCase().includes(f) ?? false)
-    );
-  }
-
-  calcularIdade(dataNascimento: string): string {
-    if (!dataNascimento) return '-';
-    const nascimento = new Date(dataNascimento);
-    const hoje = new Date();
-
-    let anos = hoje.getFullYear() - nascimento.getFullYear();
-    let meses = hoje.getMonth() - nascimento.getMonth();
-
-    if (meses < 0 || (meses === 0 && hoje.getDate() < nascimento.getDate())) {
-      anos--;
-      meses += 12;
-    }
-    return anos > 0 ? `${anos} ano(s) e ${meses} mês(es)` : `${meses} mês(es)`;
+    return contemTexto(filtro, pet.nome, pet.especie, pet.raca, pet.cliente?.nome);
   }
 }

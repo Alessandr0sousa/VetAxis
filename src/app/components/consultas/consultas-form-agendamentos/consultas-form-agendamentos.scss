@@ -1,87 +1,119 @@
-.readonly {
-  border: none;
+.agendamento-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1rem;
+  align-items: start;
 }
 
-.agendamento-header {
-    padding-bottom: 1rem;
+.agendamento-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
 }
 
-.option {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
-    column-gap: 0.2rem;
-    row-gap: 0.12rem;
+.card-footer {
+  background: var(--va-surface-soft);
+  justify-content: flex-end;
+  padding: 0.75rem 1rem;
+  margin-top: 0 !important;
 }
 
-.cancel{
-  margin-right: 0.2rem;
+.horarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 0.4rem;
 }
 
-.horario-selector {
+.horario-option {
+  input[type='radio'] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  label {
     display: block;
-    margin-top: 0.3rem;
-}
+    padding: 0.35rem 0.25rem;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border: 1px solid var(--va-border);
+    border-radius: var(--va-radius-sm);
+    background: var(--va-surface);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
 
-.horario-selector label {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        min-height: 26px;
-        padding: 0.1rem 0.2rem;
-        margin: 0;
-        cursor: pointer;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        font-size: 0.78rem;
-        line-height: 1.1;
-        transition: background-color 0.2s ease, border-color 0.2s ease;
-}
+  label:hover {
+    border-color: var(--va-primary);
+  }
 
-.horario-selector input[type="radio"] {
-    display: none;
-}
+  input[type='radio']:checked + label {
+    background: var(--va-primary);
+    border-color: var(--va-primary);
+    color: #fff;
+  }
 
-/* Estilo para o label quando o rádio input está marcado */
-.horario-selector input[type="radio"]:checked + label {
-    background-color: #007bff; /* Cor de destaque para seleção */
-    color: white;
-    border-color: #007bff;
-}
+  input[type='radio']:focus-visible + label {
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.25);
+  }
 
-/* Estilo de hover para melhor UX */
-.horario-selector label:hover {
-    background-color: #f0f0f0e0;
-}
-
-/* Estilo para horários agendados */
-.horario-selector.horario-agendado label {
-    background-color: #ef4848;
-    border-color: #ef4848;
-    color: #ffffff;
+  &.horario-agendado label {
+    background: #fee2e2;
+    border-color: #fecaca;
+    color: #b91c1c;
+    text-decoration: line-through;
     cursor: not-allowed;
+  }
 }
 
-.horario-selector input[type="radio"]:disabled + label {
-    opacity: 0.6;
-    cursor: not-allowed;
+.legenda-ocupado {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  vertical-align: middle;
 }
 
-.horario-selector.horario-agendado:hover label {
-    background-color: #ef4848;
+@media (max-width: 1100px) {
+  .agendamento-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .agendamento-aside {
+    position: static;
+  }
 }
 
-@media (max-width: 576px) {
-    .option {
-        grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
-        column-gap: 0.15rem;
-        row-gap: 0.1rem;
-    }
+.aviso-dados-profissionais {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1rem;
+  border-radius: var(--va-radius-sm);
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 0.88rem;
 
-    .horario-selector label {
-        min-height: 24px;
-        padding: 0.08rem 0.25rem;
-        font-size: 0.74rem;
-    }
+  i {
+    margin-top: 0.15rem;
+  }
 }
 
+.vacina-estoque-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--va-radius-sm);
+  background: var(--va-surface-muted, #f1f5f9);
+  font-size: 0.85rem;
+  color: var(--va-text-muted, #475569);
+}

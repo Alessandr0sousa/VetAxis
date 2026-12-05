@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AlertService } from '@shared/services';
+import { UserProfileService } from '@infrastructure/storage';
 import { VeterinarioModel } from '../../models/veterinario-model';
 import { VeterinarioService } from '@features/veterinarios';
 import {
@@ -29,6 +30,7 @@ export class VeterinariosConfig implements OnInit {
   private escalaService = inject(EscalaVeterinariosService);
   private alertService = inject(AlertService);
   private fb = inject(FormBuilder);
+  private userProfileService = inject(UserProfileService);
 
   readonly veterinarios = signal<VeterinarioModel[]>([]);
   readonly veterinarioSelecionado = signal<VeterinarioModel | null>(null);
@@ -117,7 +119,7 @@ export class VeterinariosConfig implements OnInit {
     ano: [null, Validators.required],
     mesNome: [''],
     mes: [null, Validators.required],
-    clinicaId: [1, Validators.required],
+    clinicaId: [this.userProfileService.getClinicaId(), Validators.required],
     dias: this.fb.array([]),
   });
 
@@ -129,7 +131,7 @@ export class VeterinariosConfig implements OnInit {
 
     this.anoSelecionado.set(anoAtual);
     this.mesSelecionado.set(mesAtual);
-    this.form.patchValue({ ano: anoAtual, mes: mesAtual, mesNome: mesLabel, clinicaId: 1 });
+    this.form.patchValue({ ano: anoAtual, mes: mesAtual, mesNome: mesLabel, clinicaId: this.userProfileService.getClinicaId() });
     this.carregarVeterinarios();
     this.carregarEscalasMes();
   }
@@ -218,7 +220,7 @@ export class VeterinariosConfig implements OnInit {
   private carregarEscalasMes(): void {
     const ano = this.anoSelecionado();
     const mes = this.mesSelecionado();
-    const clinicaId = Number(this.form.get('clinicaId')?.value) || 1;
+    const clinicaId = this.userProfileService.getClinicaId();
     if (!ano || !mes) {
       this.escalasMes.set([]);
       return;
@@ -358,7 +360,8 @@ export class VeterinariosConfig implements OnInit {
         this.mostrarEscalasCarregadas.set(true);
         this.carregarEscalasMes();
       },
-      error: () => this.alertService.error('Erro ao salvar escala'),
+      // 400 traz a regra violada (ex.: "O dia X passaria de 4 horários na escala").
+      error: (err) => this.alertService.error(err?.error?.message || 'Erro ao salvar escala'),
     });
   }
 
@@ -369,7 +372,8 @@ export class VeterinariosConfig implements OnInit {
     clinicaId: number;
     dias: { dia: number; horarios: { horaInicio: string; horaFim: string }[] }[];
   } {
-    const { ano, mes, veterinarioId, clinicaId } = this.form.value;
+    const { ano, mes, veterinarioId } = this.form.value;
+    const clinicaId = this.userProfileService.getClinicaId();
     const dias = this.diasForm.controls.map((control) => {
       const horarios = this.getHorarios(control as FormGroup).controls.map((h) => ({
         horaInicio: h.get('horaInicio')?.value,

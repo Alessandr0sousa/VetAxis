@@ -1,3 +1,7 @@
+import { provideZonelessChangeDetection } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FuncionariosForm } from './funcionarios-form';
@@ -8,7 +12,8 @@ describe('FuncionariosForm', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FuncionariosForm]
+      imports: [FuncionariosForm],
+      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     })
     .compileComponents();
 

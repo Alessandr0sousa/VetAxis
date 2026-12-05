@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Router } from '@angular/router';
-import { ApiService } from '../../api-services/api-sevice';
+import { ApiService } from '../../api-services/api.service';
 import { AuthTokenService, UserProfileService } from '@infrastructure/storage';
 import { AuthResponse } from '../../models/auth-response.model';
 

@@ -1,51 +1,41 @@
-import { Component, DestroyRef, computed, inject, signal, afterNextRender, effect } from '@angular/core';
+import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { AuthTokenService, NavigationStateService } from '@infrastructure/storage';
+import { LayoutService } from './layout/layout.service';
 import { MenuPrincipal } from './layout/menu-principal/menu-principal';
 import { Navbar } from './layout/navbar/navbar';
-import { CommonModule } from '@angular/common';
-import { AuthTokenService, NavigationStateService } from '@infrastructure/storage';
-import { filter } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
-  imports: [RouterOutlet, MenuPrincipal, Navbar, CommonModule],
+  imports: [RouterOutlet, MenuPrincipal, Navbar],
   templateUrl: './app.html',
-  styleUrls: ['./app.scss'], // ✅ corrigido
+  styleUrl: './app.scss',
 })
 export class App {
-  protected readonly title = signal('VetAxis');
-  readonly ready = signal(false);
   private readonly tokenService = inject(AuthTokenService);
   private readonly navState = inject(NavigationStateService);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
-  readonly isAuthenticated = computed(() => this.tokenService.isAuthenticated());
-  readonly showLayout = computed(() => this.isAuthenticated());
-  isCollapsed = false;
+  readonly layout = inject(LayoutService);
+
+  /** Evita renderizar antes de o token/perfil serem lidos do sessionStorage (no navegador). */
+  readonly ready = signal(false);
+  readonly showLayout = computed(() => this.tokenService.isAuthenticated());
 
   constructor() {
     afterNextRender(() => {
       this.ready.set(true);
-
-      // Verifica autenticação após o token ser carregado
-      if (this.isAuthenticated() && this.router.url === '/login') {
-        this.router.navigateByUrl('/dashboard');
+      if (this.tokenService.isAuthenticated() && this.router.url === '/login') {
+        void this.router.navigateByUrl('/dashboard');
       }
     });
 
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(inject(DestroyRef)),
       )
-      .subscribe((event) => {
-        this.navState.setLastRoute(event.urlAfterRedirects);
-      });
-  }
-
-  toggleSidebar() {
-    this.isCollapsed = !this.isCollapsed;
+      .subscribe((event) => this.navState.setLastRoute(event.urlAfterRedirects));
   }
 }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { AgendamentoCompleto } from '@core/models';
 import { AgendamentosService } from '@features/agendamentos';
 import { ClientesService } from '@features/clientes';
@@ -11,17 +11,20 @@ import {
 import { PetService } from '@features/pets';
 import { EscalaVeterinariosService, VeterinarioService } from '@features/veterinarios';
 import { AlertService } from '@shared/services';
-import { Subject, forkJoin, interval } from 'rxjs';
+import { UserProfileService } from '@infrastructure/storage';
+import { formatarDataBR, obterStatusAgendamento } from '@shared/utils';
+import { RouterLink } from '@angular/router';
+import { Subject, forkJoin, interval, of } from 'rxjs';
 import { startWith, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
-export class Dashboard implements OnDestroy {
+export class Dashboard implements OnInit, OnDestroy {
   private readonly clientesService = inject(ClientesService);
   private readonly petService = inject(PetService);
   private readonly internacaoService = inject(InternacaoService);
@@ -29,6 +32,9 @@ export class Dashboard implements OnDestroy {
   private readonly veterinarioService = inject(VeterinarioService);
   private readonly escalaService = inject(EscalaVeterinariosService);
   private readonly alertService = inject(AlertService);
+  private readonly userProfileService = inject(UserProfileService);
+  /** O autônomo não tem internações (a API responde 403). */
+  readonly ehAutonomo = this.userProfileService.ehAutonomo();
 
   readonly carregando = signal(false);
   readonly hoje = signal(new Date());
@@ -64,12 +70,14 @@ export class Dashboard implements OnDestroy {
     this.carregando.set(true);
 
     const dataAtual = this.hoje();
-    const diaHoje = this.formatarDataPtBr(dataAtual);
+    const diaHoje = formatarDataBR(dataAtual);
 
     forkJoin({
       clientes: this.clientesService.listar(0, 1),
       pets: this.petService.listar(0, 1),
-      internacoes: this.internacaoService.listar(0, 500, 'dataHoraAdmissao,desc'),
+      internacoes: this.ehAutonomo
+        ? of({ content: [] as InternacaoResponseDTO[] })
+        : this.internacaoService.listar(0, 500, 'dataHoraAdmissao,desc'),
       agendamentosHoje: this.agendamentosService.buscarPorCampo({
         campo: 'dia',
         valor: diaHoje,
@@ -81,7 +89,7 @@ export class Dashboard implements OnDestroy {
         ],
       }),
       veterinarios: this.veterinarioService.listar(0, 300),
-      escalaMes: this.escalaService.buscar(dataAtual.getFullYear(), dataAtual.getMonth() + 1, 1, 0, 500),
+      escalaMes: this.escalaService.buscar(dataAtual.getFullYear(), dataAtual.getMonth() + 1, this.userProfileService.getClinicaId(), 0, 500),
     }).subscribe({
       next: ({ clientes, pets, internacoes, agendamentosHoje, veterinarios, escalaMes }) => {
         this.totalClientes.set(this.obterTotalElementos(clientes));
@@ -115,7 +123,7 @@ export class Dashboard implements OnDestroy {
       },
       error: () => {
         this.carregando.set(false);
-        this.alertService.error('Nao foi possivel carregar os dados do dashboard.');
+        this.alertService.error('Não foi possível carregar os dados do dashboard.');
       },
     });
   }
@@ -150,24 +158,7 @@ export class Dashboard implements OnDestroy {
   }
 
   private normalizarStatus(item: AgendamentoCompleto): string {
-    const statusDireto = String(item.status ?? '').trim();
-    if (statusDireto) {
-      return statusDireto.toUpperCase();
-    }
-
-    const itemAny = item as Record<string, any>;
-    const statusAlternativo =
-      itemAny['consulta']?.status ??
-      itemAny['consulta']?.statusConsulta ??
-      itemAny['cirurgia']?.status ??
-      itemAny['cirurgia']?.statusCirurgia ??
-      itemAny['exame']?.status ??
-      itemAny['exame']?.statusExame ??
-      itemAny['vacina']?.status ??
-      itemAny['vacina']?.statusVacina ??
-      '';
-
-    return String(statusAlternativo).trim().toUpperCase();
+    return obterStatusAgendamento(item);
   }
 
   private contarInternacoesAtivas(internacoes: InternacaoResponseDTO[]): number {
@@ -211,21 +202,14 @@ export class Dashboard implements OnDestroy {
         const vet = mapaVeterinarios.get(veterinarioId);
         return {
           id: veterinarioId,
-          nome: vet?.nome ?? 'Veterinario',
-          especialidade: String(vet?.especialidade ?? 'Clinica geral'),
+          nome: vet?.nome ?? 'Veterinário',
+          especialidade: String(vet?.especialidade ?? 'Clínica geral'),
           ativo: vet?.status ?? true,
           horarios: [...new Set(horarios)],
         };
       })
       .filter((item) => item.ativo)
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-  }
-
-  private formatarDataPtBr(data: Date): string {
-    const dia = String(data.getDate()).padStart(2, '0');
-    const mes = String(data.getMonth() + 1).padStart(2, '0');
-    const ano = data.getFullYear();
-    return `${dia}/${mes}/${ano}`;
   }
 
   private obterTotalElementos<T>(page: { content?: T[]; totalElements?: number; page?: { totalElements?: number } }): number {

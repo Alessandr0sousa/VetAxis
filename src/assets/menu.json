@@ -6,120 +6,65 @@
       "routerLink": ["/dashboard"]
     },
     {
-      "label": "Clientes",
-      "icon": "fa-solid fa-user",
-      "routerLink": ["/clientes"]
-    },
-    {
-      "label": "Pets",
-      "icon": "fa-solid fa-paw",
-      "routerLink": ["/pets"]
-    },
-    {
-      "label": "Cadastro",
-      "icon": "fa-solid fa-user-plus",
-      "routerLink": ["/cadastro"]
-    },
-    {
       "label": "Agenda",
       "icon": "fa-solid fa-calendar-days",
-      "routerLink": ["/agenda"],
       "children": [
-        {
-          "label": "Consultas",
-          "icon": "fa-solid fa-stethoscope",
-          "routerLink": ["/consultas"]
-        },
-        {
-          "label": "Cirurgias",
-          "icon": "fa-solid fa-scissors",
-          "routerLink": ["/agenda/cirurgias"]
-        },
-        {
-          "label": "Exames",
-          "icon": "fa-solid fa-vials",
-          "routerLink": ["/agenda/exames"]
-        },
-        {
-          "label": "Vacinas",
-          "icon": "fa-solid fa-syringe",
-          "routerLink": ["/agenda/vacinas"]
-        }
+        { "label": "Visão do dia", "icon": "fa-solid fa-calendar-day", "routerLink": ["/agenda"] },
+        { "label": "Consultas", "icon": "fa-solid fa-stethoscope", "routerLink": ["/consultas"] },
+        { "label": "Cirurgias", "icon": "fa-solid fa-scissors", "routerLink": ["/agenda/cirurgias"], "ocultoAutonomo": true },
+        { "label": "Exames", "icon": "fa-solid fa-vials", "routerLink": ["/agenda/exames"] },
+        { "label": "Vacinas", "icon": "fa-solid fa-syringe", "routerLink": ["/agenda/vacinas"] }
       ]
     },
     {
       "label": "Internações",
       "icon": "fa-solid fa-procedures",
-      "routerLink": ["/internacoes"]
+      "routerLink": ["/internacoes"],
+      "ocultoAutonomo": true
+    },
+    {
+      "label": "Escala",
+      "icon": "fa-solid fa-calendar-check",
+      "routerLink": ["/escala"],
+      "roles": ["ADMIN_SISTEMA", "ADMIN", "VETERINARIO", "ATENDENTE"]
+    },
+    {
+      "label": "Cadastros",
+      "icon": "fa-solid fa-address-book",
+      "children": [
+        { "label": "Clientes", "icon": "fa-solid fa-user", "routerLink": ["/clientes"] },
+        { "label": "Pets", "icon": "fa-solid fa-paw", "routerLink": ["/pets"] },
+        { "label": "Veterinários", "icon": "fa-solid fa-user-doctor", "routerLink": ["/veterinarios"], "ocultoAutonomo": true },
+        { "label": "Funcionários", "icon": "fa-solid fa-users", "routerLink": ["/funcionarios"], "ocultoAutonomo": true }
+      ]
     },
     {
       "label": "Financeiro",
       "icon": "fa-solid fa-money-bill-wave",
+      "roles": ["ADMIN_SISTEMA"],
       "children": [
-        {
-          "label": "Faturamento",
-          "icon": "fa-solid fa-file-invoice-dollar",
-          "routerLink": ["/financeiro/faturamento"]
-        },
-        {
-          "label": "Despesas",
-          "icon": "fa-solid fa-credit-card",
-          "routerLink": ["/financeiro/despesas"]
-        },
-        {
-          "label": "Comissões",
-          "icon": "fa-solid fa-hand-holding-dollar",
-          "routerLink": ["/financeiro/comissoes"]
-        },
-        {
-          "label": "Relatórios",
-          "icon": "fa-solid fa-chart-pie",
-          "routerLink": ["/financeiro/relatorios"]
-        }
+        { "label": "Faturamento", "icon": "fa-solid fa-file-invoice-dollar", "routerLink": ["/financeiro/faturamento"], "emBreve": true },
+        { "label": "Despesas", "icon": "fa-solid fa-credit-card", "routerLink": ["/financeiro/despesas"], "emBreve": true },
+        { "label": "Comissões", "icon": "fa-solid fa-hand-holding-dollar", "routerLink": ["/financeiro/comissoes"], "emBreve": true },
+        { "label": "Relatórios", "icon": "fa-solid fa-chart-pie", "routerLink": ["/financeiro/relatorios"], "emBreve": true }
       ]
     },
     {
       "label": "Estoque",
       "icon": "fa-solid fa-boxes-stacked",
       "children": [
-        {
-          "label": "Medicamentos",
-          "icon": "fa-solid fa-pills",
-          "routerLink": ["/estoque/medicamentos"]
-        },
-        {
-          "label": "Produtos",
-          "icon": "fa-solid fa-box",
-          "routerLink": ["/estoque/produtos"]
-        }
+        { "label": "Medicamentos", "icon": "fa-solid fa-pills", "routerLink": ["/estoque/medicamentos"] },
+        { "label": "Produtos", "icon": "fa-solid fa-box", "routerLink": ["/estoque/produtos"] }
       ]
     },
     {
       "label": "Configurações",
-      "icon": "fa-solid fa-cogs",
+      "icon": "fa-solid fa-gear",
+      "roles": ["ADMIN_SISTEMA"],
       "children": [
-        {
-          "label": "Usuários",
-          "icon": "fa-solid fa-user-shield",
-          "routerLink": ["/configuracoes/usuarios"]
-        },
-        {
-          "label": "Perfis de Acesso",
-          "icon": "fa-solid fa-lock",
-          "routerLink": ["/configuracoes/perfis"]
-        },
-        {
-          "label": "Escala",
-          "icon": "fa-solid fa-calendar-check",
-          "routerLink": ["/configuracoes/escala"],
-          "children": [
-            {
-              "label": "Veterinários",
-              "icon": "fa-solid fa-user-doctor",
-              "routerLink": ["/configuracoes/escala/veterinarios"]
-            }
-          ]
-        }
+        { "label": "Clínicas", "icon": "fa-solid fa-hospital", "routerLink": ["/configuracoes/clinicas"] },
+        { "label": "Usuários", "icon": "fa-solid fa-user-shield", "routerLink": ["/configuracoes/usuarios"] },
+        { "label": "Perfis de acesso", "icon": "fa-solid fa-lock", "routerLink": ["/configuracoes/perfis"], "emBreve": true }
       ]
     }
   ]

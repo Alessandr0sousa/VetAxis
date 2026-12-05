@@ -1,31 +1,76 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, Input, OnInit, Output, ViewChild, computed, signal, inject } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Observable, forkJoin, interval } from 'rxjs';
+import { AutenticacaoService } from '@core/services';
+import { AgendamentosService } from '@features/agendamentos';
+import { EstoqueService, ItemEstoque } from '@features/estoque';
+import { PetService } from '@features/pets';
+import { EscalaVeterinariosItem, EscalaVeterinariosService, VeterinarioService } from '@features/veterinarios';
+import { UserProfileService } from '@infrastructure/storage';
+import { AlertService } from '@shared/services';
+import { formatarDataBR, normalizarAgendamentos, parseDataBR } from '@shared/utils';
+import { TipoAgendamento, TipoAgendamentoLabels } from '../../models/agendamentos-model';
 import { StatusAgendamento } from '../../models/consulta-model';
 import { ConsultasFormAgendamentosModel } from '../../models/consultas-form-agendametos-model';
 import { Pet } from '../../models/pet';
-import { AgendamentosService } from '@features/agendamentos';
-import { PetService } from '@features/pets';
+import { VeterinarioModel } from '../../models/veterinario-model';
 import { AgendaCalendario } from '../../shared/agenda-calendario/agenda-calendario';
-import { VeterinarioModel } from './../../models/veterinario-model';
-import { VeterinarioService } from '@features/veterinarios';
-import { ConsultasList } from '../consultas-list/consultas-list';
-import { AlertService } from '@shared/services';
 import { AnexosUpload } from '../../shared/anexos-upload/anexos-upload';
-import { EscalaVeterinariosService, EscalaVeterinariosItem } from '@features/veterinarios';
-import { TipoAgendamento, TipoAgendamentoLabels } from '../../models/agendamentos-model';
-import { UserProfileService } from '@infrastructure/storage';
+import { ConsultasList } from '../consultas-list/consultas-list';
 
 type HorarioDisponivel = {
   horario: string;
   agendado: boolean;
 };
 
+/** Rótulos dos controles para listar o que falta preencher (chave = caminho no form). */
+const ROTULOS_CAMPOS: Record<string, string> = {
+  veterinario: 'Veterinário',
+  veterinarioNome: 'Veterinário',
+  pet: 'Pet',
+  petNome: 'Pet',
+  dia: 'Dia',
+  horario: 'Horário',
+  peso: 'Peso',
+  'consulta.anamnese': 'Anamnese / motivo (mín. 10 caracteres)',
+  'exame.tipo': 'Tipo de exame',
+  'exame.descricao': 'Descrição',
+  'exame.materialColetado': 'Material coletado',
+  'cirurgia.tipo': 'Tipo de cirurgia',
+  'cirurgia.descricao': 'Descrição',
+  'cirurgia.protocoloAnestesia': 'Protocolo de anestesia',
+  'vacina.tipo': 'Tipo de vacina',
+  'vacina.nome': 'Nome da vacina',
+  'vacina.dose': 'Dose',
+};
+
+/** Intervalo entre horários gerados a partir da escala (minutos). */
+const INTERVALO_HORARIOS_MIN = 60;
+
+/**
+ * Formulário único de agendamento para todos os tipos (consulta, exame, cirurgia, vacina).
+ *
+ * Entradas:
+ * - `dto`: agendamento existente a ser editado/reagendado;
+ * - `retornoDe`: consulta de origem quando se agenda um retorno (cria um NOVO agendamento);
+ * - `petInicial`: pet pré-selecionado (ex.: atalho a partir da lista de pets).
+ */
 @Component({
   selector: 'app-consultas-form-agendamentos',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AgendaCalendario, CommonModule, ReactiveFormsModule, ConsultasList, AnexosUpload],
   templateUrl: './consultas-form-agendamentos.html',
@@ -33,139 +78,180 @@ type HorarioDisponivel = {
 })
 export class ConsultasFormAgendamentos implements OnInit {
   @Input() dto?: ConsultasFormAgendamentosModel;
+  @Input() retornoDe?: ConsultasFormAgendamentosModel;
+  @Input() petInicial?: Pet;
   @Input() tipoAgendamento: TipoAgendamento = TipoAgendamento.CONSULTA;
   @Output() cancelar = new EventEmitter<void>();
-  @Output() salvar = new EventEmitter<ConsultasFormAgendamentosModel>();
   @ViewChild(AnexosUpload) anexosUpload?: AnexosUpload;
+
+  private readonly fb = inject(FormBuilder);
+  private readonly vetService = inject(VeterinarioService);
+  private readonly petService = inject(PetService);
+  private readonly agendamentoService = inject(AgendamentosService);
+  private readonly escalaService = inject(EscalaVeterinariosService);
+  private readonly swa = inject(AlertService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly userProfileService = inject(UserProfileService);
+  private readonly estoqueService = inject(EstoqueService);
+  private readonly authService = inject(AutenticacaoService);
 
   readonly tipoAgendamentoEnum = TipoAgendamento;
   readonly tipoAgendamentoLabels = TipoAgendamentoLabels;
 
-  private fb!: FormBuilder;
-  private vetService!: VeterinarioService;
-  private petService!: PetService;
-  private agendamentoService!: AgendamentosService;
-  private escalaService!: EscalaVeterinariosService;
-  private swa!: AlertService;
-  private destroyRef!: DestroyRef;
-  private userProfileService!: UserProfileService;
-
   readonly pets = signal<Pet[]>([]);
   readonly vets = signal<VeterinarioModel[]>([]);
+  readonly salvando = signal(false);
   form!: FormGroup;
-  diaSelected: string = '';
+  diaSelected = formatarDataBR(new Date());
 
-  // Signals para gerenciar horários disponíveis
   readonly escalasVeterinario = signal<EscalaVeterinariosItem[]>([]);
-  readonly agendamentosDodia = signal<ConsultasFormAgendamentosModel[]>([]);
-  readonly diaSelecionadoNumero = signal<number | null>(null);
+  readonly agendamentosDoDia = signal<ConsultasFormAgendamentosModel[]>([]);
+  /** Data selecionada (meia-noite local) — usada para filtrar a escala por dia/mês/ano. */
+  readonly dataSelecionada = signal<Date | null>(null);
 
-  // Calcula as datas habilitadas no calendário baseado na escala
-  readonly diasHabilitados = computed<Date[]>(() => {
-    const escalas = this.escalasVeterinario();
-    if (escalas.length === 0) return [];
-
-    // Agrupa escalas por mês/ano e dia
-    const datasHabilitadas: Date[] = [];
-    const datasUnicas = new Set<string>();
-
-    escalas.forEach((escala) => {
-      // Valida o dia
-      if (!Number.isInteger(escala.dia) || escala.dia < 1 || escala.dia > 31) return;
-
-      const data = new Date(escala.ano, escala.mes - 1, escala.dia);
-      const dataKey = `${escala.ano}-${escala.mes}-${escala.dia}`;
-
-      if (!datasUnicas.has(dataKey)) {
-        datasUnicas.add(dataKey);
-        datasHabilitadas.push(data);
-      }
-    });
-
-    return datasHabilitadas.sort((a, b) => a.getTime() - b.getTime());
+  /** Vacinas do estoque (medicamentos ativos de categoria Vacina). */
+  readonly vacinasEstoque = signal<ItemEstoque[]>([]);
+  readonly vacinaEstoqueId = signal<number | null>(null);
+  readonly vacinaEstoque = computed(() => {
+    const id = this.vacinaEstoqueId();
+    return id ? (this.vacinasEstoque().find((v) => v.id === id) ?? null) : null;
   });
 
-  readonly horariosDisponiveis = computed<HorarioDisponivel[]>(() => {
-    const escalas = this.escalasVeterinario();
-    const diaNumero = this.diaSelecionadoNumero();
-    const agendamentos = this.agendamentosDodia();
+  readonly diasHabilitados = computed<Date[]>(() => {
+    const unicas = new Map<string, Date>();
+    for (const escala of this.escalasVeterinario()) {
+      if (!Number.isInteger(escala.dia) || escala.dia < 1 || escala.dia > 31) continue;
+      unicas.set(this.chaveData(escala.ano, escala.mes, escala.dia), new Date(escala.ano, escala.mes - 1, escala.dia));
+    }
+    return [...unicas.values()].sort((a, b) => a.getTime() - b.getTime());
+  });
 
-    // Filtra apenas as escalas do dia selecionado
-    const escalasDodia = escalas.filter((escala) => escala.dia === diaNumero);
-    const horariosAgendados = new Set(agendamentos.map((a) => a.horario));
+  /** "Agora" (horário local): atualizado ao trocar de dia e a cada minuto, para esconder horários que já passaram. */
+  readonly agora = signal(new Date());
 
-    if (escalasDodia.length === 0) return [];
+  /** Horários da escala no dia selecionado, sem descartar os que já passaram. */
+  private readonly horariosDaEscala = computed<HorarioDisponivel[]>(() => {
+    const data = this.dataSelecionada();
+    if (!data) return [];
 
-    // Usa Set para evitar duplicatas com performance O(1)
-    const horariosUnicos = new Set<string>();
-    for (const escala of escalasDodia) {
-      const horas = this.gerarHorariosList(escala.horaInicio, escala.horaFim);
-      for (const hora of horas) {
-        horariosUnicos.add(hora);
-      }
+    const chave = this.chaveData(data.getFullYear(), data.getMonth() + 1, data.getDate());
+    const escalasDoDia = this.escalasVeterinario().filter(
+      (escala) => this.chaveData(escala.ano, escala.mes, escala.dia) === chave,
+    );
+    if (escalasDoDia.length === 0) return [];
+
+    // Horário do próprio agendamento em edição não deve aparecer como ocupado.
+    const horariosOcupados = new Set(
+      this.agendamentosDoDia()
+        .filter((a) => a.id !== this.dto?.id && a.status !== StatusAgendamento.CANCELADO)
+        .map((a) => a.horario),
+    );
+
+    const horarios = new Set<string>();
+    for (const escala of escalasDoDia) {
+      this.gerarHorarios(escala.horaInicio, escala.horaFim).forEach((h) => horarios.add(h));
     }
 
-    // Converte Set para array de HorarioDisponivel ordenado
-    return Array.from(horariosUnicos)
-      .map((horario) => ({
-        horario,
-        agendado: horariosAgendados.has(horario),
-      }))
-      .sort((a, b) => a.horario.localeCompare(b.horario));
+    return [...horarios]
+      .sort((a, b) => a.localeCompare(b))
+      .map((horario) => ({ horario, agendado: horariosOcupados.has(horario) }));
   });
 
-  constructor(
-    fb: FormBuilder,
-    vetService: VeterinarioService,
-    petService: PetService,
-    agendamentoService: AgendamentosService,
-    escalaService: EscalaVeterinariosService,
-    swa: AlertService,
-    destroyRef: DestroyRef,
-    userProfileService: UserProfileService
-  ) {
-    this.fb = fb;
-    this.vetService = vetService;
-    this.petService = petService;
-    this.agendamentoService = agendamentoService;
-    this.escalaService = escalaService;
-    this.swa = swa;
-    this.destroyRef = destroyRef;
-    this.userProfileService = userProfileService;
+  /**
+   * Só horários futuros. Na edição, o dia/horário já salvos continuam selecionáveis
+   * (concluir/editar um atendimento antigo); o backend recusa (400) remarcar para o passado.
+   */
+  readonly horariosDisponiveis = computed<HorarioDisponivel[]>(() => {
+    const data = this.dataSelecionada();
+    if (!data) return [];
+    const agora = this.agora();
+    return this.horariosDaEscala().filter(
+      (h) => this.ehHorarioOriginal(data, h.horario) || !this.jaPassou(data, h.horario, agora),
+    );
+  });
+
+  /** O dia selecionado é hoje e todos os horários da escala já passaram. */
+  readonly semHorariosHoje = computed(() => {
+    const data = this.dataSelecionada();
+    return (
+      !!data &&
+      this.mesmoDia(data, this.agora()) &&
+      this.horariosDaEscala().length > 0 &&
+      this.horariosDisponiveis().length === 0
+    );
+  });
+
+  /** Veterinário autônomo: o veterinário do agendamento é sempre ele (o backend força). */
+  readonly ehAutonomo = this.userProfileService.ehAutonomo();
+  private readonly vetIdAutonomo = this.userProfileService.getUserProfile()?.veterinarioId ?? null;
+  /** Autônomo sem CPF/CRMV cadastrados: não consegue agendar. */
+  readonly semDadosProfissionais = this.ehAutonomo && !this.vetIdAutonomo;
+  static readonly MSG_SEM_DADOS =
+    'Seus dados profissionais (CPF/CRMV) ainda não foram cadastrados. Peça ao administrador do sistema para completá-los.';
+  readonly msgSemDados = ConsultasFormAgendamentos.MSG_SEM_DADOS;
+
+  get titulo(): string {
+    const tipo = this.tipoAgendamentoLabels[this.tipoAgendamento];
+    if (this.retornoDe) return `Agendar retorno de ${tipo}`;
+    return this.dto?.id ? `Editar agendamento de ${tipo}` : `Agendamento de ${tipo}`;
   }
 
   ngOnInit(): void {
     this.form = this.criarForm();
     this.aplicarValidadoresPorTipo();
     this.carregarDadosIniciais();
-    this.diaSelected = new Date().toLocaleDateString('pt-BR');
+    interval(60_000)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.agora.set(new Date()));
+    if (this.tipoAgendamento === TipoAgendamento.VACINA) this.carregarVacinasEstoque();
 
     if (this.dto) {
-      this.carregarDados();
+      this.preencherComAgendamento(this.dto, false);
+    } else if (this.retornoDe) {
+      this.preencherComAgendamento(this.retornoDe, true);
+    } else if (this.petInicial) {
+      this.form.patchValue({ pet: this.petInicial, petNome: this.petInicial.nome });
     }
 
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((val) => {
-        const nomeComposto = this.montarNomeAgendamento(val);
-        this.form.get('nome')?.setValue(nomeComposto, { emitEvent: false });
-      });
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((val) => {
+      this.form.get('nome')?.setValue(this.montarNomeAgendamento(val), { emitEvent: false });
+    });
 
-    // Monitora mudanças na data selecionada para carregar agendamentos do dia
-    this.form.get('dia')?.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((dia) => {
-        if (dia && this.form.get('veterinario')?.value?.id) {
-          // Extrai o número do dia
-          const [diaNumeroBR] = dia.split('/');
-          const diaNumero = parseInt(diaNumeroBR, 10);
-          this.diaSelecionadoNumero.set(diaNumero);
+    // Autônomo sem veterinário vinculado: o backend recusa (400); não deixa preencher à toa.
+    if (this.semDadosProfissionais) {
+      this.form.disable({ emitEvent: false });
+      void this.avisarSemDadosProfissionais();
+    }
+  }
 
-          const vetId = this.form.get('veterinario')!.value.id;
-          // Carrega agendamentos do dia
-          this.carregarAgendamentosDoDia(dia, vetId);
+  private async avisarSemDadosProfissionais(): Promise<void> {
+    const sair = await this.swa.confirm(
+      `${this.msgSemDados} Depois que o cadastro for completado, saia e entre de novo no sistema. Deseja sair agora?`,
+      'Dados profissionais pendentes',
+    );
+    if (sair) this.authService.logout();
+  }
+
+  /** Recarrega o perfil (veterinarioId vem no login). */
+  sairEEntrarDeNovo(): void {
+    this.authService.logout();
+  }
+
+  /** Rótulos dos campos inválidos, sem repetir (ex.: veterinario/veterinarioNome). */
+  camposInvalidos(): string[] {
+    const rotulos = new Set<string>();
+    const visitar = (grupo: FormGroup, prefixo: string) => {
+      for (const [nome, controle] of Object.entries(grupo.controls)) {
+        const caminho = prefixo ? `${prefixo}.${nome}` : nome;
+        if (controle instanceof FormGroup) {
+          if (controle.enabled) visitar(controle, caminho);
+        } else if (controle.invalid) {
+          rotulos.add(ROTULOS_CAMPOS[caminho] ?? caminho);
         }
-      });
+      }
+    };
+    visitar(this.form, '');
+    return [...rotulos];
   }
 
   private criarForm(): FormGroup {
@@ -175,14 +261,13 @@ export class ConsultasFormAgendamentos implements OnInit {
       veterinarioNome: ['', Validators.required],
       dia: ['', Validators.required],
       horario: ['', Validators.required],
-      horarios: this.fb.array([]), // ✅ corrigido
       pet: [null, Validators.required],
       petNome: ['', Validators.required],
       isRetorno: [false],
       peso: [0, [Validators.required, Validators.min(0)]],
       consultaOrigem: [null],
       consulta: this.fb.group({
-        anamnese: ['', [Validators.required, Validators.minLength(10)]],
+        anamnese: [''],
         status: [StatusAgendamento.AGENDADO],
       }),
       exame: this.fb.group({
@@ -200,515 +285,441 @@ export class ConsultasFormAgendamentos implements OnInit {
         tipo: [''],
         nome: [''],
         dose: [''],
+        // Vacina do estoque: nome/fabricante/lote/validade vêm do item (somente leitura).
+        estoqueItemId: [null as number | null],
+        doseQuantidade: [1 as number | null],
+        fabricante: [''],
+        lote: [''],
+        dataValidade: [''],
       }),
       anexos: [[]],
     });
   }
 
+  /** Habilita apenas o grupo do tipo atual e aplica seus validadores. */
   private aplicarValidadoresPorTipo(): void {
-    const consultaAtiva = this.tipoAgendamento === TipoAgendamento.CONSULTA;
-    const exameAtivo = this.tipoAgendamento === TipoAgendamento.EXAME;
-    const cirurgiaAtiva = this.tipoAgendamento === TipoAgendamento.CIRURGIA;
-    const vacinaAtiva = this.tipoAgendamento === TipoAgendamento.VACINA;
+    const regras: Record<TipoAgendamento, [string, Record<string, any[]>]> = {
+      [TipoAgendamento.CONSULTA]: ['consulta', { anamnese: [Validators.required, Validators.minLength(10)] }],
+      [TipoAgendamento.EXAME]: [
+        'exame',
+        { tipo: [Validators.required], descricao: [Validators.required], materialColetado: [Validators.required] },
+      ],
+      [TipoAgendamento.CIRURGIA]: [
+        'cirurgia',
+        { tipo: [Validators.required], descricao: [Validators.required], protocoloAnestesia: [Validators.required] },
+      ],
+      [TipoAgendamento.VACINA]: [
+        'vacina',
+        { tipo: [Validators.required], nome: [Validators.required], dose: [Validators.required] },
+      ],
+    };
 
-    this.configurarGrupo('consulta', consultaAtiva, {
-      anamnese: [Validators.required, Validators.minLength(10)],
-    });
-
-    this.configurarGrupo('exame', exameAtivo, {
-      tipo: [Validators.required],
-      descricao: [Validators.required],
-      materialColetado: [Validators.required],
-      statusExame: [Validators.required],
-    });
-
-    this.configurarGrupo('cirurgia', cirurgiaAtiva, {
-      tipo: [Validators.required],
-      descricao: [Validators.required],
-      anestesia: [Validators.required],
-      protocoloAnestesia: [Validators.required],
-      relaProcedimento: [Validators.required],
-      statusCirurgia: [Validators.required],
-    });
-
-    this.configurarGrupo('vacina', vacinaAtiva, {
-      tipo: [Validators.required],
-      nome: [Validators.required],
-      lote: [Validators.required],
-      fabricante: [Validators.required],
-      dataValidade: [Validators.required],
-      statusVacina: [Validators.required],
-    });
-  }
-
-  private configurarGrupo(
-    nomeGrupo: string,
-    ativo: boolean,
-    validadores: Record<string, any[]>
-  ): void {
-    const grupo = this.form.get(nomeGrupo) as FormGroup | null;
-    if (!grupo) return;
-
-    if (ativo) {
-      grupo.enable({ emitEvent: false });
-      Object.entries(validadores).forEach(([campo, regras]) => {
-        grupo.get(campo)?.setValidators(regras);
-      });
-    } else {
-      Object.keys(grupo.controls).forEach((campo) => {
-        grupo.get(campo)?.clearValidators();
-      });
-      grupo.disable({ emitEvent: false });
+    const [grupoAtivo, validadores] = regras[this.tipoAgendamento];
+    for (const nomeGrupo of ['consulta', 'exame', 'cirurgia', 'vacina']) {
+      const grupo = this.form.get(nomeGrupo) as FormGroup;
+      if (nomeGrupo === grupoAtivo) {
+        grupo.enable({ emitEvent: false });
+        Object.entries(validadores).forEach(([campo, v]) => grupo.get(campo)?.setValidators(v));
+      } else {
+        Object.values(grupo.controls).forEach((c) => c.clearValidators());
+        grupo.disable({ emitEvent: false });
+      }
+      grupo.updateValueAndValidity({ emitEvent: false });
     }
-
-    grupo.updateValueAndValidity({ emitEvent: false });
   }
 
-  montarNomeAgendamento(val: any) {
+  montarNomeAgendamento(val: { petNome?: string }): string {
     const petNome = String(val.petNome || '').trim();
     const tipo = this.tipoAgendamentoLabels[this.tipoAgendamento] || 'Agendamento';
-
-    if (!petNome) {
-      return tipo;
-    }
-
-    return `${tipo} ${petNome}`;
+    return petNome ? `${tipo} ${petNome}` : tipo;
   }
 
-  get horarios(): FormArray {
-    return this.form.get('horarios') as FormArray;
-  }
-
-  atualizarDiaSelecionado(dia: string): string {
+  onDiaSelecionado(dia: string): void {
+    this.agora.set(new Date());
     this.diaSelected = dia;
-    this.form.patchValue({ dia }, { emitEvent: true });
-
-    // Extrai o número do dia da data formatada (DD/MM/YYYY)
-    const [diaNumeroBR] = dia.split('/');
-    const diaNumero = parseInt(diaNumeroBR, 10);
-    this.diaSelecionadoNumero.set(diaNumero);
-
-    return this.diaSelected;
-  }
-
-  toggleHorario(horario: string, event: any) {
-    if (event.target.checked) {
-      this.horarios.push(this.fb.control(horario));
-    } else {
-      const index = this.horarios.controls.findIndex((x) => x.value === horario);
-      if (index >= 0) this.horarios.removeAt(index);
-    }
+    this.form.patchValue({ dia, horario: '' });
+    this.form.get('dia')?.markAsTouched();
+    this.dataSelecionada.set(parseDataBR(dia));
+    this.carregarAgendamentosDoDia();
   }
 
   onHorarioClick(event: Event, horario: HorarioDisponivel): void {
     if (!horario.agendado) return;
-
     event.preventDefault();
     event.stopPropagation();
-
-    const input = event.target as HTMLInputElement | null;
-    if (input) {
-      input.checked = false;
-    }
   }
 
   private carregarDadosIniciais(): void {
-    // Carrega veterinários e pets em paralelo para melhor performance
-    forkJoin([
-      this.vetService.listar(0, 100),
-      this.petService.listar(0, 100),
-    ])
+    forkJoin([this.vetService.listar(0, 200), this.petService.listar(0, 500)])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ([vetsResponse, petsResponse]) => {
           this.vets.set(vetsResponse.content ?? []);
           this.pets.set(petsResponse.content ?? []);
+          this.fixarVeterinarioAutonomo();
         },
-        error: () => {
-          this.swa.error('Erro ao carregar Veterinários e Pets');
-        },
+        error: () => this.swa.error('Erro ao carregar veterinários e pets.'),
       });
   }
 
-  listarVeterinarios() {
-    this.vetService
-      .listar(0, 100)
+  /** Para o autônomo, preenche o veterinário com o cadastro dele (campo somente leitura). */
+  private fixarVeterinarioAutonomo(): void {
+    if (!this.ehAutonomo || !this.vetIdAutonomo) return;
+    const vet = this.vets().find((v) => v.id === this.vetIdAutonomo);
+    if (!vet) return;
+    const jaSelecionado = this.form.get('veterinario')?.value?.id === vet.id;
+    this.form.patchValue({ veterinario: vet, veterinarioNome: vet.nome });
+    if (!jaSelecionado) {
+      this.carregarEscalaVeterinario(vet.id!);
+      this.carregarAgendamentosDoDia();
+    }
+  }
+
+  private carregarVacinasEstoque(): void {
+    this.estoqueService
+      .listar('medicamentos', { categoria: 'Vacina', ativo: true }, 0, 200)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (data) => this.vets.set(data.content ?? []),
-        error: (err) => this.swa.error('Erro ao carregar Veterinários'),
+        next: (page) => {
+          this.vacinasEstoque.set(page.content ?? []);
+          // Edição: atualiza os dados exibidos com o item atual.
+          const item = this.vacinaEstoque();
+          if (item) this.aplicarItemVacina(item);
+        },
+        error: () => this.vacinasEstoque.set([]),
       });
   }
 
-  listarPets() {
-    this.petService
-      .listar(0, 100)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (data) => this.pets.set(data.content ?? []),
-        error: (err) => this.swa.error('Erro ao carregar Pets'),
-      });
+  /** Escolha da vacina no estoque (valor vazio = informar manualmente, sem baixa). */
+  onVacinaEstoqueChange(valor: string): void {
+    const id = Number(valor) || null;
+    this.vacinaEstoqueId.set(id);
+    const grupo = this.form.get('vacina') as FormGroup;
+    grupo.patchValue({ estoqueItemId: id });
+    const item = this.vacinaEstoque();
+    if (item) {
+      this.aplicarItemVacina(item);
+      if (!(Number(grupo.get('doseQuantidade')?.value) > 0)) grupo.patchValue({ doseQuantidade: 1 });
+    } else {
+      grupo.patchValue({ nome: '', fabricante: '', lote: '', dataValidade: '' });
+    }
   }
 
-  onChangeSelecionado(event: Event, tipo: 'vet' | 'pet') {
-    const input = event.target as HTMLInputElement;
-    const nomeSelecionado = input.value;
+  private aplicarItemVacina(item: ItemEstoque): void {
+    (this.form.get('vacina') as FormGroup).patchValue({
+      nome: item.nome,
+      fabricante: item.fabricante ?? '',
+      lote: item.lote ?? '',
+      dataValidade: item.validade ?? '',
+    });
+  }
+
+  rotuloVacinaEstoque(item: ItemEstoque): string {
+    const partes = [item.nome];
+    if (item.lote) partes.push(`lote ${item.lote}`);
+    if (item.validade) partes.push(`val. ${item.validade}`);
+    partes.push(`saldo ${item.saldoDescricao || `${item.quantidade} ${item.unidade}`}`);
+    return partes.join(' · ');
+  }
+
+  onChangeSelecionado(event: Event, tipo: 'vet' | 'pet'): void {
+    const nomeSelecionado = (event.target as HTMLInputElement).value;
 
     if (tipo === 'vet') {
-      const vetSelecionado = this.vets().find((vet) => vet.nome === nomeSelecionado);
-      this.form.get('veterinario')?.setValue(vetSelecionado ?? null);
+      const vet = this.vets().find((v) => v.nome === nomeSelecionado) ?? null;
+      this.form.get('veterinario')?.setValue(vet);
       this.form.get('veterinario')?.markAsTouched();
+      this.form.patchValue({ horario: '' });
+      this.escalasVeterinario.set([]);
+      this.agendamentosDoDia.set([]);
 
-      // Carrega a escala do veterinário selecionado
-      if (vetSelecionado?.id) {
-        this.carregarEscalaVeterinario(vetSelecionado.id);
-
-        // Carrega agendamentos do dia se já temos um dia selecionado
-        if (this.diaSelected) {
-          this.carregarAgendamentosDoDia(this.diaSelected, vetSelecionado.id);
-        }
+      if (vet?.id) {
+        this.carregarEscalaVeterinario(vet.id);
+        this.carregarAgendamentosDoDia();
       }
-    }
-
-    if (tipo === 'pet') {
-      const petSelecionado = this.pets().find((pet) => pet.nome === nomeSelecionado);
-      this.form.get('pet')?.setValue(petSelecionado ?? null);
-      this.form.get('pet')?.markAsTouched();
-    }
-  }
-
-
-
-  salvarAgendamento() {
-    const userProfile = this.userProfileService.getUserProfile();
-
-    // Validação essencial: userProfile não pode estar null e clinicaId deve ser válido
-    if (!userProfile || !userProfile.clinicaId || userProfile.clinicaId <= 0) {
-      this.swa.error('Perfil de usuário inválido. Por favor, faça login novamente.');
-      console.error('Perfil inválido ou clinicaId <= 0:', { userProfile });
       return;
     }
 
-    if (this.form.valid) {
-      const formValue = this.form.value;
-
-      if (!formValue.veterinario?.id) {
-        this.form.get('veterinario')?.setErrors({ required: true });
-        this.form.get('veterinario')?.markAsTouched();
-        this.swa.warning('Selecione um veterinário válido da lista.');
-        return;
-      }
-
-      if (!formValue.pet?.id) {
-        this.form.get('pet')?.setErrors({ required: true });
-        this.form.get('pet')?.markAsTouched();
-        this.swa.warning('Selecione um pet válido da lista.');
-        return;
-      }
-
-      // Validação condicional: consultaOrigemId obrigatório apenas quando isRetorno = true
-      if (formValue.isRetorno === true) {
-        const consultaOrigemId = formValue.consultaOrigem?.id ?? formValue.consultaOrigemId;
-        if (!Number.isFinite(Number(consultaOrigemId)) || Number(consultaOrigemId) <= 0) {
-          this.swa.warning('Selecione uma consulta válida para marcar como retorno.');
-          return;
-        }
-      }
-
-      const { anexos, ...outrosValores } = formValue;
-
-      let agendaDto: ConsultasFormAgendamentosModel = {
-        ...(this.dto ?? {}),
-        ...outrosValores,
-        veterinario: formValue.veterinario?.id ? { id: formValue.veterinario.id } : formValue.veterinario,
-        pet: formValue.pet?.id ? { id: formValue.pet.id } : formValue.pet,
-        clinicaId: userProfile.clinicaId,
-        isRetorno: formValue.isRetorno ?? false,
-        tipo: this.tipoAgendamento,
-        // Extrair consultaOrigemId quando isRetorno = true
-        ...(formValue.isRetorno === true && {
-          consultaOrigemId: Number(formValue.consultaOrigem?.id ?? formValue.consultaOrigemId),
-        }),
-      };
-
-      if (this.tipoAgendamento !== TipoAgendamento.CONSULTA) {
-        delete (agendaDto as any).consulta;
-      }
-      if (this.tipoAgendamento !== TipoAgendamento.EXAME) {
-        delete (agendaDto as any).exame;
-      }
-      if (this.tipoAgendamento !== TipoAgendamento.CIRURGIA) {
-        delete (agendaDto as any).cirurgia;
-      }
-      if (this.tipoAgendamento !== TipoAgendamento.VACINA) {
-        delete (agendaDto as any).vacina;
-      }
-
-      agendaDto = this.limparCampos(agendaDto);
-
-      // Escolher método correto baseado no tipo de agendamento
-      let request$;
-      if (agendaDto.id) {
-        // Atualizar - escolher método baseado no tipo
-        switch (this.tipoAgendamento) {
-          case TipoAgendamento.CIRURGIA:
-            request$ = this.agendamentoService.atualizarCirurgia(agendaDto);
-            break;
-          case TipoAgendamento.EXAME:
-            request$ = this.agendamentoService.atualizarExame(agendaDto);
-            break;
-          case TipoAgendamento.VACINA:
-            request$ = this.agendamentoService.atualizarVacina(agendaDto);
-            break;
-          case TipoAgendamento.CONSULTA:
-          default:
-            request$ = this.agendamentoService.atualizarConsulta(agendaDto);
-            break;
-        }
-      } else {
-        // Salvar novo - escolher método baseado no tipo
-        switch (this.tipoAgendamento) {
-          case TipoAgendamento.CIRURGIA:
-            request$ = this.agendamentoService.salvarCirurgia(agendaDto);
-            break;
-          case TipoAgendamento.EXAME:
-            request$ = this.agendamentoService.salvarExame(agendaDto);
-            break;
-          case TipoAgendamento.VACINA:
-            request$ = this.agendamentoService.salvarVacina(agendaDto);
-            break;
-          case TipoAgendamento.CONSULTA:
-          default:
-            request$ = this.agendamentoService.salvarConsulta(agendaDto);
-            break;
-        }
-      }
-
-      request$
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: (agendamentoSalvo: ConsultasFormAgendamentosModel) => {
-            const mensagem = agendaDto.id
-              ? 'Agendamento atualizado com sucesso!'
-              : 'Agendamento salvo com sucesso!';
-            this.swa.success(mensagem);
-
-            // Salva anexos temporários após criação do agendamento
-            if (agendamentoSalvo?.id && this.anexosUpload) {
-              this.anexosUpload.salvarAnexosTemporarios(agendamentoSalvo.id);
-            }
-
-            this.cancelarAgendamento();
-          },
-          error: () => this.swa.error('Erro ao salvar agendamento'),
-        });
-    } else {
-      this.swa.warning('Preencha todos os campos obrigatórios antes de salvar.');
-    }
+    const pet = this.pets().find((p) => p.nome === nomeSelecionado) ?? null;
+    this.form.get('pet')?.setValue(pet);
+    this.form.get('pet')?.markAsTouched();
   }
 
-  carregarDados() {
-    if (!this.dto) return;
-
-    // Usa a string do banco diretamente
-    const dia = this.dto?.dia ?? new Date().toLocaleDateString('pt-BR');
-
-    this.diaSelected = dia;
-
-    // Extrai o número do dia
-    const [diaNumeroBR] = dia.split('/');
-    const diaNumero = parseInt(diaNumeroBR, 10);
-    this.diaSelecionadoNumero.set(diaNumero);
-
-    this.form.patchValue({
-      veterinarioNome: this.dto?.veterinario?.nome ?? '',
-      petNome: this.dto?.pet?.nome ?? '',
-      pet: this.dto?.pet ?? null,
-      veterinario: this.dto?.veterinario ?? null,
-      peso: this.dto?.peso ?? 0,
-      dia: dia,
-      horario: this.dto?.horario ?? '',
-      consultaOrigem: this.dto,
-      isRetorno: this.dto?.isRetorno ?? false,
-      consulta: {
-        anamnese: this.dto?.anamnese ?? '',
-        status: this.dto?.status ?? StatusAgendamento.AGENDADO,
-      },
-    });
-
-    // Carrega escala e agendamentos após popular o form
-    if (this.dto?.veterinario?.id) {
-      this.carregarEscalaVeterinario(this.dto.veterinario.id);
-      this.carregarAgendamentosDoDia(dia, this.dto.veterinario.id);
+  salvarAgendamento(): void {
+    const clinicaId = this.userProfileService.getClinicaId();
+    if (!this.userProfileService.isProfileValid() || clinicaId <= 0) {
+      this.swa.error('Perfil de usuário inválido. Por favor, faça login novamente.');
+      return;
     }
+
+    if (this.semDadosProfissionais) {
+      this.swa.error(this.msgSemDados);
+      return;
+    }
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      const faltando = this.camposInvalidos();
+      this.swa.warning(
+        faltando.length ? `Preencha: ${faltando.join(', ')}.` : 'Preencha todos os campos obrigatórios antes de salvar.',
+      );
+      return;
+    }
+
+    const formValue = this.form.getRawValue();
+
+    const dataEscolhida = parseDataBR(formValue.dia);
+    if (dataEscolhida && !this.ehHorarioOriginal(dataEscolhida, formValue.horario) && this.jaPassou(dataEscolhida, formValue.horario, new Date())) {
+      this.agora.set(new Date());
+      this.form.patchValue({ horario: '' });
+      this.swa.warning('Esse horário já passou. Escolha outro horário.');
+      return;
+    }
+
+    if (this.tipoAgendamento === TipoAgendamento.VACINA && formValue.vacina?.estoqueItemId) {
+      if (!(Number(formValue.vacina.doseQuantidade) > 0)) {
+        this.swa.warning('Informe quanto sai do estoque a cada aplicação (maior que zero).');
+        return;
+      }
+    }
+
+    if (!formValue.veterinario?.id) {
+      this.form.get('veterinario')?.setErrors({ required: true });
+      this.swa.warning('Selecione um veterinário válido da lista.');
+      return;
+    }
+
+    if (!formValue.pet?.id) {
+      this.form.get('pet')?.setErrors({ required: true });
+      this.swa.warning('Selecione um pet válido da lista.');
+      return;
+    }
+
+    const consultaOrigemId = Number(formValue.consultaOrigem?.id);
+    if (formValue.isRetorno === true && (!Number.isFinite(consultaOrigemId) || consultaOrigemId <= 0)) {
+      this.swa.warning('Para marcar como retorno, inicie o agendamento a partir de uma consulta concluída.');
+      return;
+    }
+
+    const { anexos, veterinarioNome, petNome, consultaOrigem, ...valores } = formValue;
+    const agendaDto: ConsultasFormAgendamentosModel = {
+      ...(this.dto ?? {}),
+      ...valores,
+      veterinario: { id: formValue.veterinario.id },
+      pet: { id: formValue.pet.id },
+      clinicaId,
+      isRetorno: formValue.isRetorno ?? false,
+      tipo: this.tipoAgendamento,
+      tipoAgendamento: this.tipoAgendamento,
+      ...(formValue.isRetorno === true && { consultaOrigemId }),
+    };
+
+    // Mantém apenas o subgrupo do tipo atual no payload.
+    for (const grupo of ['consulta', 'exame', 'cirurgia', 'vacina'] as const) {
+      if (grupo !== this.grupoDoTipo()) {
+        delete (agendaDto as any)[grupo];
+      }
+    }
+    delete (agendaDto as any).veterinarioNome;
+    delete (agendaDto as any).petNome;
+    delete (agendaDto as any).consultaOrigem;
+
+    // O backend lê os dados clínicos "planos" (têm prioridade sobre os aninhados).
+    const grupo = this.grupoDoTipo();
+    if (grupo !== 'consulta') {
+      const dados = { ...((agendaDto as any)[grupo] ?? {}) };
+      if (grupo === 'vacina') {
+        dados.estoqueItemId = Number(dados.estoqueItemId) || null;
+        if (dados.estoqueItemId) {
+          dados.doseQuantidade = Number(dados.doseQuantidade);
+          // Preenchidos pelo backend a partir do item.
+          delete dados.fabricante;
+          delete dados.lote;
+          delete dados.dataValidade;
+        } else {
+          delete dados.doseQuantidade;
+        }
+      }
+      Object.assign(agendaDto, dados);
+    }
+
+    this.salvando.set(true);
+    this.requisicaoSalvar(agendaDto)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (salvo) => {
+          this.salvando.set(false);
+          this.swa.success(agendaDto.id ? 'Agendamento atualizado com sucesso!' : 'Agendamento salvo com sucesso!');
+          if (salvo?.id && this.anexosUpload) {
+            this.anexosUpload.salvarAnexosTemporarios(salvo.id);
+          }
+          this.cancelarAgendamento();
+        },
+        error: (err) => {
+          this.salvando.set(false);
+          // 400/409 trazem a mensagem de negócio (ex.: autônomo sem dados profissionais).
+          // 400 "Não é possível agendar em um dia/horário que já passou" e afins.
+          this.swa.error(err?.error?.message || (err instanceof Error ? err.message : '') || 'Erro ao salvar agendamento.');
+        },
+      });
   }
 
-  cancelarAgendamento() {
+  cancelarAgendamento(): void {
     this.form.reset();
     this.cancelar.emit();
   }
 
+  private grupoDoTipo(): 'consulta' | 'exame' | 'cirurgia' | 'vacina' {
+    switch (this.tipoAgendamento) {
+      case TipoAgendamento.EXAME:
+        return 'exame';
+      case TipoAgendamento.CIRURGIA:
+        return 'cirurgia';
+      case TipoAgendamento.VACINA:
+        return 'vacina';
+      default:
+        return 'consulta';
+    }
+  }
+
+  private requisicaoSalvar(dto: ConsultasFormAgendamentosModel): Observable<ConsultasFormAgendamentosModel> {
+    const s = this.agendamentoService;
+    const atualizar = !!dto.id;
+    switch (this.tipoAgendamento) {
+      case TipoAgendamento.CIRURGIA:
+        return atualizar ? s.atualizarCirurgia(dto) : s.salvarCirurgia(dto);
+      case TipoAgendamento.EXAME:
+        return atualizar ? s.atualizarExame(dto) : s.salvarExame(dto);
+      case TipoAgendamento.VACINA:
+        return atualizar ? s.atualizarVacina(dto) : s.salvarVacina(dto);
+      default:
+        return atualizar ? s.atualizarConsulta(dto) : s.salvarConsulta(dto);
+    }
+  }
+
+  /**
+   * Preenche o formulário a partir de um agendamento.
+   * Em modo retorno, reaproveita pet/veterinário mas cria um novo agendamento ligado à consulta de origem.
+   */
+  private preencherComAgendamento(origem: ConsultasFormAgendamentosModel, comoRetorno: boolean): void {
+    this.form.patchValue({
+      veterinarioNome: origem.veterinario?.nome ?? '',
+      veterinario: origem.veterinario ?? null,
+      petNome: origem.pet?.nome ?? '',
+      pet: origem.pet ?? null,
+      peso: origem.peso ?? 0,
+      isRetorno: comoRetorno || (origem.isRetorno ?? false),
+      consultaOrigem: comoRetorno ? origem : origem.consultaOrigem ?? null,
+    });
+
+    if (!comoRetorno) {
+      // A API devolve os dados de cada tipo aninhados (exame/cirurgia/vacina); aceita também o formato plano.
+      const o = origem as any;
+      const exame = o.exame ?? o;
+      const cirurgia = o.cirurgia ?? o;
+      const vacina = o.vacina ?? o;
+      const dia = origem.dia || formatarDataBR(new Date());
+      this.diaSelected = dia;
+      this.dataSelecionada.set(parseDataBR(dia));
+      this.form.patchValue({
+        dia,
+        horario: origem.horario ?? '',
+        consulta: { anamnese: origem.anamnese ?? '', status: origem.status ?? StatusAgendamento.AGENDADO },
+        exame: { tipo: exame.tipo ?? '', descricao: exame.descricao ?? '', materialColetado: exame.materialColetado ?? '' },
+        cirurgia: {
+          tipo: cirurgia.tipo ?? '',
+          descricao: cirurgia.descricao ?? '',
+          protocoloAnestesia: cirurgia.protocoloAnestesia ?? '',
+          internamento: cirurgia.internamento ?? false,
+        },
+        vacina: {
+          tipo: vacina.tipo ?? '',
+          nome: vacina.nome ?? '',
+          dose: vacina.dose ?? '',
+          estoqueItemId: vacina.estoqueItemId ?? null,
+          doseQuantidade: vacina.doseQuantidade ?? 1,
+          fabricante: vacina.fabricante ?? '',
+          lote: vacina.lote ?? '',
+          dataValidade: vacina.dataValidade ?? '',
+        },
+      });
+      this.vacinaEstoqueId.set(vacina.estoqueItemId ?? null);
+    }
+
+    if (origem.veterinario?.id) {
+      this.carregarEscalaVeterinario(origem.veterinario.id);
+      this.carregarAgendamentosDoDia();
+    }
+  }
+
   private carregarEscalaVeterinario(veterinarioId: number): void {
     this.escalaService
-      .buscarPorVeterinario(veterinarioId, 1)
+      .buscarPorVeterinario(veterinarioId, this.userProfileService.getClinicaId())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (response) => {
-          this.escalasVeterinario.set(response.content ?? []);
-        },
+        next: (response) => this.escalasVeterinario.set(response.content ?? []),
         error: () => {
-          this.swa.error('Erro ao carregar escala do veterinário');
+          this.swa.error('Erro ao carregar escala do veterinário.');
           this.escalasVeterinario.set([]);
         },
       });
   }
 
-  private carregarAgendamentosDoDia(diaFormatado: string, veterinarioId: number): void {
-    const dataISO = this.converterDataParaISO(diaFormatado);
-    const valorPrimario = diaFormatado;
+  /** Carrega os agendamentos do dia selecionado para o veterinário atual (marca horários ocupados). */
+  private carregarAgendamentosDoDia(): void {
+    const veterinarioId = this.form.get('veterinario')?.value?.id;
+    const dia = this.form.get('dia')?.value;
+    if (!veterinarioId || !dia) {
+      this.agendamentosDoDia.set([]);
+      return;
+    }
 
     this.agendamentoService
-      .buscarPorCampo({
-        campo: 'dia',
-        valor: valorPrimario,
-        page: 0,
-        size: 50,
-        sort: [],
-      })
+      .buscarPorCampo({ campo: 'dia', valor: dia, page: 0, size: 200, sort: [] })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
-          // Normalizar status se estiver vindo em campos aninhados
-          const conteudoNormalizado = (response.content ?? []).map(item => {
-            if (!item.status) {
-              let statusEncontrado: string | undefined;
-
-              // Tentar encontrar status em qualquer campo aninhado por tipo
-              if ((item as any).consulta?.statusConsulta) {
-                statusEncontrado = (item as any).consulta.statusConsulta;
-              } else if ((item as any).consulta?.status) {
-                statusEncontrado = (item as any).consulta.status;
-              } else if ((item as any).cirurgia?.statusCirurgia) {
-                statusEncontrado = (item as any).cirurgia.statusCirurgia;
-              } else if ((item as any).cirurgia?.status) {
-                statusEncontrado = (item as any).cirurgia.status;
-              } else if ((item as any).exame?.statusExame) {
-                statusEncontrado = (item as any).exame.statusExame;
-              } else if ((item as any).exame?.status) {
-                statusEncontrado = (item as any).exame.status;
-              } else if ((item as any).vacina?.statusVacina) {
-                statusEncontrado = (item as any).vacina.statusVacina;
-              } else if ((item as any).vacina?.status) {
-                statusEncontrado = (item as any).vacina.status;
-              }
-
-              if (statusEncontrado) {
-                return { ...item, status: statusEncontrado };
-              }
-            }
-            return item;
-          });
-
-          const agendamentosVet = conteudoNormalizado.filter(
-            (agendamento) => agendamento.veterinario?.id === veterinarioId
+          this.agendamentosDoDia.set(
+            normalizarAgendamentos(response.content).filter((a) => a.veterinario?.id === veterinarioId),
           );
-
-          if (agendamentosVet.length > 0 || dataISO === valorPrimario) {
-            this.agendamentosDodia.set(agendamentosVet);
-            return;
-          }
-
-          this.agendamentoService
-            .buscarPorCampo({
-              campo: 'dia',
-              valor: dataISO,
-              page: 0,
-              size: 50,
-              sort: [],
-            })
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe({
-              next: (responseISO) => {
-                // Normalizar status se estiver vindo em campos aninhados
-                const conteudoNormalizadoISO = (responseISO.content ?? []).map(item => {
-                  if (!item.status) {
-                    let statusEncontrado: string | undefined;
-
-                    // Tentar encontrar status em qualquer campo aninhado por tipo
-                    if ((item as any).consulta?.statusConsulta) {
-                      statusEncontrado = (item as any).consulta.statusConsulta;
-                    } else if ((item as any).consulta?.status) {
-                      statusEncontrado = (item as any).consulta.status;
-                    } else if ((item as any).cirurgia?.statusCirurgia) {
-                      statusEncontrado = (item as any).cirurgia.statusCirurgia;
-                    } else if ((item as any).cirurgia?.status) {
-                      statusEncontrado = (item as any).cirurgia.status;
-                    } else if ((item as any).exame?.statusExame) {
-                      statusEncontrado = (item as any).exame.statusExame;
-                    } else if ((item as any).exame?.status) {
-                      statusEncontrado = (item as any).exame.status;
-                    } else if ((item as any).vacina?.statusVacina) {
-                      statusEncontrado = (item as any).vacina.statusVacina;
-                    } else if ((item as any).vacina?.status) {
-                      statusEncontrado = (item as any).vacina.status;
-                    }
-
-                    if (statusEncontrado) {
-                      return { ...item, status: statusEncontrado };
-                    }
-                  }
-                  return item;
-                });
-
-                const agendamentosVetISO = conteudoNormalizadoISO.filter(
-                  (agendamento) => agendamento.veterinario?.id === veterinarioId
-                );
-                this.agendamentosDodia.set(agendamentosVetISO);
-              },
-              error: () => {
-                this.swa.error('Erro ao carregar agendamentos do dia');
-                this.agendamentosDodia.set([]);
-              },
-            });
         },
         error: () => {
-          this.swa.error('Erro ao carregar agendamentos do dia');
-          this.agendamentosDodia.set([]);
+          this.swa.error('Erro ao carregar agendamentos do dia.');
+          this.agendamentosDoDia.set([]);
         },
       });
   }
 
-  private gerarHorariosList(horaInicio: string, horaFim: string): string[] {
+  private gerarHorarios(horaInicio: string, horaFim: string): string[] {
+    const [hInicio, mInicio] = horaInicio.split(':').map(Number);
+    const [hFim, mFim] = horaFim.split(':').map(Number);
     const horarios: string[] = [];
-    const [hInicio, minInicio] = horaInicio.split(':').map(Number);
-    const [hFim, minFim] = horaFim.split(':').map(Number);
 
-    let totalMinInicio = hInicio * 60 + minInicio;
-    const totalMinFim = hFim * 60 + minFim;
-    const intervalo = 60; // 1 hora em minutos
-
-    while (totalMinInicio < totalMinFim) {
-      const horas = Math.floor(totalMinInicio / 60);
-      const minutos = totalMinInicio % 60;
-      horarios.push(
-        `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}`
-      );
-      totalMinInicio += intervalo;
+    for (let min = hInicio * 60 + mInicio; min < hFim * 60 + mFim; min += INTERVALO_HORARIOS_MIN) {
+      horarios.push(`${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`);
     }
-
     return horarios;
   }
 
-  private converterDataParaISO(dataBR: string): string {
-    const [dia, mes, ano] = dataBR.split('/');
-    return `${ano}-${mes}-${dia}`;
+  /** Dia/horário salvos no agendamento em edição (continuam selecionáveis). */
+  private ehHorarioOriginal(data: Date, horario: string): boolean {
+    if (!this.dto?.id || !this.dto.horario) return false;
+    const diaOriginal = parseDataBR(this.dto.dia);
+    return !!diaOriginal && this.mesmoDia(diaOriginal, data) && this.dto.horario.slice(0, 5) === horario;
   }
 
-  private limparCampos(dto: ConsultasFormAgendamentosModel): ConsultasFormAgendamentosModel {
-    const copia = { ...dto };
-    delete (copia as any).veterinarioNome;
-    delete (copia as any).petNome;
-    delete (copia as any).consultaOrigem; // Remover objeto, passar apenas consultaOrigemId
-    return copia;
+  private jaPassou(data: Date, horario: string, agora: Date): boolean {
+    const [h, m] = String(horario ?? '').split(':').map(Number);
+    if (!Number.isFinite(h) || !Number.isFinite(m)) return false;
+    const inicio = new Date(data.getFullYear(), data.getMonth(), data.getDate(), h, m);
+    return inicio.getTime() <= agora.getTime();
+  }
+
+  private mesmoDia(a: Date, b: Date): boolean {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  private chaveData(ano: number, mes: number, dia: number): string {
+    return `${ano}-${mes}-${dia}`;
   }
 }

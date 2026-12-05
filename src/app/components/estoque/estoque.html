@@ -1,1 +1,585 @@
-<p>estoque works!</p>
+<section class="page">
+  @if (formAberto()) {
+    <!-- ======================= Formulário do item ======================= -->
+    <form class="card form-card" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <div class="card-header form-card-header">
+        <h4 class="screen-title mb-0">{{ editando() ? 'Editar ' + singular() : 'Novo ' + singular() }}</h4>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="fecharForm()">
+          <i class="fa-solid fa-arrow-left me-1"></i> Voltar
+        </button>
+      </div>
+
+      <div class="card-body">
+        <h6 class="secao">Identificação</h6>
+        <div class="row">
+          <div class="col-12 col-md-6 form-field">
+            <label for="nome" class="form-label">Nome *</label>
+            <input id="nome" class="formControl" formControlName="nome" maxlength="200" />
+            @if (erro('nome'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-12 col-md-3 form-field">
+            <label for="codigo" class="form-label">Código</label>
+            <input id="codigo" class="formControl" formControlName="codigo" maxlength="60" />
+            @if (erro('codigo'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-12 col-md-3 form-field">
+            <label for="categoria" class="form-label">Categoria</label>
+            <input id="categoria" class="formControl" formControlName="categoria" />
+            @if (erro('categoria'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-12 col-md-6 form-field">
+            <label for="fabricante" class="form-label">Fabricante</label>
+            <input id="fabricante" class="formControl" formControlName="fabricante" />
+            @if (erro('fabricante'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-12 col-md-6 form-field">
+            <label for="descricao" class="form-label">Descrição</label>
+            <input id="descricao" class="formControl" formControlName="descricao" />
+            @if (erro('descricao'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+        </div>
+
+        @if (ehMedicamento()) {
+          <h6 class="secao">Dados do medicamento</h6>
+          <div class="row">
+            <div class="col-12 col-md-6 form-field">
+              <label for="principioAtivo" class="form-label">Princípio ativo</label>
+              <input id="principioAtivo" class="formControl" formControlName="principioAtivo" />
+              @if (erro('principioAtivo'); as msg) { <div class="field-error">{{ msg }}</div> }
+            </div>
+            <div class="col-12 col-md-3 form-field">
+              <label for="concentracao" class="form-label">Concentração</label>
+              <input id="concentracao" class="formControl" formControlName="concentracao" placeholder="ex.: 50 mg/ml" />
+              @if (erro('concentracao'); as msg) { <div class="field-error">{{ msg }}</div> }
+            </div>
+            <div class="col-12 col-md-3 form-field">
+              <label for="formaFarmaceutica" class="form-label">Forma farmacêutica</label>
+              <input id="formaFarmaceutica" class="formControl" formControlName="formaFarmaceutica" placeholder="ex.: comprimido" />
+              @if (erro('formaFarmaceutica'); as msg) { <div class="field-error">{{ msg }}</div> }
+            </div>
+            <div class="col-12 col-md-4 form-field">
+              <label for="viaAdministracao" class="form-label">Via de administração</label>
+              <input id="viaAdministracao" class="formControl" formControlName="viaAdministracao" placeholder="ex.: oral" />
+              @if (erro('viaAdministracao'); as msg) { <div class="field-error">{{ msg }}</div> }
+            </div>
+            <div class="col-12 col-md-4 form-field">
+              <label for="registroMapa" class="form-label">Registro MAPA</label>
+              <input id="registroMapa" class="formControl" formControlName="registroMapa" />
+              @if (erro('registroMapa'); as msg) { <div class="field-error">{{ msg }}</div> }
+            </div>
+            <div class="col-12 col-md-4 form-field justify-content-end">
+              <div class="form-check form-switch mt-md-4">
+                <input id="controlado" type="checkbox" role="switch" class="form-check-input" formControlName="controlado" />
+                <label for="controlado" class="form-check-label">Medicamento controlado</label>
+              </div>
+            </div>
+          </div>
+        }
+
+        <h6 class="secao">Embalagem (opcional)</h6>
+        <div class="row">
+          <div class="col-6 col-md-2 form-field">
+            <label for="unidadeEmbalagem" class="form-label">Embalagem</label>
+            <input id="unidadeEmbalagem" class="formControl text-uppercase" formControlName="unidadeEmbalagem" maxlength="20" list="unidades-estoque" placeholder="ex.: FR" />
+            @if (erro('unidadeEmbalagem'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-6 col-md-3 form-field">
+            <label for="conteudoEmbalagem" class="form-label">Conteúdo de cada embalagem</label>
+            <input id="conteudoEmbalagem" type="number" min="0" step="any" class="formControl" formControlName="conteudoEmbalagem" [placeholder]="'em ' + (form.controls.unidade.value | uppercase)" />
+            @if (erro('conteudoEmbalagem'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-12 col-md-7 form-field justify-content-end">
+            @if (dicaEmbalagem(); as dica) {
+              <div class="dica-embalagem"><i class="fa-solid fa-box-open me-1"></i> {{ dica }}</div>
+            } @else {
+              <small class="text-muted mt-md-4">
+                Use quando o item é comprado em embalagens e usado em partes. Ex.: frasco (FR) com 10 ML: as compras
+                entram em frascos e as doses saem em ML.
+              </small>
+            }
+            @if (form.hasError('embalagemIncompleta') && (form.controls.unidadeEmbalagem.touched || form.controls.conteudoEmbalagem.touched)) {
+              <div class="field-error">Informe a embalagem e o conteúdo juntos (ou deixe os dois em branco).</div>
+            }
+          </div>
+        </div>
+
+        <h6 class="secao">Estoque e preços</h6>
+        <div class="row">
+          <div class="col-6 col-md-2 form-field">
+            <label for="unidade" class="form-label">Unidade de uso *</label>
+            <input id="unidade" class="formControl text-uppercase" formControlName="unidade" maxlength="20" list="unidades-estoque" />
+            <datalist id="unidades-estoque">
+              @for (u of unidades; track u) { <option [value]="u"></option> }
+            </datalist>
+            @if (unidadeTravada()) {
+              <small class="text-muted">Não pode mudar: o item já tem movimentações.</small>
+            } @else {
+              <small class="text-muted">O saldo é contado nela (ML, CP, UN...).</small>
+            }
+            @if (erro('unidade'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-6 col-md-2 form-field">
+            <label for="quantidade" class="form-label">
+              @if (editando()) {
+                Saldo atual
+              } @else {
+                Estoque inicial ({{ form.controls.inicialEmEmbalagens.value && embalagemNoForm() ? (form.controls.unidadeEmbalagem.value | uppercase) : (form.controls.unidade.value | uppercase) }}) *
+              }
+            </label>
+            @if (editando(); as item) {
+              <input id="quantidade" class="formControl" [value]="descricaoSaldo(item)" disabled />
+              <small class="text-muted">Altere pelo botão Entrada, Saída ou Ajustar.</small>
+            } @else {
+              <input id="quantidade" type="number" min="0" step="any" class="formControl" formControlName="quantidade" />
+              @if (embalagemNoForm()) {
+                <div class="form-check mt-1">
+                  <input id="inicialEmEmbalagens" type="checkbox" class="form-check-input" formControlName="inicialEmEmbalagens" />
+                  <label for="inicialEmEmbalagens" class="form-check-label small">Informar em embalagens</label>
+                </div>
+              }
+            }
+            @if (erro('quantidade'); as msg) { <div class="field-error">{{ msg }}</div> }
+            @if (erro('quantidadeEmbalagens'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-6 col-md-2 form-field">
+            <label for="quantidadeMinima" class="form-label">Estoque mínimo</label>
+            <input id="quantidadeMinima" type="number" min="0" step="any" class="formControl" formControlName="quantidadeMinima" />
+            @if (erro('quantidadeMinima'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-6 col-md-3 form-field">
+            <label for="precoCusto" class="form-label">Preço de custo (R$)</label>
+            <input id="precoCusto" type="number" min="0" step="0.01" class="formControl" formControlName="precoCusto" />
+            @if (erro('precoCusto'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-6 col-md-3 form-field">
+            <label for="precoVenda" class="form-label">Preço de venda (R$)</label>
+            <input id="precoVenda" type="number" min="0" step="0.01" class="formControl" formControlName="precoVenda" />
+            @if (erro('precoVenda'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-6 col-md-3 form-field">
+            <label for="lote" class="form-label">Lote</label>
+            <input id="lote" class="formControl" formControlName="lote" />
+            @if (erro('lote'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-6 col-md-3 form-field">
+            <label for="validade" class="form-label">Validade</label>
+            <input id="validade" type="date" class="formControl" formControlName="validade" />
+            @if (erro('validade'); as msg) { <div class="field-error">{{ msg }}</div> }
+          </div>
+          <div class="col-12 col-md-6 form-field justify-content-end">
+            <div class="form-check form-switch mt-md-4">
+              <input id="ativo" type="checkbox" role="switch" class="form-check-input" formControlName="ativo" />
+              <label for="ativo" class="form-check-label">Ativo <small class="text-muted">(itens inativos não aceitam movimentações)</small></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions justify-content-end">
+          <button type="button" class="btn btn-outline-secondary" (click)="fecharForm()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="salvando()">
+            @if (salvando()) {
+              <span class="spinner-border spinner-border-sm me-1"></span>
+            } @else {
+              <i class="fa-solid fa-floppy-disk me-1"></i>
+            }
+            {{ editando() ? 'Salvar alterações' : 'Cadastrar' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  } @else {
+    <!-- ============================== Lista ============================== -->
+    <header class="page-header">
+      <div class="page-header-main">
+        <h4 class="screen-title">{{ titulo() }}</h4>
+        <p class="page-subtitle">{{ totalElementos() }} item(ns) {{ situacao() === 'inativos' ? 'inativo(s)' : 'listado(s)' }}</p>
+      </div>
+      <div class="page-header-actions">
+        <button type="button" class="btn btn-outline-secondary" (click)="abrirRelatorio()">
+          <i class="fa-solid fa-chart-column me-1"></i> Saídas e perdas
+        </button>
+        @if (podeGerenciar) {
+          <button type="button" class="btn btn-primary" (click)="novo()">
+            <i class="fa-solid fa-plus me-1"></i> Novo {{ singular() }}
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (resumo(); as r) {
+      <section class="resumo" aria-label="Resumo do estoque">
+        <button type="button" class="resumo-card" [class.ativo]="situacao() === ''" (click)="filtrarSituacao('')">
+          <span class="resumo-icone azul"><i class="fa-solid fa-boxes-stacked"></i></span>
+          <span class="resumo-texto"><strong>{{ r.total }}</strong> itens cadastrados</span>
+        </button>
+        <button type="button" class="resumo-card" [class.ativo]="situacao() === 'estoqueBaixo'" (click)="filtrarSituacao('estoqueBaixo')">
+          <span class="resumo-icone laranja"><i class="fa-solid fa-arrow-trend-down"></i></span>
+          <span class="resumo-texto"><strong>{{ r.estoqueBaixo }}</strong> com estoque baixo</span>
+        </button>
+        <button type="button" class="resumo-card" [class.ativo]="situacao() === 'vencendo'" (click)="filtrarSituacao('vencendo')">
+          <span class="resumo-icone amarelo"><i class="fa-solid fa-hourglass-half"></i></span>
+          <span class="resumo-texto"><strong>{{ r.vencendo }}</strong> vencendo em 30 dias</span>
+        </button>
+        <button type="button" class="resumo-card" [class.ativo]="situacao() === 'vencidos'" (click)="filtrarSituacao('vencidos')">
+          <span class="resumo-icone vermelho"><i class="fa-solid fa-triangle-exclamation"></i></span>
+          <span class="resumo-texto"><strong>{{ r.vencidos }}</strong> vencidos</span>
+        </button>
+      
+  <!-- ======================= Diálogo: saídas e perdas ======================= -->
+  @if (relAberto()) {
+    <div class="internacao-dialog-overlay" (click)="fecharRelatorio()">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Saídas e perdas — {{ titulo() }}</h5>
+            <button type="button" class="btn-close" aria-label="Fechar" (click)="fecharRelatorio()"></button>
+          </div>
+          <div class="modal-body">
+            <form class="rel-periodo" (ngSubmit)="carregarRelatorio()">
+              <label class="form-label mb-0" for="relDe">De</label>
+              <input id="relDe" type="date" class="formControl" [value]="relDe()" (change)="relDe.set($any($event.target).value)" />
+              <label class="form-label mb-0" for="relAte">até</label>
+              <input id="relAte" type="date" class="formControl" [value]="relAte()" (change)="relAte.set($any($event.target).value)" />
+              <button type="submit" class="btn btn-sm btn-primary" [disabled]="relCarregando()">
+                @if (relCarregando()) { <span class="spinner-border spinner-border-sm me-1"></span> } Filtrar
+              </button>
+            </form>
+
+            @if (relatorio(); as r) {
+              @if (r.totaisPorMotivo.length) {
+                <div class="rel-totais">
+                  @for (t of r.totaisPorMotivo; track t.motivoTipo) {
+                    <div class="rel-total" [class.perda]="ehMotivoPerda(t.motivoTipo)">
+                      <strong>{{ t.movimentacoes }}</strong>
+                      <span>{{ t.motivoDescricao }}</span>
+                      <small>{{ t.itens }} item(ns)</small>
+                    </div>
+                  }
+                </div>
+              }
+              <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Motivo</th>
+                      <th class="text-end">Quantidade</th>
+                      <th class="text-end">Lançamentos</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (l of r.itens; track l.itemId + '-' + l.motivoTipo) {
+                      <tr [class.linha-perda]="ehMotivoPerda(l.motivoTipo)">
+                        <td>{{ l.nome }}</td>
+                        <td>
+                          @if (ehMotivoPerda(l.motivoTipo)) { <i class="fa-solid fa-triangle-exclamation me-1"></i> }
+                          {{ l.motivoDescricao }}
+                        </td>
+                        <td class="text-end text-nowrap">{{ formatarNumero(l.quantidade) }} {{ l.unidade }}</td>
+                        <td class="text-end">{{ l.movimentacoes }}</td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="4" class="empty-state">Nenhuma saída no período.</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else if (relCarregando()) {
+              <div class="empty-state"><div class="spinner-border spinner-border-sm text-secondary"></div> Carregando...</div>
+            }
+          </div>
+          <div class="modal-footer">
+            <small class="text-muted me-auto">Descarte, perda e vencimento aparecem destacados.</small>
+            <button type="button" class="btn btn-sm btn-primary" (click)="fecharRelatorio()">Fechar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>
+    }
+
+    <div class="card">
+      <div class="card-header filtros">
+        <div class="search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="search"
+            class="formControl"
+            [placeholder]="ehMedicamento() ? 'Buscar por nome, código, princípio ativo ou fabricante...' : 'Buscar por nome, código ou fabricante...'"
+            aria-label="Buscar itens"
+            [value]="termo()"
+            (input)="onBusca($any($event.target).value)"
+          />
+        </div>
+        <select class="form-select" aria-label="Filtrar por situação" [value]="situacao()" (change)="filtrarSituacao($any($event.target).value)">
+          <option value="">Ativos</option>
+          <option value="estoqueBaixo">Estoque baixo</option>
+          <option value="vencendo">Vencendo em 30 dias</option>
+          <option value="vencidos">Vencidos</option>
+          <option value="inativos">Inativos</option>
+        </select>
+        @if (ehMedicamento()) {
+          <select class="form-select" aria-label="Filtrar controlados" [value]="filtroControlado()" (change)="onFiltroControlado($any($event.target).value)">
+            <option value="">Controlados e comuns</option>
+            <option value="true">Só controlados</option>
+            <option value="false">Só não controlados</option>
+          </select>
+        }
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th class="text-end">Saldo</th>
+              <th>Validade</th>
+              <th class="text-end d-none d-lg-table-cell">Preço de venda</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (carregando()) {
+              <tr>
+                <td colspan="5" class="empty-state">
+                  <div class="spinner-border spinner-border-sm text-secondary" role="status"></div> Carregando...
+                </td>
+              </tr>
+            } @else {
+              @for (i of itens(); track i.id) {
+                <tr [class.inativo]="!i.ativo">
+                  <td>
+                    <div class="item-nome">
+                      {{ i.nome }}
+                      @if (i.controlado) { <span class="badge-estoque roxo" title="Medicamento controlado">Controlado</span> }
+                      @if (!i.ativo) { <span class="badge-estoque cinza">Inativo</span> }
+                    </div>
+                    <div class="small text-muted">
+                      @if (i.codigo) { <span>{{ i.codigo }}</span> · }
+                      @if (ehMedicamento() && i.principioAtivo) { <span>{{ i.principioAtivo }}{{ i.concentracao ? ' ' + i.concentracao : '' }}</span> · }
+                      <span>{{ i.categoria || 'Sem categoria' }}</span>
+                    </div>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <strong>{{ descricaoSaldo(i) }}</strong>
+                    @if (i.estoqueBaixo) {
+                      <div><span class="badge-estoque laranja" [title]="'Mínimo: ' + formatarNumero(i.quantidadeMinima)">Estoque baixo</span></div>
+                    }
+                  </td>
+                  <td class="text-nowrap">
+                    {{ i.validade || '—' }}
+                    @if (i.vencido) {
+                      <div><span class="badge-estoque vermelho">Vencido</span></div>
+                    } @else if (i.vencendo) {
+                      <div><span class="badge-estoque amarelo">Vence em breve</span></div>
+                    }
+                    @if (i.lote) { <div class="small text-muted">Lote {{ i.lote }}</div> }
+                  </td>
+                  <td class="text-end text-nowrap d-none d-lg-table-cell">{{ formatarPreco(i.precoVenda) }}</td>
+                  <td class="text-end text-nowrap">
+                    @if (i.ativo) {
+                      <button type="button" class="btn btn-sm btn-icon btn-icon-success" title="Entrada" aria-label="Registrar entrada" (click)="abrirMovimentacao(i, 'ENTRADA')">
+                        <i class="fa-solid fa-circle-plus"></i>
+                      </button>
+                      <button type="button" class="btn btn-sm btn-icon btn-icon-warning" title="Saída" aria-label="Registrar saída" (click)="abrirMovimentacao(i, 'SAIDA')" [disabled]="i.quantidade <= 0">
+                        <i class="fa-solid fa-circle-minus"></i>
+                      </button>
+                      @if (podeGerenciar) {
+                        <button type="button" class="btn btn-sm btn-icon" title="Ajustar saldo (inventário)" aria-label="Ajustar saldo" (click)="abrirMovimentacao(i, 'AJUSTE')">
+                          <i class="fa-solid fa-scale-balanced"></i>
+                        </button>
+                      }
+                    }
+                    <button type="button" class="btn btn-sm btn-icon" title="Histórico" aria-label="Histórico de movimentações" (click)="abrirHistorico(i)">
+                      <i class="fa-solid fa-clock-rotate-left"></i>
+                    </button>
+                    @if (podeGerenciar) {
+                      <button type="button" class="btn btn-sm btn-icon" title="Editar" aria-label="Editar" (click)="editar(i)">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                      </button>
+                      @if (!i.ativo) {
+                        <button type="button" class="btn btn-sm btn-icon" title="Reativar" aria-label="Reativar" (click)="alterarSituacao(i, true)">
+                          <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                      }
+                      <button type="button" class="btn btn-sm btn-icon btn-icon-danger" title="Excluir" aria-label="Excluir" (click)="excluir(i)">
+                        <i class="fa-regular fa-trash-can"></i>
+                      </button>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="empty-state">
+                    <i class="fa-regular fa-folder-open"></i> Nenhum item encontrado.
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPaginas() > 1) {
+        <footer class="card-footer paginacao">
+          <span class="text-muted small">Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaPagina(pagina() - 1)" [disabled]="pagina() === 0" title="Anterior">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1" title="Próxima">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </footer>
+      }
+    </div>
+  }
+
+  <!-- ========================= Diálogo: movimentação ========================= -->
+  @if (movItem(); as item) {
+    <div class="internacao-dialog-overlay" (click)="fecharMovimentacao()">
+      <div class="modal-dialog modal-sm-plus" (click)="$event.stopPropagation()">
+        <form class="modal-content" [formGroup]="movForm" (ngSubmit)="confirmarMovimentacao()" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title">{{ rotuloMov[movTipo()] }} — {{ item.nome }}</h5>
+            <button type="button" class="btn-close" aria-label="Fechar" (click)="fecharMovimentacao()"></button>
+          </div>
+          <div class="modal-body">
+            <p class="saldo">Saldo atual: <strong>{{ descricaoSaldo(item) }}</strong></p>
+            <div class="form-field">
+              <label for="movMotivoTipo" class="form-label">{{ movTipo() === 'AJUSTE' ? 'Tipo de ajuste' : 'Motivo' }} *</label>
+              <select id="movMotivoTipo" class="form-select" formControlName="motivoTipo">
+                @for (m of motivosPorTipo[movTipo()]; track m) {
+                  <option [value]="m">{{ motivoLabels[m] }}</option>
+                }
+              </select>
+              @if (erroMov('motivoTipo'); as msg) { <div class="field-error">{{ msg }}</div> }
+            </div>
+            <div class="form-field mt-3">
+              <label for="movQuantidade" class="form-label">{{ movTipo() === 'AJUSTE' ? 'Novo saldo contado *' : 'Quantidade *' }}</label>
+              <div class="d-flex gap-2 align-items-center">
+                <input id="movQuantidade" type="number" min="0" step="any" class="formControl" formControlName="quantidade" />
+                @if (item.unidadeEmbalagem) {
+                  <!-- Unidade da quantidade digitada: unidade de uso ou embalagem -->
+                  <div class="btn-group btn-group-sm unidade-toggle" role="group" aria-label="Unidade da quantidade">
+                    <button type="button" class="btn" [class.btn-primary]="!movForm.controls.emEmbalagens.value" [class.btn-outline-primary]="movForm.controls.emEmbalagens.value" (click)="movForm.controls.emEmbalagens.setValue(false)">{{ item.unidade }}</button>
+                    <button type="button" class="btn" [class.btn-primary]="movForm.controls.emEmbalagens.value" [class.btn-outline-primary]="!movForm.controls.emEmbalagens.value" (click)="movForm.controls.emEmbalagens.setValue(true)">{{ item.unidadeEmbalagem }}</button>
+                  </div>
+                } @else {
+                  <span class="text-muted">{{ item.unidade }}</span>
+                }
+              </div>
+              @if (previaConversao(); as previa) {
+                <small class="text-muted">{{ previa }} (1 {{ item.unidadeEmbalagem }} = {{ formatarNumero(item.conteudoEmbalagem) }} {{ item.unidade }})</small>
+              }
+              @if (movTipo() === 'AJUSTE') {
+                <small class="text-muted">Informe a quantidade encontrada no inventário. O sistema registra a diferença.</small>
+              }
+              @if (erroMov('quantidade'); as msg) { <div class="field-error">{{ msg }}</div> }
+            </div>
+            <div class="form-field mt-3">
+              <label for="movMotivo" class="form-label">Observação {{ movTipo() === 'AJUSTE' ? '*' : '(opcional)' }}</label>
+              <input
+                id="movMotivo"
+                class="formControl"
+                formControlName="motivo"
+                maxlength="255"
+                [placeholder]="movTipo() === 'ENTRADA' ? 'ex.: NF 1234 / fornecedor' : movTipo() === 'SAIDA' ? 'Paciente / observação' : 'ex.: contagem de fim de mês'"
+              />
+              @if (erroMov('motivo'); as msg) { <div class="field-error">{{ msg }}</div> }
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="fecharMovimentacao()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="movSalvando()">
+              @if (movSalvando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+              Registrar {{ rotuloMov[movTipo()].toLowerCase() }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- =========================== Diálogo: histórico =========================== -->
+  @if (histItem(); as item) {
+    <div class="internacao-dialog-overlay" (click)="fecharHistorico()">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Histórico — {{ item.nome }}</h5>
+            <button type="button" class="btn-close" aria-label="Fechar" (click)="fecharHistorico()"></button>
+          </div>
+          <div class="modal-body p-0">
+            <div class="hist-filtros">
+              <select #fTipo class="form-select form-select-sm" aria-label="Filtrar por tipo" (change)="filtrarHistorico(fTipo.value, fMotivo.value)">
+                <option value="">Todos os tipos</option>
+                <option value="ENTRADA">Entradas</option>
+                <option value="SAIDA">Saídas</option>
+                <option value="AJUSTE">Ajustes</option>
+              </select>
+              <select #fMotivo class="form-select form-select-sm" aria-label="Filtrar por motivo" (change)="filtrarHistorico(fTipo.value, fMotivo.value)">
+                <option value="">Todos os motivos</option>
+                @for (m of todosMotivos; track m) { <option [value]="m">{{ motivoLabels[m] }}</option> }
+              </select>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th class="text-end">Qtd.</th>
+                    <th class="text-end">Saldo</th>
+                    <th>Motivo</th>
+                    <th>Usuário</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @if (histCarregando()) {
+                    <tr><td colspan="6" class="empty-state"><div class="spinner-border spinner-border-sm text-secondary"></div> Carregando...</td></tr>
+                  } @else {
+                    @for (m of historico(); track m.id) {
+                      <tr>
+                        <td class="text-nowrap">{{ formatarDataHora(m.dataHora) }}</td>
+                        <td><span class="badge-estoque" [class]="'mov-' + m.tipo.toLowerCase()">{{ rotuloMov[m.tipo] }}</span></td>
+                        <td class="text-end text-nowrap">{{ quantidadeMov(m) }}</td>
+                        <td class="text-end text-nowrap">{{ formatarNumero(m.quantidadeAnterior) }} → <strong>{{ formatarNumero(m.quantidadePosterior) }}</strong></td>
+                        <td>
+                          <span [class.motivo-perda]="m.motivoTipo && ehMotivoPerda(m.motivoTipo)">{{ m.motivoDescricao || (m.motivoTipo ? motivoLabels[m.motivoTipo] : '') }}</span>
+                          @if (m.motivo) { <div class="small text-muted">{{ m.motivo }}</div> }
+                          @if (!m.motivoDescricao && !m.motivoTipo && !m.motivo) { — }
+                        </td>
+                        <td>{{ m.usuarioNome || '—' }}</td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="6" class="empty-state">Nenhuma movimentação.</td></tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer justify-content-between">
+            <span class="text-muted small">
+              @if (histTotalPaginas() > 1) { Página {{ histPagina() + 1 }} de {{ histTotalPaginas() }} }
+            </span>
+            <div class="d-flex gap-2">
+              @if (histTotalPaginas() > 1) {
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="carregarHistorico(histPagina() - 1)" [disabled]="histPagina() === 0">
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="carregarHistorico(histPagina() + 1)" [disabled]="histPagina() >= histTotalPaginas() - 1">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+              }
+              <button type="button" class="btn btn-sm btn-primary" (click)="fecharHistorico()">Fechar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>

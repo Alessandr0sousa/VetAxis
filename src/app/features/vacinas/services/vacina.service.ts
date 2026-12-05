@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiService } from '../../../api-services/api-sevice';
+import { ApiService } from '../../../api-services/api.service';
 
 export interface VacinaModel {
   id?: number;
@@ -20,7 +20,6 @@ export class VacinaService extends ApiService {
   private endpoint = 'agendamentos/vacinas';
 
   criar(vacina: VacinaModel): Observable<VacinaModel> {
-    console.log('VacinaService - Enviando payload:', vacina);
     return this.post<VacinaModel>(this.endpoint, vacina);
   }
 

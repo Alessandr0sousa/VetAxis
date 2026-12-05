@@ -1,19 +1,23 @@
 <section class="login-shell">
+  <aside class="login-hero" aria-hidden="true"></aside>
+
   <div class="login-card">
     <header class="login-header">
-      <h1>VetAxis</h1>
-      <p>Acessar o sistema</p>
+      <img class="login-logo" src="/assets/img/marca/logo.webp" alt="" width="180" height="163" />
+      <!-- O logo já traz o nome; o título fica só para leitores de tela. -->
+      <h1 class="visually-hidden">VetAxis</h1>
+      <p>Gestão para clínicas veterinárias</p>
     </header>
 
     @if (errorMessage()) {
       <div class="login-alert" role="alert">
-        {{ errorMessage() }}
+        <i class="fa-solid fa-circle-exclamation me-1"></i> {{ errorMessage() }}
       </div>
     }
 
     <form [formGroup]="form()" (ngSubmit)="submit.emit()" novalidate>
       <div class="field">
-        <label for="email">Email</label>
+        <label for="email" class="form-label">E-mail</label>
         <input
           id="email"
           type="email"
@@ -23,12 +27,12 @@
           placeholder="voce@exemplo.com"
         />
         @if (form().get('email')?.invalid && form().get('email')?.touched) {
-          <span class="field-error">Email invalido.</span>
+          <span class="field-error">Informe um e-mail válido.</span>
         }
       </div>
 
       <div class="field">
-        <label for="password">Senha</label>
+        <label for="password" class="form-label">Senha</label>
         <input
           id="password"
           type="password"
@@ -38,15 +42,17 @@
           placeholder="Digite sua senha"
         />
         @if (form().get('password')?.invalid && form().get('password')?.touched) {
-          <span class="field-error">Senha obrigatoria.</span>
+          <span class="field-error">A senha deve ter pelo menos 5 caracteres.</span>
         }
       </div>
-      <div class="btn-login">
-        <button class="btn btn-primary" type="submit" [disabled]="form().invalid || loading()">
-            <span>{{ loading() ? 'Entrando...' : 'Entrar' }}</span>
-        </button>
-      </div>
 
+      <button class="btn btn-primary w-100 btn-lg-login mt-3" type="submit" [disabled]="loading()">
+        @if (loading()) {
+          <span class="spinner-border spinner-border-sm me-1"></span> Entrando...
+        } @else {
+          Entrar
+        }
+      </button>
     </form>
   </div>
 </section>

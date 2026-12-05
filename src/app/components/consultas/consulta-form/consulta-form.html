@@ -69,6 +69,73 @@
         <label for="internamento" class="form-check-label">Internamento</label>
       </div>
 
+      <!-- Medicamentos usados (baixa automática no estoque) -->
+      <div class="col-12 mb-3">
+        <fieldset class="medicamentos-usados">
+          <legend>
+            <i class="fa-solid fa-pills me-1"></i> Medicamentos usados
+            <small class="text-muted">— informe o total usado na consulta; o estoque é ajustado ao salvar</small>
+          </legend>
+
+          @for (linha of linhas(); track $index; let i = $index) {
+            <div class="medicamento-linha">
+              <select
+                class="formControl"
+                [attr.aria-label]="'Medicamento ' + (i + 1)"
+                (change)="atualizarLinha(i, { itemId: +$any($event.target).value || null })"
+              >
+                <option value="" [selected]="!linha.itemId">Selecione o medicamento</option>
+                @for (m of opcoesPara(i); track m.id) {
+                  <option [value]="m.id" [selected]="m.id === linha.itemId">
+                    {{ m.nome }}{{ m.concentracao ? ' ' + m.concentracao : '' }} · saldo {{ m.saldoDescricao || m.quantidade + ' ' + m.unidade }}
+                  </option>
+                }
+                @if (itemAnterior(linha.itemId); as anterior) {
+                  <option [value]="linha.itemId" selected>{{ anterior.nome }} (inativo)</option>
+                }
+              </select>
+              <input
+                type="number"
+                class="formControl quantidade"
+                min="0"
+                step="0.001"
+                placeholder="Qtd."
+                [attr.aria-label]="'Quantidade do medicamento ' + (i + 1)"
+                [value]="linha.quantidade ?? ''"
+                (input)="atualizarLinha(i, { quantidade: numero($any($event.target).value) })"
+              />
+              @if (item(linha.itemId)?.unidadeEmbalagem; as embalagem) {
+                <select
+                  class="formControl unidade"
+                  [attr.aria-label]="'Unidade do medicamento ' + (i + 1)"
+                  (change)="atualizarLinha(i, { emEmbalagens: $any($event.target).value === 'EMB' })"
+                >
+                  <option value="UN" [selected]="!linha.emEmbalagens">{{ item(linha.itemId)!.unidade }}</option>
+                  <option value="EMB" [selected]="linha.emEmbalagens">{{ embalagem }}</option>
+                </select>
+              } @else {
+                <span class="unidade-fixa">{{ unidadeDaLinha(linha) }}</span>
+              }
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                title="Remover"
+                [attr.aria-label]="'Remover medicamento ' + (i + 1)"
+                (click)="removerMedicamento(i)"
+              >
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          } @empty {
+            <p class="text-muted small mb-2">Nenhum medicamento do estoque usado nesta consulta.</p>
+          }
+
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="adicionarMedicamento()">
+            <i class="fa-solid fa-plus me-1"></i> Adicionar medicamento
+          </button>
+        </fieldset>
+      </div>
+
       <!-- Anexos -->
       <div class="col-12">
         <app-anexos-upload [agendamentoId]="agendamento?.id" formControlName="anexos"></app-anexos-upload>

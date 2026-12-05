@@ -1,61 +1,33 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Login } from './login';
+import { FormBuilder, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AutenticacaoService } from '@core/services';
-import { AuthTokenService, UserProfileService, NavigationStateService } from '@infrastructure/storage';
-import { AlertService } from '@shared/services';
+import { AuthTokenService, UserProfileService } from '@infrastructure/storage';
+import { AuthResponse } from '../../models/auth-response.model';
+import { Login } from './login';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, Login],
+  imports: [Login],
   templateUrl: './login-page.html',
   styleUrls: ['./login-page.scss'],
 })
 export class LoginPage {
-  private fb!: FormBuilder;
-  private authService!: AutenticacaoService;
-  private alertService!: AlertService;
-  private router!: Router;
-  private tokenService!: AuthTokenService;
-  private navState!: NavigationStateService;
-  private userProfileService!: UserProfileService;
-  private destroyRef!: DestroyRef;
+  private readonly authService = inject(AutenticacaoService);
+  private readonly router = inject(Router);
+  private readonly tokenService = inject(AuthTokenService);
+  private readonly userProfileService = inject(UserProfileService);
 
-  readonly form!: any;
+  readonly form = inject(FormBuilder).nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(5)]],
+  });
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
-  constructor(
-    fb: FormBuilder,
-    authService: AutenticacaoService,
-    alertService: AlertService,
-    router: Router,
-    tokenService: AuthTokenService,
-    navState: NavigationStateService,
-    userProfileService: UserProfileService,
-    destroyRef: DestroyRef
-  ) {
-    this.fb = fb;
-    this.authService = authService;
-    this.alertService = alertService;
-    this.router = router;
-    this.tokenService = tokenService;
-    this.navState = navState;
-    this.userProfileService = userProfileService;
-    this.destroyRef = destroyRef;
-
-    this.form = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(5)]],
-    });
-
-    this.form.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.errorMessage.set(null);
-      });
+  constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.errorMessage.set(null));
   }
 
   onSubmit(): void {
@@ -64,42 +36,35 @@ export class LoginPage {
       return;
     }
 
-    const email = this.form.value.email!;
-    const password = this.form.value.password!;
-
+    const { email, password } = this.form.getRawValue();
     this.loading.set(true);
     this.errorMessage.set(null);
 
-    this.authService
-      .autenticar(email, password)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => this.handleLoginSuccess(response),
-        error: () => this.handleLoginError(),
-      });
+    this.authService.autenticar(email, password).subscribe({
+      next: (response) => this.handleLoginSuccess(response),
+      error: () => {
+        this.loading.set(false);
+        this.errorMessage.set('E-mail ou senha inválidos. Verifique suas credenciais.');
+      },
+    });
   }
 
-  private handleLoginSuccess(response: any): void {
+  private handleLoginSuccess(response: AuthResponse): void {
     this.tokenService.setToken(response.token);
     this.userProfileService.setUserProfile({
+      id: response.id,
       nome: response.nome,
       login: response.login,
       role: response.role,
       clinicaId: response.clinicaId,
       clinicaNome: response.clinicaNome,
       clinicaLogo: response.clinicaLogo,
+      autonomo: !!response.autonomo,
+      veterinarioId: response.veterinarioId ?? null,
     });
 
-    this.alertService.success(`Seja bem vindo, ${response.nome}!`);
     this.loading.set(false);
     this.form.reset();
-
-    // Após login, sempre iniciar no dashboard.
-    this.router.navigateByUrl('/dashboard');
-  }
-
-  private handleLoginError(): void {
-    this.alertService.error('Erro ao autenticar. Verifique suas credenciais.');
-    this.loading.set(false);
+    void this.router.navigateByUrl('/dashboard');
   }
 }

@@ -1,4 +1,4 @@
-import { Injectable, PLATFORM_ID, inject, signal, afterNextRender } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { UserProfile } from '../../models/user-profile.model';
 
@@ -15,10 +15,8 @@ export class UserProfileService {
   private readonly storageKey = 'userProfile';
 
   constructor() {
-    // Carrega o perfil após a aplicação estar inicializada
-    afterNextRender(() => {
-      this.loadUserProfile();
-    });
+    // Leitura síncrona: o perfil precisa existir antes da navegação inicial (guard).
+    this.loadUserProfile();
   }
 
   setUserProfile(profile: UserProfile): void {
@@ -28,6 +26,12 @@ export class UserProfileService {
     }
   }
 
+  /** Atualiza só alguns campos do perfil logado (ex.: logo/nome da clínica editados). */
+  atualizarPerfil(parcial: Partial<UserProfile>): void {
+    const atual = this.userProfile();
+    if (atual) this.setUserProfile({ ...atual, ...parcial });
+  }
+
   getUserProfile(): UserProfile | null {
     return this.userProfile();
   }
@@ -35,6 +39,25 @@ export class UserProfileService {
   isProfileValid(): boolean {
     const profile = this.userProfile();
     return !!(profile && profile.clinicaId && profile.clinicaId > 0);
+  }
+
+  ehAutonomo(): boolean {
+    return !!this.userProfile()?.autonomo;
+  }
+
+  /**
+   * O usuário tem algum dos perfis? O veterinário autônomo é o ADMIN da própria clínica,
+   * então também conta como 'ADMIN'.
+   */
+  possuiPerfil(roles: readonly string[]): boolean {
+    const p = this.userProfile();
+    if (!p) return false;
+    return roles.includes(p.role) || (!!p.autonomo && roles.includes('ADMIN'));
+  }
+
+  /** Cadastra/edita/exclui itens de estoque e faz AJUSTE: ADMINs da clínica e o autônomo. */
+  podeGerenciarEstoque(): boolean {
+    return this.possuiPerfil(['ADMIN', 'ADMIN_SISTEMA']);
   }
 
   getClinicaId(): number {

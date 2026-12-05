@@ -1,4 +1,4 @@
-import { Injectable, PLATFORM_ID, OnDestroy, computed, inject, signal, afterNextRender, effect } from '@angular/core';
+import { Injectable, PLATFORM_ID, OnDestroy, computed, inject, signal, effect } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { UserProfileService } from './user-profile.service';
@@ -15,15 +15,16 @@ export class AuthTokenService implements OnDestroy {
   private expirationCheckInterval: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
-    // Carrega o token após a aplicação estar inicializada no navegador
-    afterNextRender(() => {
+    // Leitura síncrona no navegador: o token precisa estar disponível antes da
+    // navegação inicial, senão o guard redireciona para /login a cada recarga (F5).
+    if (this.isBrowser()) {
       const savedToken = this.readToken();
       if (savedToken) {
         this.token.set(savedToken);
       }
       this.startExpirationCheck();
       this.setupVisibilityListener();
-    });
+    }
 
     // Monitora mudanças no token
     effect(() => {

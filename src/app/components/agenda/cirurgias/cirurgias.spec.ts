@@ -1,3 +1,7 @@
+import { provideZonelessChangeDetection } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Cirurgias } from './cirurgias';
@@ -8,7 +12,8 @@ describe('Cirurgias', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Cirurgias]
+      imports: [Cirurgias],
+      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     })
     .compileComponents();
 

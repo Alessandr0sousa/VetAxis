@@ -1,0 +1,105 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AgendamentoCompleto, TipoAgendamento } from '@core/models';
+import { AgendamentosService } from '@features/agendamentos';
+import {
+  classeStatus,
+  filtrarPorTipo,
+  formatarDataBR,
+  normalizarAgendamentos,
+  podeIniciarAtendimento,
+  rotuloStatus,
+} from '@shared/utils';
+
+/**
+ * Lista os agendamentos de um tipo para um dia, com navegação entre datas.
+ * Usado pelas telas de Consultas, Exames, Cirurgias e Vacinas.
+ */
+@Component({
+  selector: 'app-agendamentos-do-dia',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './agendamentos-do-dia.html',
+  styleUrl: './agendamentos-do-dia.scss',
+})
+export class AgendamentosDoDia {
+  private readonly agendamentosService = inject(AgendamentosService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly tipo = input.required<TipoAgendamento>();
+  readonly titulo = input.required<string>();
+  readonly icone = input<string>('fa-solid fa-calendar-day');
+  readonly textoVazio = input<string>('Nenhum agendamento para este dia.');
+
+  readonly iniciar = output<AgendamentoCompleto>();
+  readonly agendar = output<void>();
+
+  readonly dia = signal(this.hojeMeiaNoite());
+  readonly carregando = signal(false);
+  readonly erro = signal(false);
+  readonly itens = signal<AgendamentoCompleto[]>([]);
+
+  readonly diaLabel = computed(() =>
+    this.dia().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }),
+  );
+  readonly ehHoje = computed(() => this.dia().getTime() === this.hojeMeiaNoite().getTime());
+
+  readonly classeStatus = classeStatus;
+  readonly rotuloStatus = rotuloStatus;
+  readonly podeIniciar = podeIniciarAtendimento;
+
+  constructor() {
+    effect(() => {
+      // Recarrega sempre que o dia ou o tipo mudar.
+      this.carregar(this.dia(), this.tipo());
+    });
+  }
+
+  recarregar(): void {
+    this.carregar(this.dia(), this.tipo());
+  }
+
+  mudarDia(delta: number): void {
+    const novo = new Date(this.dia());
+    novo.setDate(novo.getDate() + delta);
+    this.dia.set(novo);
+  }
+
+  irParaHoje(): void {
+    this.dia.set(this.hojeMeiaNoite());
+  }
+
+  private carregar(dia: Date, tipo: TipoAgendamento): void {
+    this.carregando.set(true);
+    this.erro.set(false);
+
+    this.agendamentosService
+      .buscarPorCampo({
+        campo: 'dia',
+        valor: formatarDataBR(dia),
+        page: 0,
+        size: 200,
+        sort: [
+          { field: 'dia', direction: 'asc' },
+          { field: 'horario', direction: 'asc' },
+        ],
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) => {
+          this.itens.set(filtrarPorTipo(normalizarAgendamentos(page.content), tipo));
+          this.carregando.set(false);
+        },
+        error: () => {
+          this.itens.set([]);
+          this.erro.set(true);
+          this.carregando.set(false);
+        },
+      });
+  }
+
+  private hojeMeiaNoite(): Date {
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    return hoje;
+  }
+}

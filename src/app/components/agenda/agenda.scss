@@ -1,8 +1,107 @@
-.left-line {
-  border-left: solid 0.1rem #5454543b;
+.cor-teal { --cor: #0f766e; --cor-soft: #ccfbf1; }
+.cor-red { --cor: #b91c1c; --cor-soft: #fee2e2; }
+.cor-blue { --cor: #1d4ed8; --cor-soft: #dbeafe; }
+.cor-amber { --cor: #b45309; --cor-soft: #fef3c7; }
+
+.novo-agendamento {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
 }
 
-.card {
-  text-align: justify;
-  border: 0.15rem solid #5454543b;
+.novo-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  text-align: left;
+  background: var(--va-surface);
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-radius-md);
+  box-shadow: var(--va-shadow-sm);
+  color: var(--va-text);
+  transition: all 0.2s ease;
+
+  strong,
+  small {
+    display: block;
+  }
+
+  small {
+    color: var(--va-text-muted);
+  }
+
+  > .fa-plus {
+    color: var(--cor);
+  }
+
+  &:hover {
+    border-color: var(--cor);
+    box-shadow: var(--va-shadow-md);
+    transform: translateY(-1px);
+  }
+}
+
+.novo-icone {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--cor-soft);
+  color: var(--cor);
+  font-size: 1.05rem;
+}
+
+.agenda-colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.agenda-secao {
+  border-top: 3px solid var(--cor);
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+
+    > i {
+      color: var(--cor);
+    }
+  }
+}
+
+.agenda-item {
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--va-border);
+  border-left: 3px solid var(--va-status-color, transparent);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  .hora {
+    font-weight: 700;
+    min-width: 3rem;
+  }
+
+  .min-w-0 {
+    min-width: 0;
+  }
+}
+
+.agenda-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+
+  &:empty {
+    display: none;
+  }
 }

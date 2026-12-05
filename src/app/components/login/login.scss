@@ -1,11 +1,15 @@
 .login-shell {
   width: 100vw;
-  height: 100dvh;
+  min-height: 100dvh;
   box-sizing: border-box;
   display: grid;
-  place-items: center;
-  padding: 2rem 1rem;
-  background: linear-gradient(135deg, #f6f7fb 0%, #e9edf5 100%);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(15, 118, 110, 0.18), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(29, 78, 216, 0.12), transparent 40%),
+    #f4f7fb;
 }
 
 .login-card {
@@ -51,9 +55,38 @@
   color: #b42318;
 }
 
-.btn-login {
-  display: flex;
-  justify-content: center;
+.login-logo {
+  display: block;
+  width: 180px;
+  height: auto;
+  margin: 0 auto 0.75rem;
+}
+
+/* Painel com a foto da recepção (some em telas estreitas) */
+.login-hero {
+  align-self: stretch;
+  justify-self: stretch;
+  position: relative;
+  /* Arte institucional da marca (logo sobre fundo azul-petróleo). */
+  background: #00243a url('/assets/img/marca/institucional.webp') center / cover no-repeat;
+  color: #fff;
+}
+
+
+.btn-lg-login {
+  padding: 0.65rem 1rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 900px) {
+  .login-shell {
+    grid-template-columns: 1fr;
+    padding: 2rem 1rem;
+  }
+
+  .login-hero {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {

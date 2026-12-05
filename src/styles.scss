@@ -1,28 +1,44 @@
-/* You can add global styles to this file, and also import other style files */
+/* ==========================================================================
+   VetAxis — estilos globais
+   ========================================================================== */
+
 :root {
+  /* Superfícies e texto */
   --va-bg: #f4f7fb;
   --va-surface: #ffffff;
   --va-surface-soft: #f8fafc;
   --va-border: #dbe3ee;
   --va-text: #111827;
-  --va-text-muted: #475569;
+  --va-text-muted: #64748b;
+
+  /* Marca */
   --va-primary: #0f766e;
   --va-primary-strong: #0b5f59;
   --va-primary-soft: #ccfbf1;
   --va-danger: #b91c1c;
-  --va-warning: #92400e;
+  --va-warning: #b45309;
   --va-info: #075985;
+
+  /* Forma */
   --va-radius-sm: 0.5rem;
   --va-radius-md: 0.75rem;
   --va-radius-lg: 1rem;
   --va-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --va-shadow-md: 0 6px 16px rgba(15, 23, 42, 0.08);
-}
+  --va-shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
 
-body.density-compact {
-  --va-radius-sm: 0.4rem;
-  --va-radius-md: 0.6rem;
-  --va-radius-lg: 0.8rem;
+  /* Shell */
+  --va-topbar-height: 60px;
+  --va-sidebar-width: 248px;
+  --va-sidebar-collapsed-width: 68px;
+  --va-sidebar-bg: #0f172a;
+
+  /* Integração com Bootstrap */
+  --bs-primary: var(--va-primary);
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-body-font-family: 'Roboto', system-ui, sans-serif;
+  --bs-body-color: var(--va-text);
+  --bs-link-color: var(--va-primary);
+  --bs-link-hover-color: var(--va-primary-strong);
 }
 
 html,
@@ -32,36 +48,74 @@ body {
 }
 
 body {
-  font-family: 'Roboto', sans-serif;
+  font-family: 'Roboto', system-ui, sans-serif;
   margin: 0;
   color: var(--va-text);
   background: var(--va-bg);
 }
 
-.screen-title {
-  margin: 0 0 0.35rem;
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
-  color: var(--va-text);
+/* --------------------------------------------------------------------------
+   Shell: área de conteúdo (topbar e sidebar ficam em seus componentes)
+   -------------------------------------------------------------------------- */
+
+.content {
+  margin-top: var(--va-topbar-height);
+  margin-left: var(--va-sidebar-width);
+  height: calc(100vh - var(--va-topbar-height));
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: margin-left 0.25s ease;
+  background: var(--va-bg);
+
+  &.collapsed {
+    margin-left: var(--va-sidebar-collapsed-width);
+  }
+}
+
+@media (max-width: 799px) {
+  .content,
+  .content.collapsed {
+    margin-left: 0;
+  }
+}
+
+/* Container padrão de cada tela */
+.page {
+  padding: 1.5rem;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+@media (max-width: 576px) {
+  .page {
+    padding: 1rem 0.75rem;
+  }
 }
 
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-wrap: wrap;
   gap: 1rem;
   margin-bottom: 1.25rem;
 }
 
-body.density-compact .page-header {
-  gap: 0.65rem;
-  margin-bottom: 0.75rem;
-}
-
 .page-header-main {
   min-width: 0;
+}
+
+.screen-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--va-text);
+
+  > i {
+    color: var(--va-primary);
+    margin-right: 0.35rem;
+  }
 }
 
 .page-subtitle {
@@ -70,83 +124,74 @@ body.density-compact .page-header {
   font-size: 0.9rem;
 }
 
-body.density-compact .page-subtitle {
-  font-size: 0.82rem;
-}
-
 .page-header-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 56px;
-  z-index: 1030;
-}
+/* Estado vazio / carregando */
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem;
+  color: var(--va-text-muted);
+  text-align: center;
+  background: var(--va-surface);
+  border: 1px dashed var(--va-border);
+  border-radius: var(--va-radius-md);
 
-.sidebar {
-  position: fixed;
-  top: 56px;
-  left: 0;
-  height: calc(100vh - 56px);
-  background-color: #212529;
-  transition: width 0.3s ease;
-  overflow-x: hidden;
-  z-index: 1020;
-}
-
-.sidebar-expanded {
-  width: 250px;
-  position: fixed;
-  left: 0;
-  top: 56px;
-  height: calc(100vh - 56px);
-  z-index: 1000;
-  background: #222;
-}
-
-.sidebar-collapsed {
-  width: 70px;
-}
-
-.content {
-  margin-top: 56px;
-  margin-left: 250px;
-  height: calc(100vh - 56px);
-  overflow-y: auto;
-  overflow-x: hidden;
-  transition: margin-left 0.3s ease;
-  background: var(--va-bg);
-}
-
-.content.collapsed {
-  margin-left: 70px;
-}
-
-.group-novo {
-  display: grid;
-  justify-content: end;
-  .novo {
-    width: 40px;
-    height: 40px;
-    border: none;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .card &,
+  td & {
+    border: 0;
+    background: transparent;
   }
 }
+
+td.empty-state {
+  display: table-cell;
+}
+
+/* --------------------------------------------------------------------------
+   Status de agendamento (chips e barras laterais)
+   -------------------------------------------------------------------------- */
+
+.status-agendado { --va-status-color: #f59e0b; --va-status-bg: #fef3c7; --va-status-fg: #92400e; }
+.status-confirmado { --va-status-color: #10b981; --va-status-bg: #d1fae5; --va-status-fg: #065f46; }
+.status-iniciado,
+.status-em_andamento { --va-status-color: #3b82f6; --va-status-bg: #dbeafe; --va-status-fg: #1e40af; }
+.status-realizado,
+.status-concluido,
+.status-concluida { --va-status-color: #6366f1; --va-status-bg: #e0e7ff; --va-status-fg: #3730a3; }
+.status-cancelado,
+.status-cancelada { --va-status-color: #ef4444; --va-status-bg: #fee2e2; --va-status-fg: #991b1b; }
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--va-status-bg, #f1f5f9);
+  color: var(--va-status-fg, #475569);
+}
+
+/* --------------------------------------------------------------------------
+   Componentes base (cards, botões, tabelas)
+   -------------------------------------------------------------------------- */
 
 .card {
   border: 1px solid var(--va-border);
   border-radius: var(--va-radius-md);
   box-shadow: var(--va-shadow-sm);
   background: var(--va-surface);
+  overflow: hidden;
 }
 
 .card-header {
@@ -154,40 +199,63 @@ body.density-compact .page-subtitle {
   border-bottom: 1px solid var(--va-border);
 }
 
+.card-footer {
+  border-top: 1px solid var(--va-border);
+}
+
 .btn {
   border-radius: var(--va-radius-sm);
   font-weight: 600;
-  border-width: 1px;
   transition: all 0.2s ease;
 }
 
-body.density-compact .btn {
-  padding: 0.28rem 0.62rem;
-  font-size: 0.85rem;
-}
-
 .btn-primary {
-  background-color: var(--va-primary);
-  border-color: var(--va-primary);
-}
-
-.btn-primary:hover,
-.btn-primary:focus {
-  background-color: var(--va-primary-strong);
-  border-color: var(--va-primary-strong);
+  --bs-btn-bg: var(--va-primary);
+  --bs-btn-border-color: var(--va-primary);
+  --bs-btn-hover-bg: var(--va-primary-strong);
+  --bs-btn-hover-border-color: var(--va-primary-strong);
+  --bs-btn-active-bg: var(--va-primary-strong);
+  --bs-btn-active-border-color: var(--va-primary-strong);
+  --bs-btn-disabled-bg: var(--va-primary);
+  --bs-btn-disabled-border-color: var(--va-primary);
 }
 
 .btn-outline-secondary {
-  border-color: var(--va-border);
-  color: var(--va-text);
+  --bs-btn-color: var(--va-text);
+  --bs-btn-border-color: var(--va-border);
+  --bs-btn-hover-bg: var(--va-surface-soft);
+  --bs-btn-hover-color: var(--va-text);
+  --bs-btn-hover-border-color: #c8d3e2;
+  --bs-btn-active-bg: #eef2f7;
+  --bs-btn-active-color: var(--va-text);
+  --bs-btn-disabled-color: var(--va-text-muted);
+  background: var(--va-surface);
 }
 
-.btn-outline-secondary:hover,
-.btn-outline-secondary:focus {
-  background: var(--va-surface-soft);
-  color: var(--va-text);
-  border-color: #c8d3e2;
+.table {
+  --bs-table-hover-bg: var(--va-surface-soft);
+
+  thead th {
+    background: var(--va-surface-soft);
+    color: #334155;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--va-border);
+    white-space: nowrap;
+  }
+
+  td,
+  th {
+    border-color: var(--va-border);
+    vertical-align: middle;
+  }
 }
+
+/* --------------------------------------------------------------------------
+   Formulários
+   -------------------------------------------------------------------------- */
 
 .formControl,
 .form-control,
@@ -197,31 +265,19 @@ input[type='email'],
 input[type='password'],
 input[type='number'],
 input[type='date'],
+input[type='tel'],
+input[type='search'],
 select,
 textarea {
   border: 1px solid var(--va-border);
   background: var(--va-surface);
   color: var(--va-text);
   outline: none;
-  padding: 0.5rem 0.65rem;
+  padding: 0.5rem 0.7rem;
   width: 100%;
   font-size: 0.92rem;
   border-radius: var(--va-radius-sm);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-body.density-compact .formControl,
-body.density-compact .form-control,
-body.density-compact .form-select,
-body.density-compact input[type='text'],
-body.density-compact input[type='email'],
-body.density-compact input[type='password'],
-body.density-compact input[type='number'],
-body.density-compact input[type='date'],
-body.density-compact select,
-body.density-compact textarea {
-  padding: 0.38rem 0.52rem;
-  font-size: 0.85rem;
 }
 
 .formControl:focus,
@@ -234,8 +290,16 @@ textarea:focus {
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
 }
 
-textarea.formControl,
-textarea.form-control,
+.formControl[readonly] {
+  background: var(--va-surface-soft);
+}
+
+input.ng-invalid.ng-touched:not([type='checkbox']):not([type='radio']),
+textarea.ng-invalid.ng-touched,
+select.ng-invalid.ng-touched {
+  border-color: #f87171;
+}
+
 textarea {
   resize: vertical;
 }
@@ -245,149 +309,101 @@ form {
 }
 
 form .row {
-  row-gap: 0.75rem;
+  row-gap: 0.9rem;
 }
 
-form .form-label {
+.form-label {
   display: inline-block;
-  margin-bottom: 0.35rem;
-  font-size: 0.84rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  margin-bottom: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
   color: #334155;
 }
 
-form .field,
-form .form-field {
+.form-field,
+form .field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.25rem;
+  margin-bottom: 0 !important;
 }
 
-form .form-actions,
-form .actions-row,
-form .d-flex.justify-content-end,
-form .d-flex.justify-content-between {
+.field-error {
+  font-size: 0.78rem;
+  color: var(--va-danger);
+}
+
+.form-actions {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
 
-body.density-compact form .row {
-  row-gap: 0.5rem;
-}
-
-body.density-compact form .form-label {
-  margin-bottom: 0.25rem;
-  font-size: 0.78rem;
-}
-
-body.density-compact form .form-actions,
-body.density-compact form .actions-row,
-body.density-compact form .d-flex.justify-content-end,
-body.density-compact form .d-flex.justify-content-between {
-  gap: 0.35rem;
-  margin-top: 0.35rem;
-}
-
-.table {
-  border-collapse: separate;
-  border-spacing: 0;
-}
-
-.table thead th {
-  background: var(--va-surface-soft);
-  color: #334155;
-  font-weight: 700;
-  border-bottom: 1px solid var(--va-border);
-}
-
-body.density-compact .table thead th,
-body.density-compact .table td {
-  padding-top: 0.4rem;
-  padding-bottom: 0.4rem;
-  font-size: 0.85rem;
-}
-
-.table td,
-.table th {
-  border-color: var(--va-border);
-  vertical-align: middle;
-}
-
-@media (min-width: 800px) {
-  .sidebar-expanded {
-    width: 250px;
-  }
-}
-
-@media (max-width: 799px) {
-  .sidebar-collapsed {
-    width: 70px;
-  }
-  .content {
-    margin-left: 70px;
-  }
-
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .page-header-actions {
-    width: 100%;
-  }
-}
-
-.check{
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    padding-left: 1rem;
-}
-
-.checkbox{
+/* Cartão padrão dos formulários de cadastro */
+.form-card {
+  .form-card-header {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-}
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+  }
 
-.form-switch .form-check-input{
-    margin-left: 0;
+  > .card-body {
+    padding: 1.25rem;
+  }
+
+  .container-fluid {
+    padding: 0;
+  }
 }
 
 .form-check-input:checked {
-    background-color: #00c442;
-    border-color: #bec0c3;
+  background-color: var(--va-primary);
+  border-color: var(--va-primary);
 }
 
-.text-muted {
-  color: var(--va-text-muted) !important;
-  opacity: 1;
+.form-check-input:focus {
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
 }
 
-.truncate {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 50px;
+.form-switch .form-check-input {
+  margin-left: 0;
+  width: 2.5em;
 }
 
-.warning{
-  color: var(--va-warning);
-  :active{
-    border: none;
-  }
+.form-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0;
 }
 
-.info{
-  color: var(--va-info);
-  :active{
-    border: none;
-  }
+/* Checkboxes/switches posicionados em coluna de formulário */
+.check {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding-left: 0.75rem;
+}
+
+.checkbox {
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 1.6rem;
+  padding-left: 0.75rem;
+}
+
+.swal2-container {
+  z-index: 20000 !important;
+}
+
+.swal2-confirm {
+  background-color: var(--va-primary) !important;
 }
 
 // ── Internações shared UI styles (global — alcança todos os subcomponentes) ────
@@ -823,9 +839,6 @@ body.density-compact .table td {
   margin-bottom: 0.3rem;
 }
 
-.swal2-container {
-  z-index: 20000 !important;
-}
 
 @media (max-width: 992px) {
   .internacao-dialog-overlay {
@@ -906,155 +919,3 @@ body.density-compact .table td {
   }
 }
 
-// ── Agendamentos Layout Styles ──
-.agenda-section {
-  border-left: 3px solid var(--va-primary);
-  padding-left: 1rem;
-
-  .agenda-section-header {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid var(--va-border);
-    color: var(--va-text);
-    margin: 0;
-
-    i {
-      font-size: 1.1rem;
-    }
-  }
-}
-
-.agenda-item {
-  border-left: 3px solid transparent !important;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background-color: var(--va-surface-soft) !important;
-    border-left-color: var(--va-primary) !important;
-  }
-
-  .text-danger {
-    color: var(--va-danger) !important;
-  }
-}
-
-.appointment-card {
-  border: none;
-  box-shadow: var(--va-shadow-sm);
-  transition: all 0.3s ease;
-  border-left: 4px solid var(--va-primary);
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--va-shadow-md);
-  }
-}
-
-.appointment-card--cirurgia {
-  border-left-color: var(--va-danger);
-}
-
-.appointment-card--exame {
-  border-left-color: var(--va-info);
-}
-
-.appointment-card--vacina {
-  border-left-color: var(--va-warning);
-}
-
-.appointment-card-header {
-  background: var(--va-surface-soft);
-  padding: 0.65rem 0.8rem;
-  border-bottom: 1px solid var(--va-border);
-
-  i {
-    font-size: 1.05rem;
-  }
-}
-
-.appointment-info {
-  small {
-    display: block;
-    font-weight: 500;
-    margin-bottom: 0.1rem;
-  }
-
-  h6 {
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: var(--va-text);
-  }
-}
-
-.alert-lg {
-  padding: 1rem 1.25rem;
-  font-size: 1rem;
-  border-radius: var(--va-radius-md);
-
-  i {
-    margin-right: 0.5rem;
-  }
-}
-
-.form-select-lg {
-  padding: 0.625rem 2.25rem 0.625rem 0.75rem;
-  font-size: 1rem;
-  border-radius: var(--va-radius-md);
-  border: 1px solid var(--va-border);
-
-  &:focus {
-    border-color: var(--va-primary);
-    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
-  }
-}
-
-// ── Horário Selector Styles ──
-.horario-selector {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-.horario-option {
-  position: relative;
-
-  input[type="radio"] {
-    position: absolute;
-    opacity: 0;
-    cursor: pointer;
-
-    &:checked + label {
-      background-color: var(--va-primary);
-      color: white;
-      border-color: var(--va-primary);
-    }
-  }
-
-  label {
-    display: block;
-    padding: 0.5rem 0.75rem;
-    text-align: center;
-    border: 2px solid var(--va-border);
-    border-radius: var(--va-radius-md);
-    cursor: pointer;
-    transition: all 0.2s ease;
-    font-weight: 600;
-    margin: 0;
-
-    &:hover {
-      border-color: var(--va-primary);
-    }
-  }
-}
-
-.badge-lg {
-  display: inline-block;
-  padding: 0.5rem 0.75rem !important;
-  font-size: 0.95rem !important;
-  font-weight: 600;
-  border-radius: var(--va-radius-md) !important;
-  width: 100%;
-}

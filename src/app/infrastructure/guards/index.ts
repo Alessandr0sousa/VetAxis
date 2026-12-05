@@ -3,3 +3,6 @@
  */
 export * from './auth.guard';
 export * from './login-redirect.guard';
+export * from './role.guard';
+export * from './perfis';
+export * from './autonomo.guard';

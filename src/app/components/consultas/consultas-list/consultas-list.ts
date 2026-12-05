@@ -1,194 +1,72 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  Input,
-  OnInit,
-  OnChanges,
-  SimpleChanges,
-} from '@angular/core';
-import {
-  STATUS_BADGE_CLASS,
-  STATUS_FONT_CLASS,
-  STATUS_ICON_CLASS,
-  StatusAgendamento,
-  StatusAgendamentoLabels,
-} from '../../models/consulta-model';
-import { TipoAgendamento, TipoAgendamentoFrase, TipoAgendamentoLabels, AgendamentosAgrupados } from '../../models/agendamentos-model';
-import { ConsultasFormAgendamentosModel } from '../../models/consultas-form-agendametos-model';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AgendamentoCompleto, TipoAgendamento } from '@core/models';
 import { AgendamentosService } from '@features/agendamentos';
+import { UserProfileService } from '@infrastructure/storage';
+import { classeStatus, normalizarAgendamentos, rotuloStatus } from '@shared/utils';
 
+type Aba = { tipo: TipoAgendamento; label: string };
+
+/** Resumo, por tipo, dos agendamentos de um dia (painel lateral do formulário de agendamento). */
 @Component({
   selector: 'app-consultas-list',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './consultas-list.html',
   styleUrls: ['./consultas-list.scss'],
 })
-export class ConsultasList implements OnInit, OnChanges {
-  @Input() diaSelected: string = ''; // recebido do pai
+export class ConsultasList {
+  private readonly agendamentoService = inject(AgendamentosService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  agendamentoList: ConsultasFormAgendamentosModel[] = [];
-  agendamentosFiltrados: ConsultasFormAgendamentosModel[] = [];
-  agendamentosAgrupados: AgendamentosAgrupados = {
-    consultas: [],
-    cirurgias: [],
-    exames: [],
-    vacinas: [],
-    totalConsultas: 0,
-    totalCirurgias: 0,
-    totalExames: 0,
-    totalVacinas: 0,
-    total: 0,
-  };
+  /** Dia no formato dd/MM/yyyy. */
+  readonly diaSelected = input<string>('');
 
-  iconesStatus = STATUS_ICON_CLASS;
-  fonteColorStatus = STATUS_FONT_CLASS;
-  labelStatus = StatusAgendamentoLabels;
-  badgeStatus = STATUS_BADGE_CLASS;
-  agendamentoFrase = TipoAgendamentoFrase;
-  tipoAgendamentoLabels = TipoAgendamentoLabels;
-  TipoAgendamento = TipoAgendamento;
+  /** O veterinário autônomo não tem cirurgias. */
+  private readonly autonomo = inject(UserProfileService).ehAutonomo();
 
-  constructor(
-    private agendamentoService: AgendamentosService,
-    private cdr: ChangeDetectorRef,
-  ) {}
+  readonly abas: Aba[] = [
+    { tipo: TipoAgendamento.CONSULTA, label: 'Consultas' },
+    { tipo: TipoAgendamento.CIRURGIA, label: 'Cirurgias' },
+    { tipo: TipoAgendamento.EXAME, label: 'Exames' },
+    { tipo: TipoAgendamento.VACINA, label: 'Vacinas' },
+  ].filter((a) => !(this.autonomo && a.tipo === TipoAgendamento.CIRURGIA));
 
-  ngOnInit(): void {
-    // Subscrever aos dados agrupados (quando backend suportar)
-    this.agendamentoService.agendamentosAgrupados$.subscribe((agrupados) => {
-      this.agendamentosAgrupados = agrupados;
-      this.cdr.detectChanges();
-    });
+  readonly abaAtiva = signal<TipoAgendamento>(TipoAgendamento.CONSULTA);
+  readonly agendamentos = signal<AgendamentoCompleto[]>([]);
+  readonly itensAba = computed(() => this.agendamentos().filter((a) => a.tipoAgendamento === this.abaAtiva()));
 
-    // Manter a subscrição ao observable flat para compatibilidade
-    this.agendamentoService.agendamentos$.subscribe((lista) => {
-      this.agendamentoList = lista;
-      this.filtrarAgendamentos();
-    });
+  readonly classeStatus = classeStatus;
+  readonly rotuloStatus = rotuloStatus;
 
-    this.listarAgendamentos();
+  constructor() {
+    effect(() => this.carregar(this.diaSelected()));
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['diaSelected']) {
-      this.listarAgendamentos();
-      this.cdr.detectChanges();
+  total(tipo: TipoAgendamento): number {
+    return this.agendamentos().filter((a) => a.tipoAgendamento === tipo).length;
+  }
+
+  private carregar(dia: string): void {
+    if (!dia) {
+      this.agendamentos.set([]);
+      return;
     }
-  }
 
-  listarAgendamentos() {
-    // Usar buscarPorCampo (formato Page) - backend ainda não retorna formato agrupado
     this.agendamentoService
       .buscarPorCampo({
         campo: 'dia',
-        valor: this.diaSelected,
+        valor: dia,
         page: 0,
-        size: 100,
+        size: 200,
         sort: [
           { field: 'dia', direction: 'asc' },
           { field: 'horario', direction: 'asc' },
         ],
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (data) => {
-          // Normalizar status se estiver vindo em campos aninhados
-          const conteudoNormalizado = (data.content ?? []).map(item => {
-            if (!item.status) {
-              let statusEncontrado: string | undefined;
-
-              // Tentar encontrar status em qualquer campo aninhado por tipo
-              if ((item as any).consulta?.statusConsulta) {
-                statusEncontrado = (item as any).consulta.statusConsulta;
-              } else if ((item as any).consulta?.status) {
-                statusEncontrado = (item as any).consulta.status;
-              } else if ((item as any).cirurgia?.statusCirurgia) {
-                statusEncontrado = (item as any).cirurgia.statusCirurgia;
-              } else if ((item as any).cirurgia?.status) {
-                statusEncontrado = (item as any).cirurgia.status;
-              } else if ((item as any).exame?.statusExame) {
-                statusEncontrado = (item as any).exame.statusExame;
-              } else if ((item as any).exame?.status) {
-                statusEncontrado = (item as any).exame.status;
-              } else if ((item as any).vacina?.statusVacina) {
-                statusEncontrado = (item as any).vacina.statusVacina;
-              } else if ((item as any).vacina?.status) {
-                statusEncontrado = (item as any).vacina.status;
-              }
-
-              if (statusEncontrado) {
-                return { ...item, status: statusEncontrado };
-              }
-            }
-            return item;
-          });
-
-          // Agrupar manualmente os dados recebidos
-          const consultas = conteudoNormalizado.filter(a => a.tipoAgendamento === 'CONSULTA') ?? [];
-          const cirurgias = conteudoNormalizado.filter(a => a.tipoAgendamento === 'CIRURGIA') ?? [];
-          const exames = conteudoNormalizado.filter(a => a.tipoAgendamento === 'EXAME') ?? [];
-          const vacinas = conteudoNormalizado.filter(a => a.tipoAgendamento === 'VACINA') ?? [];
-
-          this.agendamentosAgrupados = {
-            consultas,
-            cirurgias,
-            exames,
-            vacinas,
-            totalConsultas: consultas.length,
-            totalCirurgias: cirurgias.length,
-            totalExames: exames.length,
-            totalVacinas: vacinas.length,
-            total: data.content?.length ?? 0,
-          };
-
-          this.cdr.detectChanges();
-        },
-        error: (error) => {
-          console.error('Erro ao listar agendamentos:', error);
-        },
+        next: (data) => this.agendamentos.set(normalizarAgendamentos(data.content)),
+        error: () => this.agendamentos.set([]),
       });
-  }
-
-  private filtrarAgendamentos(): void {
-    if (this.diaSelected) {
-      this.agendamentosFiltrados = this.agendamentoList.filter((a) => a.dia === this.diaSelected);
-    } else {
-      this.agendamentosFiltrados = this.agendamentoList;
-    }
-  }
-
-  getTipoAgendamentoFrase(tipo: string | undefined): string {
-    if (!tipo || typeof tipo !== 'string') {
-      return 'Agendamento para';
-    }
-    return this.agendamentoFrase[tipo as keyof typeof TipoAgendamentoFrase] ?? 'Agendamento para';
-  }
-
-  getStatusLabel(status: string | null | undefined): string {
-    const statusNormalizado = status ?? StatusAgendamento.AGENDADO;
-
-    if (statusNormalizado in this.labelStatus) {
-      return this.labelStatus[statusNormalizado as StatusAgendamento];
-    }
-
-    return this.labelStatus[StatusAgendamento.AGENDADO];
-  }
-
-  getStatusIcon(status: string | null | undefined): string {
-    const statusNormalizado = status ?? StatusAgendamento.AGENDADO;
-
-    if (statusNormalizado in this.iconesStatus) {
-      return this.iconesStatus[statusNormalizado as StatusAgendamento];
-    }
-
-    return this.iconesStatus[StatusAgendamento.AGENDADO];
-  }
-
-  getStatusFontColor(status: string | null | undefined): string {
-    const statusNormalizado = status ?? StatusAgendamento.AGENDADO;
-
-    if (statusNormalizado in this.fonteColorStatus) {
-      return this.fonteColorStatus[statusNormalizado as StatusAgendamento];
-    }
-
-    return this.fonteColorStatus[StatusAgendamento.AGENDADO];
   }
 }

@@ -1,14 +1,93 @@
-<nav class="navbar sticky-top bg-dark border-body">
-  <div class="container-fluid d-flex justify-content-between align-items-center flex-nowrap gap-2">
-    <a class="navbar-brand m-0" href="#">
-      <img [src]="user().logo" alt="Logo da clínica" width="30" height="24" class="d-inline-block align-text-top">
-      <span class="h4 ms-2 text-white d-none d-sm-inline">
-        {{ user().company }}
+<header class="topbar">
+  <button
+    type="button"
+    class="topbar-toggle"
+    (click)="layout.toggleSidebar()"
+    [attr.aria-expanded]="!layout.sidebarCollapsed()"
+    aria-label="Alternar menu lateral"
+  >
+    <i class="fa-solid fa-bars"></i>
+  </button>
+
+  <a class="topbar-brand" routerLink="/dashboard">
+    <img [src]="user().logo" [class.logo-clinica]="user().logoDaClinica" alt="" width="34" height="34" />
+    <span class="d-none d-sm-inline">{{ user().clinica }}</span>
+  </a>
+
+  <div class="user-menu ms-auto">
+    <button
+      type="button"
+      class="user-trigger"
+      (click)="alternarMenuUsuario($event)"
+      [attr.aria-expanded]="menuUsuarioAberto()"
+      aria-haspopup="menu"
+    >
+      @if (user().foto; as foto) {
+        <img class="avatar avatar-foto" [src]="foto" alt="" />
+      } @else {
+        <span class="avatar">{{ user().iniciais }}</span>
+      }
+      <span class="d-none d-md-flex flex-column text-start">
+        <strong>{{ user().nome }}</strong>
+        <small>{{ user().perfil }}</small>
       </span>
-    </a>
-    <div class="d-flex align-items-center flex-nowrap gap-2">
-      <span class="ms-2 text-white d-md-inline">{{ user().name }} |</span>
-      <span class="text-white">{{ user().company }}</span>
+      <i class="fa-solid fa-chevron-down small"></i>
+    </button>
+
+    @if (menuUsuarioAberto()) {
+      <div class="user-dropdown" role="menu">
+        <div class="user-dropdown-header">
+          <strong>{{ user().nome }}</strong>
+          <small>{{ user().login }}</small>
+          <small>{{ user().clinica }}</small>
+        </div>
+        @if (user().autonomo) {
+          <button type="button" class="user-dropdown-item" role="menuitem" (click)="abrirFoto()">
+            <i class="fa-regular fa-image"></i> Minha foto
+          </button>
+        }
+        <button type="button" class="user-dropdown-item text-danger" role="menuitem" (click)="sair()">
+          <i class="fa-solid fa-right-from-bracket"></i> Sair
+        </button>
+      </div>
+    }
+  </div>
+</header>
+
+@if (fotoAberta()) {
+  <div class="internacao-dialog-overlay" (click)="fecharFoto()">
+    <div class="modal-dialog foto-dialog" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Minha foto</h5>
+          <button type="button" class="btn-close" aria-label="Fechar" (click)="fecharFoto()"></button>
+        </div>
+        <div class="modal-body text-center">
+          <div class="foto-preview">
+            @if (user().foto; as foto) {
+              <img [src]="foto" alt="Sua foto" />
+            } @else {
+              <span>{{ user().iniciais }}</span>
+            }
+          </div>
+          <p class="text-muted small mb-3">PNG, JPG ou GIF de até 5 MB. Ela aparece no topo do sistema.</p>
+          <div class="d-flex justify-content-center gap-2">
+            <label class="btn btn-primary mb-0" [class.disabled]="enviandoFoto()">
+              @if (enviandoFoto()) {
+                <span class="spinner-border spinner-border-sm me-1"></span> Enviando...
+              } @else {
+                <i class="fa-solid fa-upload me-1"></i> {{ user().foto ? 'Trocar foto' : 'Enviar foto' }}
+              }
+              <input type="file" accept="image/png,image/jpeg,image/gif" hidden (change)="onFotoSelecionada($event)" [disabled]="enviandoFoto()" />
+            </label>
+            @if (user().foto) {
+              <button type="button" class="btn btn-outline-danger" (click)="removerFoto()">
+                <i class="fa-regular fa-trash-can me-1"></i> Remover
+              </button>
+            }
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-</nav>
+}

@@ -6,6 +6,8 @@ export interface VeterinarioModel extends Pessoa {
   especialidade: String;
   status: boolean;
   clinicaId?: number;
+  /** true só na resposta do POST que vinculou um cadastro já existente à clínica. */
+  vinculadoExistente?: boolean;
 }
 
 // especialidade-veterinaria.enum.ts

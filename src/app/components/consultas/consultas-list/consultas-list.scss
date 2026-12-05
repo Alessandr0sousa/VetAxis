@@ -1,14 +1,66 @@
-.inline-flex {
-  display: inline-flex;
-  justify-content: space-between;
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--va-border);
+  overflow-x: auto;
 }
 
-.card{
-  border: none;
+.tab {
+  border: 0;
+  background: transparent;
+  color: var(--va-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+
+  &.active {
+    background: var(--va-primary-soft);
+    color: var(--va-primary-strong);
+  }
+
+  .count {
+    display: inline-block;
+    min-width: 1.2rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: var(--va-surface-soft);
+    font-size: 0.72rem;
+  }
 }
 
-.card li{
-  border: none;
-  border-top: solid 0.1rem #dee2e6;
-  border-radius: 0;
+ul {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--va-border);
+  border-left: 3px solid var(--va-status-color, transparent);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.hora {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+
+  small {
+    color: var(--va-text-muted);
+  }
 }

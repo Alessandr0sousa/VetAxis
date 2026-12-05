@@ -1,123 +1,102 @@
-import { CommonModule, DOCUMENT } from '@angular/common';
-import {
-	Component,
-	ElementRef,
-	EventEmitter,
-	HostListener,
-	Inject,
-	Input,
-	OnInit,
-	Output,
-	Renderer2,
-} from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
 import menuData from '../../../assets/menu.json';
-import { CardCompany } from '../../components/card-cliente/card-cliente';
-
-interface MenuItem {
-	label: string;
-	icon: string;
-	routerLink?: string[];
-	children?: MenuItem[];
-}
-
-interface MenuData {
-	items: MenuItem[];
-}
+import { MenuItem } from '../../components/models/menu-item';
+import { UserProfileService } from '@infrastructure/storage';
+import { LayoutService } from '../layout.service';
 
 @Component({
-	selector: 'app-menu-principal',
-	imports: [RouterModule, CommonModule, CardCompany],
-	templateUrl: './menu-principal.html',
-	styleUrls: ['./menu-principal.scss'],
+  selector: 'app-menu-principal',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, RouterLinkActive],
+  templateUrl: './menu-principal.html',
+  styleUrls: ['./menu-principal.scss'],
+  host: {
+    '(window:resize)': 'onResize()',
+    '(document:click)': 'clickOutside($event)',
+  },
 })
-export class MenuPrincipal implements OnInit {
-	@Input() isCollapsed = false;
-	@Output() toggle = new EventEmitter<void>();
+export class MenuPrincipal {
+  private readonly el = inject(ElementRef<HTMLElement>);
+  private readonly router = inject(Router);
+  readonly layout = inject(LayoutService);
 
-	itens: MenuItem[] = [];
-	private expandedItems = new Set<string>();
-	private expandedChildren = new Set<string>();
+  private readonly perfil = inject(UserProfileService);
+  private readonly autonomo = this.perfil.ehAutonomo();
+  readonly itens: MenuItem[] = this.filtrarPorPerfil((menuData as { items: MenuItem[] }).items);
+  readonly expandidos = signal<Set<string>>(new Set());
+  private readonly urlAtual = signal(this.router.url);
 
-	constructor(
-		private el: ElementRef,
-		private renderer: Renderer2,
-		@Inject(DOCUMENT) private document: Document,
-	) {}
+  constructor() {
+    this.expandirGrupoAtivo(this.router.url);
 
-	ngOnInit() {
-		const typedMenu: MenuData = menuData;
-		this.itens = typedMenu.items;
-		this.expandedItems.add('Agenda');
-		this.checkScreenSize();
-		this.toggleContentClass();
-	}
+    this.router.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        takeUntilDestroyed(inject(DestroyRef)),
+      )
+      .subscribe((e) => {
+        this.urlAtual.set(e.urlAfterRedirects);
+        this.expandirGrupoAtivo(e.urlAfterRedirects);
+        if (this.layout.isMobile()) {
+          this.layout.collapseSidebar();
+        }
+      });
+  }
 
-	onParentItemClick(event: Event, item: MenuItem): void {
-		this.toggleItem(item.label);
+  alternarGrupo(label: string): void {
+    // Com o menu recolhido, clicar num grupo expande o menu e abre o grupo.
+    if (this.layout.sidebarCollapsed()) {
+      this.layout.toggleSidebar();
+      this.expandidos.update((s) => new Set(s).add(label));
+      return;
+    }
 
-		if (!item.routerLink?.length) {
-			event.preventDefault();
-		}
-	}
+    this.expandidos.update((s) => {
+      const novo = new Set(s);
+      novo.has(label) ? novo.delete(label) : novo.add(label);
+      return novo;
+    });
+  }
 
-	toggleItem(label: string): void {
-		if (this.expandedItems.has(label)) {
-			this.expandedItems.delete(label);
-			return;
-		}
+  estaExpandido(label: string): boolean {
+    return this.expandidos().has(label);
+  }
 
-		this.expandedItems.add(label);
-	}
+  grupoAtivo(item: MenuItem): boolean {
+    return !!item.children?.some((c) => c.routerLink && this.urlAtual().startsWith(c.routerLink.join('/')));
+  }
 
-	isItemExpanded(label: string): boolean {
-		return this.expandedItems.has(label);
-	}
+  onResize(): void {
+    if (this.layout.isMobile() && !this.layout.sidebarCollapsed()) {
+      this.layout.collapseSidebar();
+    }
+  }
 
-	toggleChild(parentLabel: string, childLabel: string): void {
-		const key = `${parentLabel}::${childLabel}`;
+  clickOutside(event: Event): void {
+    if (!this.layout.isMobile() || this.layout.sidebarCollapsed()) return;
+    const alvo = event.target as HTMLElement | null;
+    // Ignora cliques no próprio menu e no botão de alternância da navbar.
+    if (!this.el.nativeElement.contains(alvo) && !alvo?.closest?.('.topbar-toggle')) {
+      this.layout.collapseSidebar();
+    }
+  }
 
-		if (this.expandedChildren.has(key)) {
-			this.expandedChildren.delete(key);
-			return;
-		}
+  /** Remove itens restritos a outros perfis (ou ocultos do autônomo) e grupos que ficaram vazios. */
+  private filtrarPorPerfil(itens: MenuItem[]): MenuItem[] {
+    return itens
+      .filter((i) => !(this.autonomo && i.ocultoAutonomo))
+      .filter((i) => !i.roles?.length || this.perfil.possuiPerfil(i.roles))
+      .map((i) => (i.children ? { ...i, children: this.filtrarPorPerfil(i.children) } : i))
+      .filter((i) => !i.children || i.children.length > 0);
+  }
 
-		this.expandedChildren.add(key);
-	}
-
-	isChildExpanded(parentLabel: string, childLabel: string): boolean {
-		return this.expandedChildren.has(`${parentLabel}::${childLabel}`);
-	}
-
-	@HostListener('window:resize')
-	onResize() {
-		this.checkScreenSize();
-		this.toggleContentClass();
-	}
-
-	private checkScreenSize() {
-		const largura = this.document?.defaultView?.innerWidth ?? 1024;
-		this.isCollapsed = largura < 800;
-	}
-
-	@HostListener('document:click', ['$event'])
-	clickOutside(event: Event) {
-		const largura = this.document?.defaultView?.innerWidth ?? 1024;
-		if (largura < 800 && !this.isCollapsed) {
-			if (!this.el.nativeElement.contains(event.target)) {
-				this.isCollapsed = true;
-			}
-		}
-	}
-
-	private toggleContentClass() {
-		const contentDiv = this.el.nativeElement.querySelector('.content');
-		if (contentDiv) {
-			if (this.isCollapsed) {
-				this.renderer.addClass(contentDiv, 'collapsed');
-			} else {
-				this.renderer.removeClass(contentDiv, 'collapsed');
-			}
-		}
-	}
+  private expandirGrupoAtivo(url: string): void {
+    const grupo = this.itens.find((i) => i.children?.some((c) => c.routerLink && url.startsWith(c.routerLink.join('/'))));
+    if (grupo && !this.expandidos().has(grupo.label)) {
+      this.expandidos.update((s) => new Set(s).add(grupo.label));
+    }
+  }
 }

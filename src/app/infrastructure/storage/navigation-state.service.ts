@@ -1,4 +1,4 @@
-import { Injectable, PLATFORM_ID, computed, inject, signal, afterNextRender } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
@@ -10,13 +10,10 @@ export class NavigationStateService {
   readonly lastRouteSignal = computed(() => this.lastRoute());
 
   constructor() {
-    // Carrega a última rota após a aplicação estar inicializada
-    afterNextRender(() => {
-      const route = this.readLastRoute();
-      if (route) {
-        this.lastRoute.set(route);
-      }
-    });
+    const route = this.readLastRoute();
+    if (route) {
+      this.lastRoute.set(route);
+    }
   }
 
   setLastRoute(route: string): void {
