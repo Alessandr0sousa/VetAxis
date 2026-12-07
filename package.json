@@ -1,10 +1,11 @@
 {
   "name": "vetaxis",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:hostgator": "ng build --configuration production,hostgator",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:vetaxis": "node dist/vetaxis/server/server.mjs"
