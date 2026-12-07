@@ -163,6 +163,9 @@ export class Estoque {
       viaAdministracao: [''],
       registroMapa: [''],
       controlado: [false],
+      vacinaDoses: [null as number | null, [Validators.min(1), Validators.max(10)]],
+      vacinaIntervaloDias: [null as number | null, [Validators.min(1), Validators.max(3650)]],
+      vacinaReforcoDias: [null as number | null, [Validators.min(1), Validators.max(3650)]],
     },
     { validators: embalagemCompleta },
   );
@@ -182,6 +185,17 @@ export class Estoque {
       : '';
   });
   readonly embalagemNoForm = computed(() => !!this.dicaEmbalagem());
+
+  /** Medicamento da categoria Vacina (ou com protocolo já cadastrado): mostra o protocolo. */
+  readonly ehVacina = computed(() => {
+    const v = { ...this.form.getRawValue(), ...this.valoresForm() };
+    return this.ehMedicamento() && (String(v.categoria ?? '').trim().toLowerCase() === 'vacina' || !!v.vacinaDoses || !!v.vacinaReforcoDias);
+  });
+  /** Série com mais de uma dose: o intervalo entre as doses é obrigatório. */
+  readonly faltaIntervalo = computed(() => {
+    const v = { ...this.form.getRawValue(), ...this.valoresForm() };
+    return this.ehVacina() && Number(v.vacinaDoses) > 1 && !(Number(v.vacinaIntervaloDias) > 0);
+  });
 
   // Movimentação (diálogo)
   readonly movItem = signal<ItemEstoque | null>(null);
@@ -418,6 +432,9 @@ export class Estoque {
           viaAdministracao: i.viaAdministracao ?? '',
           registroMapa: i.registroMapa ?? '',
           controlado: !!i.controlado,
+          vacinaDoses: i.vacinaDoses ?? null,
+          vacinaIntervaloDias: i.vacinaIntervaloDias ?? null,
+          vacinaReforcoDias: i.vacinaReforcoDias ?? null,
         });
         // A quantidade só muda por movimentação.
         this.form.controls.quantidade.disable();
@@ -446,7 +463,7 @@ export class Estoque {
   }
 
   salvar(): void {
-    if (this.form.invalid) {
+    if (this.form.invalid || this.faltaIntervalo()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -475,6 +492,13 @@ export class Estoque {
             viaAdministracao: textoOuNull(v.viaAdministracao),
             registroMapa: textoOuNull(v.registroMapa),
             controlado: v.controlado,
+            ...(this.ehVacina()
+              ? {
+                  vacinaDoses: numOuNull(v.vacinaDoses),
+                  vacinaIntervaloDias: Number(v.vacinaDoses) > 1 ? numOuNull(v.vacinaIntervaloDias) : null,
+                  vacinaReforcoDias: numOuNull(v.vacinaReforcoDias),
+                }
+              : { vacinaDoses: null, vacinaIntervaloDias: null, vacinaReforcoDias: null }),
           }
         : {}),
     };

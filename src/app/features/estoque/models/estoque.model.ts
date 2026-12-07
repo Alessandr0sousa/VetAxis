@@ -74,6 +74,10 @@ export interface ItemEstoque {
   viaAdministracao?: string | null;
   registroMapa?: string | null;
   controlado?: boolean | null;
+  /** Protocolo da vacina (categoria Vacina): doses da série, dias entre elas e dias até o reforço. */
+  vacinaDoses?: number | null;
+  vacinaIntervaloDias?: number | null;
+  vacinaReforcoDias?: number | null;
   // Flags calculadas
   estoqueBaixo?: boolean;
   vencido?: boolean;

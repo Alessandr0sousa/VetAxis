@@ -83,6 +83,34 @@
         </div>
       }
 
+      <div class="col-12">
+        <h6 class="mt-2 mb-1"><i class="fa-solid fa-calendar-check me-1"></i>Protocolo e próxima dose</h6>
+        <p class="small text-muted mb-2">
+          Vem do cadastro da vacina no estoque e do histórico do pet. Ajuste se este pet seguir outro esquema; a próxima dose gera o alerta.
+        </p>
+      </div>
+      <div class="mb-3 col-6 col-md-2 form-field">
+        <label for="doseNumero" class="form-label">Dose nº</label>
+        <input id="doseNumero" type="number" min="1" max="10" class="formControl" formControlName="doseNumero" placeholder="Reforço" (change)="recalcularProxima()" />
+      </div>
+      <div class="mb-3 col-6 col-md-2 form-field">
+        <label for="dosesTotal" class="form-label">Doses da série</label>
+        <input id="dosesTotal" type="number" min="1" max="10" class="formControl" formControlName="dosesTotal" placeholder="—" (change)="recalcularProxima()" />
+      </div>
+      <div class="mb-3 col-6 col-md-2 form-field">
+        <label for="intervaloDias" class="form-label">Intervalo (dias)</label>
+        <input id="intervaloDias" type="number" min="1" class="formControl" formControlName="intervaloDias" placeholder="—" (change)="recalcularProxima()" />
+      </div>
+      <div class="mb-3 col-6 col-md-2 form-field">
+        <label for="reforcoDias" class="form-label">Reforço (dias)</label>
+        <input id="reforcoDias" type="number" min="1" class="formControl" formControlName="reforcoDias" placeholder="—" (change)="recalcularProxima()" />
+      </div>
+      <div class="mb-3 col-12 col-md-4 form-field">
+        <label for="proximaDose" class="form-label">Próxima dose{{ form.value.proximaDose ? ' (' + descricaoProxima() + ')' : '' }}</label>
+        <input id="proximaDose" type="date" class="formControl" formControlName="proximaDose" />
+        <small class="text-muted">Vazio = sem próxima dose (sem alerta).</small>
+      </div>
+
       <div class="col-12 d-flex justify-content-end">
         <button type="button" class="btn btn-secondary me-2" (click)="onCancelar()">Cancelar</button>
         <button type="submit" class="btn btn-success" [disabled]="form.invalid || doseQuantidadeInvalida">Aplicar vacina</button>

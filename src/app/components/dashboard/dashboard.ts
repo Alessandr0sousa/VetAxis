@@ -15,13 +15,14 @@ import { UserProfileService } from '@infrastructure/storage';
 import { formatarDataBR, obterStatusAgendamento } from '@shared/utils';
 import { RouterLink } from '@angular/router';
 import { PlanoAviso } from '../shared/plano-aviso/plano-aviso';
+import { VacinasAVencer } from './vacinas-a-vencer/vacinas-a-vencer';
 import { Subject, forkJoin, interval, of } from 'rxjs';
 import { startWith, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterLink, PlanoAviso],
+  imports: [CommonModule, RouterLink, PlanoAviso, VacinasAVencer],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
