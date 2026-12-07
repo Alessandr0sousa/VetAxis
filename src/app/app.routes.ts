@@ -143,6 +143,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./components/configuracoes/usuarios/usuarios').then((m) => m.Usuarios),
       },
+      {
+        path: 'configuracoes/planos',
+        title: 'Planos',
+        canActivate: [roleGuard],
+        data: { roles: PERFIS_SISTEMA },
+        loadComponent: () =>
+          import('./components/configuracoes/planos/planos').then((m) => m.Planos),
+      },
       emConstrucao('configuracoes/perfis', 'Perfis de acesso', 'fa-solid fa-lock', PERFIS_SISTEMA),
 
       // Módulos planejados (Financeiro: só ADMIN_SISTEMA enquanto não tiver conteúdo)

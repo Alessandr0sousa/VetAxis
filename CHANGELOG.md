@@ -8,6 +8,21 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.5.0] - 2026-12-07
+
+Compatível com a API VetAxis 2.5.0.
+
+### Alterado
+- Exames: o card só sai da tela depois de laudado (ou cancelado), mesmo dias depois. Agora o
+  quadro "Exames de outros dias ainda sem laudo" também traz os exames que ficaram só agendados.
+
+### Adicionado
+- Planos de assinatura (Freemium, Autônomo, Clínica Essencial e Clínica Profissional):
+  - Configurações › Planos (administrador do sistema): plano e vencimento de cada conta, com o
+    uso de usuários e pets;
+  - Dashboard: plano da conta com o uso, em destaque quando vence em até 10 dias, já venceu ou
+    o uso chegou a 80% do limite.
+
 ## [2.4.0] - 2026-12-07
 
 Compatível com a API VetAxis 2.4.0.

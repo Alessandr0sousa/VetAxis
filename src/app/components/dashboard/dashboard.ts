@@ -14,13 +14,14 @@ import { AlertService } from '@shared/services';
 import { UserProfileService } from '@infrastructure/storage';
 import { formatarDataBR, obterStatusAgendamento } from '@shared/utils';
 import { RouterLink } from '@angular/router';
+import { PlanoAviso } from '../shared/plano-aviso/plano-aviso';
 import { Subject, forkJoin, interval, of } from 'rxjs';
 import { startWith, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, PlanoAviso],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })

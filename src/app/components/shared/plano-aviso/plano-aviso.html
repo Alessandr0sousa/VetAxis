@@ -1,0 +1,23 @@
+@if (plano(); as p) {
+  <aside class="plano-aviso" [class.destaque]="!!mensagem()" aria-label="Plano da conta">
+    <div class="plano-nome">
+      <i class="fa-solid fa-tags"></i>
+      <span>Plano <strong>{{ p.planoRotulo }}</strong></span>
+      @if (p.vencimento && !p.vencido) { <span class="detalhe">· vence em {{ data(p.vencimento) }}</span> }
+    </div>
+    <div class="plano-uso">
+      <span [class.limite]="perto(p.uso.usuarios, p.limites.usuarios) && p.limites.usuarios > 1">
+        <i class="fa-solid fa-users"></i> {{ p.uso.usuarios }}/{{ p.limites.usuarios }} usuário{{ p.limites.usuarios > 1 ? 's' : '' }}
+      </span>
+      <span [class.limite]="perto(p.uso.pets, p.limites.pets)">
+        <i class="fa-solid fa-paw"></i>
+        {{ p.uso.pets }}{{ p.limites.pets === null ? '' : '/' + p.limites.pets }} pets
+      </span>
+    </div>
+    @if (mensagem()) {
+      <p class="plano-mensagem">
+        <i class="fa-solid fa-triangle-exclamation"></i> {{ mensagem() }} Fale com o suporte do VetAxis para mudar de plano.
+      </p>
+    }
+  </aside>
+}

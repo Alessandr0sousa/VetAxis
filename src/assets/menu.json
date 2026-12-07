@@ -66,6 +66,7 @@
       "children": [
         { "label": "Clínicas", "icon": "fa-solid fa-hospital", "routerLink": ["/configuracoes/clinicas"] },
         { "label": "Usuários", "icon": "fa-solid fa-user-shield", "routerLink": ["/configuracoes/usuarios"] },
+        { "label": "Planos", "icon": "fa-solid fa-tags", "routerLink": ["/configuracoes/planos"] },
         { "label": "Perfis de acesso", "icon": "fa-solid fa-lock", "routerLink": ["/configuracoes/perfis"], "emBreve": true }
       ]
     }

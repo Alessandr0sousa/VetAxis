@@ -1,0 +1,45 @@
+.plano-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 1rem;
+  padding: 0.65rem 1rem;
+  background: var(--va-surface);
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-radius-md);
+  font-size: 0.88rem;
+
+  &.destaque {
+    border-color: #f59e0b;
+    background: color-mix(in srgb, var(--va-surface) 88%, #f59e0b);
+  }
+}
+
+.plano-nome {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  i { color: var(--va-text-muted); }
+  .detalhe { color: var(--va-text-muted); }
+}
+
+.plano-uso {
+  display: flex;
+  gap: 1rem;
+  color: var(--va-text-muted);
+
+  .limite {
+    color: #b45309;
+    font-weight: 600;
+  }
+}
+
+.plano-mensagem {
+  flex-basis: 100%;
+  margin: 0;
+  color: #92400e;
+  font-weight: 500;
+}
