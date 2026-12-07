@@ -139,6 +139,8 @@ export class GenericList<T extends BaseEntity> implements AfterViewInit {
       this.agendarConsulta(row.id);
     } else if (acao.type === 'delete') {
       void this.excluir(acao, row);
+    } else if (typeof acao.callback === 'function') {
+      acao.callback(row);
     }
   }
 

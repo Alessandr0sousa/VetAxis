@@ -156,3 +156,15 @@
     object-fit: cover;
   }
 }
+
+.btn-instalar {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: inherit;
+  background: transparent;
+  white-space: nowrap;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: inherit;
+  }
+}

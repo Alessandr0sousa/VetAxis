@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { contemTexto } from '@shared/utils';
 import { Columns } from '../models/columns';
 import { PetService } from '@features/pets';
@@ -15,6 +16,7 @@ import { PetForm } from './pet-form/pet-form';
 })
 export class Pets {
   petService = inject(PetService);
+  private readonly router = inject(Router);
   petForm = PetForm;
   icone = 'fa-solid fa-paw';
 
@@ -32,6 +34,13 @@ export class Pets {
           icon: 'fa-regular fa-pen-to-square',
           title: 'Editar',
           callback: '',
+        },
+        {
+          type: 'historico',
+          class: 'btn btn-sm',
+          icon: 'fa-solid fa-clock-rotate-left',
+          title: 'Histórico',
+          callback: (p: Pet) => this.router.navigate(['/pets', p.id, 'historico']),
         },
         {
           type: 'consultar',

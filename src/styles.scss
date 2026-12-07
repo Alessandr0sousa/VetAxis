@@ -62,6 +62,10 @@ body {
   margin-top: var(--va-topbar-height);
   margin-left: var(--va-sidebar-width);
   height: calc(100vh - var(--va-topbar-height));
+  /* No celular, 100vh inclui a área coberta pelas barras do navegador e pelos botões do aparelho:
+     dvh é a altura realmente visível. A área segura evita a barra de gestos. */
+  height: calc(100dvh - var(--va-topbar-height));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   overflow-y: auto;
   overflow-x: hidden;
   transition: margin-left 0.25s ease;
@@ -339,6 +343,13 @@ form .field {
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.5rem;
+}
+
+/* Celular: folga no fim da página para os botões de salvar não ficarem colados na borda */
+@media (max-width: 799px) {
+  .content {
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Cartão padrão dos formulários de cadastro */
@@ -823,6 +834,7 @@ form .field {
 .internacao-dialog-overlay .modal-body {
   padding: 1.25rem;
   max-height: calc(100vh - 220px);
+  max-height: calc(100dvh - 220px);
   overflow-y: auto;
 }
 
@@ -857,6 +869,7 @@ form .field {
   .internacao-dialog-overlay .modal-body {
     padding: 0.95rem 1rem;
     max-height: calc(100vh - 180px);
+    max-height: calc(100dvh - 180px);
   }
 
   .internacao-dialog-overlay .modal-footer {
@@ -898,6 +911,7 @@ form .field {
   .internacao-dialog-overlay .modal-body {
     padding: 0.75rem 0.85rem;
     max-height: calc(100vh - 150px);
+    max-height: calc(100dvh - 150px);
   }
 
   .internacao-dialog-overlay .modal-footer {

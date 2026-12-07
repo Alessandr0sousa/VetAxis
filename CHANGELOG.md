@@ -8,8 +8,27 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.3.0] - 2026-12-06
+
+Compatível com a API VetAxis 2.3.0.
+
 ### Adicionado
+- Histórico do pet (Cadastros › Pets › botão "Histórico"): linha do tempo com consultas, exames,
+  cirurgias, vacinas, serviços e internações (com evoluções), dados clínicos, insumos e anexos,
+  com totais por tipo que também filtram a lista. O cabeçalho do pet nos atendimentos ganhou o
+  link "Ver histórico" (abre em nova aba).
 - Versão da aplicação ao lado de "VetAxis" no rodapé do menu lateral (lida do `package.json`).
+- App instalável (PWA): manifesto, ícones e service worker. No celular aparece "Instalar app" na
+  barra superior e na tela de login (no iPhone, mostra como adicionar à Tela de Início). O app não
+  guarda dados offline: sem internet, mostra uma página de "sem conexão".
+
+### Alterado
+- Cadastro de clientes: CPF e e-mail passam a ser opcionais (se preenchidos, continuam validados).
+
+### Corrigido
+- No celular, os botões no fim dos formulários (ex.: Cadastrar/Salvar) ficavam escondidos sob as
+  barras do navegador e os botões do aparelho: a área de conteúdo passou a usar a altura visível
+  da tela (`dvh`) e a respeitar a área segura.
 
 ## [2.2.0] - 2026-12-06
 

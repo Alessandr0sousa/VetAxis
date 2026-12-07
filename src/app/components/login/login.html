@@ -54,5 +54,11 @@
         }
       </button>
     </form>
+
+    @if (instalacao.disponivel()) {
+      <button type="button" class="btn btn-link w-100 mt-2 btn-instalar-login" (click)="instalacao.instalar()">
+        <i class="fa-solid fa-mobile-screen-button me-1"></i> Instalar o VetAxis no aparelho
+      </button>
+    }
   </div>
 </section>

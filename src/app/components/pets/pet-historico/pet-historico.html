@@ -1,0 +1,118 @@
+<section class="page">
+  <header class="page-header">
+    <div class="page-header-main">
+      <h4 class="screen-title"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Histórico do pet</h4>
+      <p class="page-subtitle">Tudo o que foi registrado para o animal nesta clínica.</p>
+    </div>
+    <div class="page-header-actions">
+      <a routerLink="/pets" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i> Voltar</a>
+    </div>
+  </header>
+
+  @if (carregando()) {
+    <div class="empty-state">
+      <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+      <span>Carregando histórico...</span>
+    </div>
+  } @else if (erro()) {
+    <div class="empty-state text-danger">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>Não foi possível carregar o histórico.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else if (historico(); as h) {
+    <app-pet-resumo [pet]="h.pet" titulo="Histórico" [linkHistorico]="false"></app-pet-resumo>
+
+    <div class="historico-resumo">
+      @for (tipo of listaTipos; track tipo) {
+        <button
+          type="button"
+          class="resumo-chip tipo-{{ tipo.toLowerCase() }}"
+          [class.ativo]="filtro() === tipo"
+          [disabled]="total(tipo) === 0"
+          (click)="alternarFiltro(tipo)"
+          [title]="filtro() === tipo ? 'Mostrar tudo' : 'Mostrar só ' + tipos[tipo].rotulo.toLowerCase()"
+        >
+          <i [class]="tipos[tipo].icone"></i>
+          <strong>{{ total(tipo) }}</strong> {{ tipos[tipo].rotulo }}
+        </button>
+      }
+      <span class="resumo-chip estatico"><i class="fa-solid fa-paperclip"></i> <strong>{{ h.resumo['ANEXOS'] ?? 0 }}</strong> Anexos</span>
+    </div>
+
+    @if (visiveis().length === 0) {
+      <div class="empty-state">
+        <i class="fa-regular fa-folder-open"></i>
+        <span>Nenhum registro para este pet{{ filtro() ? ' neste filtro' : '' }}.</span>
+      </div>
+    } @else {
+      <ol class="timeline">
+        @for (e of visiveis(); track e.chave) {
+          <li class="evento tipo-{{ e.tipo.toLowerCase() }}">
+            <span class="marcador"><i [class]="tipos[e.tipo].icone"></i></span>
+            <article class="card">
+              <header class="evento-cabecalho">
+                <div>
+                  <span class="evento-data"><i class="fa-regular fa-calendar"></i> {{ e.data || 'Sem data' }}</span>
+                  <h6 class="evento-titulo">{{ e.titulo }}</h6>
+                  @if (e.veterinario) {
+                    <span class="evento-meta"><i class="fa-solid fa-user-doctor"></i> {{ e.veterinario }}</span>
+                  }
+                </div>
+                @if (e.status) {
+                  <span class="status-chip" [class]="classeStatus(e.status)">{{ rotuloStatus(e.status) }}</span>
+                }
+              </header>
+
+              @if (e.campos.length) {
+                <dl class="evento-campos">
+                  @for (c of e.campos; track c.rotulo) {
+                    <div [class.longo]="c.longo">
+                      <dt>{{ c.rotulo }}</dt>
+                      <dd>{{ c.valor }}</dd>
+                    </div>
+                  }
+                </dl>
+              }
+
+              @if (e.insumos.length) {
+                <p class="evento-lista"><i class="fa-solid fa-box-open"></i> {{ e.insumos.join(' · ') }}</p>
+              }
+
+              @if (e.anexos.length) {
+                <div class="evento-anexos">
+                  @for (a of e.anexos; track a.id) {
+                    <button type="button" class="btn btn-link btn-sm" (click)="abrirAnexo(a)" [title]="'Abrir ' + a.nome">
+                      <i class="fa-solid fa-paperclip"></i> {{ a.nome }}
+                    </button>
+                  }
+                </div>
+              }
+
+              @if (e.evolucoes.length) {
+                <details class="evento-evolucoes">
+                  <summary>{{ e.evolucoes.length }} evolução(ões)</summary>
+                  @for (ev of e.evolucoes; track $index) {
+                    <div class="evolucao">
+                      <span class="evento-meta">
+                        <i class="fa-regular fa-clock"></i> {{ ev.data }}
+                        @if (ev.veterinario) { · {{ ev.veterinario }} }
+                      </span>
+                      @if (ev.campos.length) {
+                        <dl class="evento-campos">
+                          @for (c of ev.campos; track c.rotulo) {
+                            <div><dt>{{ c.rotulo }}</dt><dd>{{ c.valor }}</dd></div>
+                          }
+                        </dl>
+                      }
+                    </div>
+                  }
+                </details>
+              }
+            </article>
+          </li>
+        }
+      </ol>
+    }
+  }
+</section>

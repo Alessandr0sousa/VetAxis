@@ -1,0 +1,155 @@
+.tipo-consulta { --cor: #2563eb; }
+.tipo-exame { --cor: #0d9488; }
+.tipo-cirurgia { --cor: #dc2626; }
+.tipo-vacina { --cor: #16a34a; }
+.tipo-servico { --cor: #7c3aed; }
+.tipo-internacao { --cor: #ea580c; }
+
+.historico-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.resumo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #475569;
+  font-size: 0.82rem;
+
+  i { color: var(--cor, #64748b); }
+
+  &:not(.estatico):not(:disabled):hover { border-color: var(--cor); }
+  &:disabled { opacity: 0.45; }
+
+  &.ativo {
+    background: var(--cor);
+    border-color: var(--cor);
+    color: #fff;
+
+    i { color: #fff; }
+  }
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 1.25rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: #e2e8f0;
+  }
+}
+
+.evento {
+  position: relative;
+  padding-left: 1.75rem;
+  margin-bottom: 1rem;
+
+  .card { border-left: 3px solid var(--cor); }
+}
+
+.marcador {
+  position: absolute;
+  left: -0.75rem;
+  top: 0.6rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cor);
+  color: #fff;
+  font-size: 0.85rem;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.evento-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 0.25rem;
+}
+
+.evento-data { font-size: 0.78rem; color: #64748b; }
+
+.evento-titulo {
+  margin: 0.15rem 0;
+  font-weight: 600;
+  color: var(--cor);
+}
+
+.evento-meta { font-size: 0.8rem; color: #64748b; }
+
+.evento-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0.25rem 1rem 0.75rem;
+
+  .longo { grid-column: 1 / -1; }
+
+  dt {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0;
+    white-space: pre-line;
+    font-size: 0.88rem;
+  }
+}
+
+.evento-lista {
+  margin: 0;
+  padding: 0 1rem 0.75rem;
+  font-size: 0.82rem;
+  color: #475569;
+}
+
+.evento-anexos {
+  padding: 0 0.6rem 0.6rem;
+
+  .btn-link {
+    text-decoration: none;
+    font-size: 0.82rem;
+  }
+}
+
+.evento-evolucoes {
+  padding: 0 1rem 0.75rem;
+
+  summary {
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--cor);
+  }
+
+  .evolucao {
+    margin-top: 0.5rem;
+    padding-left: 0.75rem;
+    border-left: 2px solid #f1f5f9;
+
+    .evento-campos { padding: 0.25rem 0 0; }
+  }
+}

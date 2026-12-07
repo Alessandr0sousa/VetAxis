@@ -41,9 +41,10 @@ export class ClienteForm extends BaseForm<Cliente> {
   protected buildForm(): void {
     this.form = this.fb.group({
       nome: ['', Validators.required],
-      cpf: ['', [Validators.required, Validators.minLength(14), Validators.maxLength(14)]],
+      // CPF e e-mail do tutor são opcionais; se preenchidos, são validados.
+      cpf: ['', [Validators.minLength(14), Validators.maxLength(14)]],
       telefone: ['', [Validators.required, Validators.maxLength(15)]],
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [Validators.email]],
       endereco: this.fb.group({
         logradouro: ['', Validators.required],
         numero: ['', Validators.required],
