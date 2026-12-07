@@ -9,7 +9,7 @@
             1
           }
         </span>
-        Realização do exame
+        Coleta do exame
       </li>
       <li [class.ativa]="etapa() === 'laudo'">
         <span class="numero">2</span>
@@ -47,25 +47,25 @@
           </div>
 
           <div class="mb-3 col-md-12 form-field">
-            <label for="descricao" class="form-label">Descrição da realização *</label>
+            <label for="descricao" class="form-label">Descrição da coleta *</label>
             <textarea id="descricao" class="formControl" formControlName="descricao" rows="4"
               placeholder="Como o exame foi realizado, condições do paciente, intercorrências..."></textarea>
             @if (realizacao.controls.descricao.touched && realizacao.controls.descricao.invalid) {
-              <small class="text-danger">Descreva a realização do exame.</small>
+              <small class="text-danger">Descreva a coleta do exame.</small>
             }
           </div>
 
           <div class="col-12 d-flex justify-content-end">
             <button type="button" class="btn btn-secondary me-2" (click)="onCancelar()">Cancelar</button>
             <button type="submit" class="btn btn-primary">
-              <i class="fa-solid fa-vial-circle-check me-1"></i> Registrar realização
+              <i class="fa-solid fa-vial-circle-check me-1"></i> Registrar coleta
             </button>
           </div>
         </div>
       </form>
     } @else {
       <div class="exame-resumo mb-3">
-        <h6><i class="fa-solid fa-vial-circle-check me-1"></i> Exame realizado</h6>
+        <h6><i class="fa-solid fa-vial-circle-check me-1"></i> Coleta registrada</h6>
         <dl class="row mb-0">
           <dt class="col-sm-3">Tipo</dt>
           <dd class="col-sm-9">{{ realizacao.value.tipo || '—' }}</dd>
@@ -76,7 +76,7 @@
         </dl>
       </div>
 
-      <form [formGroup]="laudoForm" (ngSubmit)="emitirLaudo()" novalidate>
+      <form [formGroup]="laudoForm" (ngSubmit)="concluirExame()" novalidate>
         <div class="row">
           <div class="mb-3 col-md-12 form-field">
             <label for="achados" class="form-label">Achados</label>
@@ -93,14 +93,27 @@
             }
           </div>
 
+          <div class="mb-3 col-md-12">
+            <label class="form-label mb-0">Resultado do exame *</label>
+            <app-anexos-upload [agendamentoId]="agendamento?.id"></app-anexos-upload>
+            @if (totalAnexos() === 0) {
+              <small class="text-muted">Anexe o resultado (PDF ou imagem) para concluir o exame.</small>
+            }
+          </div>
+
           <div class="col-12 d-flex justify-content-between flex-wrap gap-2">
             <button type="button" class="btn btn-outline-secondary" (click)="etapa.set('realizacao')">
-              <i class="fa-solid fa-pen me-1"></i> Corrigir realização
+              <i class="fa-solid fa-pen me-1"></i> Corrigir coleta
             </button>
             <div>
               <button type="button" class="btn btn-secondary me-2" (click)="onCancelar()">Laudar depois</button>
-              <button type="submit" class="btn btn-success">
-                <i class="fa-solid fa-file-medical me-1"></i> Emitir laudo
+              <button
+                type="submit"
+                class="btn btn-success"
+                [disabled]="laudoForm.invalid || totalAnexos() === 0"
+                [title]="laudoForm.invalid || totalAnexos() === 0 ? 'Informe o laudo e anexe o resultado' : ''"
+              >
+                <i class="fa-solid fa-circle-check me-1"></i> Concluir exame
               </button>
             </div>
           </div>

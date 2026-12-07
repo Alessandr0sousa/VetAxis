@@ -1,16 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, OnInit, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { StatusAgendamento } from '@core/models';
 import { ConsultasFormAgendamentosModel } from '../../../models/consultas-form-agendametos-model';
+import { AnexosUpload } from '../../../shared/anexos-upload/anexos-upload';
 
-/** Etapas do atendimento de exame: primeiro a realização (coleta), depois o laudo. */
+/** Etapas do atendimento de exame: primeiro a coleta, depois o laudo. */
 export type EtapaExame = 'realizacao' | 'laudo';
 
 @Component({
   selector: 'app-exame-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, AnexosUpload],
   templateUrl: './exame-form.html',
   styleUrl: './exame-form.scss',
 })
@@ -22,6 +23,10 @@ export class ExameForm implements OnInit {
   private fb = inject(FormBuilder);
 
   readonly etapa = signal<EtapaExame>('realizacao');
+
+  /** Anexos do resultado (só existem na etapa do laudo). */
+  private readonly anexosUpload = viewChild(AnexosUpload);
+  readonly totalAnexos = computed(() => this.anexosUpload()?.anexos().length ?? 0);
 
   readonly realizacao = this.fb.group({
     tipo: ['', Validators.required],
@@ -53,7 +58,7 @@ export class ExameForm implements OnInit {
     this.etapa.set(status === StatusAgendamento.AGUARDANDO_LAUDO ? 'laudo' : 'realizacao');
   }
 
-  /** Etapa 1: registra a realização do exame; ele passa a aguardar o laudo. */
+  /** Etapa 1: registra a coleta do exame; ele passa a aguardar o laudo. */
   registrarRealizacao(): void {
     if (this.realizacao.invalid) {
       this.realizacao.markAllAsTouched();
@@ -62,10 +67,13 @@ export class ExameForm implements OnInit {
     this.emitir(StatusAgendamento.AGUARDANDO_LAUDO);
   }
 
-  /** Etapa 2: registra o laudo e conclui o exame. */
-  emitirLaudo(): void {
+  /** Etapa 2: com o laudo e o resultado anexado, conclui o exame. */
+  concluirExame(): void {
     if (this.laudoForm.invalid) {
       this.laudoForm.markAllAsTouched();
+      return;
+    }
+    if (this.totalAnexos() === 0) {
       return;
     }
     this.emitir(StatusAgendamento.REALIZADO);

@@ -18,9 +18,10 @@ for 0.x, telas e contratos ainda podem mudar em versões *minor*.
   servidor é exibida e o serviço não é concluído.
 
 ### Alterado
-- Agenda › Exames em dois momentos: primeiro a realização do exame (tipo, material coletado e
-  descrição), que deixa o exame "Aguardando laudo"; depois o laudo (achados e laudo obrigatório),
-  que conclui o exame. Na lista do dia, o exame aguardando laudo mostra o botão "Laudar".
+- Agenda › Exames em dois momentos: primeiro a coleta (tipo, material coletado e descrição), que
+  deixa o exame "Aguardando laudo" com o botão "Laudar" na lista do dia; depois o laudo (achados,
+  laudo e o resultado em anexo). "Concluir exame" só é liberado com o laudo e ao menos um anexo.
+- Os anexos do exame saíram do formulário de agendamento e ficam na etapa do laudo.
 
 ## [0.1.0] - 2026-12-05
 
