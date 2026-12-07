@@ -8,6 +8,24 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.10.0] - 2026-12-07
+
+Compatível com a API VetAxis 2.10.0.
+
+### Adicionado
+- **Protocolo das vacinas** no cadastro do Estoque (medicamento da categoria Vacina): doses da
+  série inicial, intervalo entre as doses e reforço (ex.: V10 = 3 doses a cada 21 dias e reforço
+  anual).
+- Na aplicação da vacina, a seção **Protocolo e próxima dose**:
+  - já vem com a dose da série (pelo histórico do pet) e a data da próxima dose ou do reforço;
+  - o veterinário pode ajustar o protocolo e a data para aquele pet.
+- Card **Vacinas a vencer** no Dashboard:
+  - vacinas que vencem dentro da antecedência da clínica (padrão 15 dias) e as atrasadas, em
+    vermelho, com o tutor e o telefone (ex.: "V10 de Tygra · 2ª dose de 3 · vence em 3 dias");
+  - **Agendar** a próxima dose com um clique (dia, horário e veterinário);
+  - dispensar o alerta;
+  - o ADMIN muda a antecedência na engrenagem do card.
+
 ## [2.9.0] - 2026-12-07
 
 Compatível com a API VetAxis 2.9.0.

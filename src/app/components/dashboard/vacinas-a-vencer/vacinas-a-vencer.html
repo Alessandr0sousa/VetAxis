@@ -1,0 +1,103 @@
+@if (disponivel()) {
+  <article class="card">
+    <header class="card-header panel-header">
+      <h2><i class="fa-solid fa-syringe"></i> Vacinas a vencer</h2>
+      <div class="cabecalho-acoes">
+        <span>
+          {{ alertas().length }} pet(s) · próximos {{ dias() }} dias
+          @if (atrasadas()) { · <strong class="atrasada">{{ atrasadas() }} atrasada(s)</strong> }
+        </span>
+        @if (gestor) {
+          <button type="button" class="btn btn-sm btn-link p-0" title="Antecedência dos alertas" (click)="configurando.set(dias())">
+            <i class="fa-solid fa-gear"></i>
+          </button>
+        }
+        <button type="button" class="btn btn-sm btn-link p-0" title="Atualizar" [disabled]="carregando()" (click)="carregar()">
+          <i class="fa-solid fa-rotate" [class.fa-spin]="carregando()"></i>
+        </button>
+      </div>
+    </header>
+    <div class="card-body">
+      @if (configurando() !== null) {
+        <div class="antecedencia">
+          <label for="antecedencia">Mostrar vacinas que vencem nos próximos</label>
+          <input id="antecedencia" type="number" min="1" max="180" class="formControl" [ngModel]="configurando()" (ngModelChange)="configurando.set($event)" />
+          <span>dias</span>
+          <button type="button" class="btn btn-sm btn-primary" (click)="salvarAntecedencia()">Salvar</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="configurando.set(null)">Cancelar</button>
+        </div>
+      }
+
+      @if (alertas().length === 0) {
+        <div class="empty-state"><i class="fa-regular fa-circle-check"></i> Nenhuma vacina vencendo nos próximos {{ dias() }} dias.</div>
+      } @else {
+        <ul class="list-unstyled info-list">
+          @for (a of alertas(); track a.vacinaId) {
+            <li [class]="'situacao-' + a.situacao.toLowerCase()">
+              <span class="data">
+                <strong>{{ dataBR(a.proximaDose).slice(0, 5) }}</strong>
+                <small>{{ prazo(a) }}</small>
+              </span>
+              <div class="flex-grow-1">
+                <span class="title">{{ a.vacina }} de {{ a.pet }} · {{ a.proxima }}</span>
+                <span class="detail">
+                  Última: {{ a.doseAplicada }} em {{ dataBR(a.aplicadaEm) }}
+                  @if (a.cliente) { · Tutor: {{ a.cliente }} }
+                  @if (a.telefone) { · <i class="fa-solid fa-phone"></i> {{ a.telefone }} }
+                </span>
+              </div>
+              <div class="acoes">
+                <button type="button" class="btn btn-sm btn-outline-primary" (click)="abrirAgendamento(a)">
+                  <i class="fa-regular fa-calendar-plus me-1"></i>Agendar
+                </button>
+                <button type="button" class="btn btn-sm btn-link text-muted" title="Dispensar alerta" (click)="dispensar(a)">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </article>
+
+  @if (agendando(); as ag) {
+    <div class="internacao-dialog-overlay">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Agendar {{ ag.alerta.proxima.toLowerCase() }}</h5>
+            <button type="button" class="btn-close" aria-label="Fechar" (click)="agendando.set(null)"></button>
+          </div>
+          <div class="modal-body">
+            <p>
+              <strong>{{ ag.alerta.vacina }}</strong> de <strong>{{ ag.alerta.pet }}</strong><br />
+              <span class="small text-muted">Prevista para {{ dataBR(ag.alerta.proximaDose) }}</span>
+            </p>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label" for="agDia">Dia</label>
+                <input id="agDia" type="date" class="formControl" [(ngModel)]="ag.dia" />
+              </div>
+              <div class="col-6">
+                <label class="form-label" for="agHora">Horário</label>
+                <input id="agHora" type="time" class="formControl" [(ngModel)]="ag.horario" />
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="agVet">Veterinário</label>
+                <select id="agVet" class="formControl" [(ngModel)]="ag.veterinarioId">
+                  <option [ngValue]="null">Selecione</option>
+                  @for (v of veterinarios(); track v.id) { <option [ngValue]="v.id">{{ v.nome }}</option> }
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="agendando.set(null)">Cancelar</button>
+            <button type="button" class="btn btn-primary" [disabled]="salvando()" (click)="confirmarAgendamento()">Agendar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+}

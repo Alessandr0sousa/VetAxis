@@ -74,6 +74,29 @@
               </div>
             </div>
           </div>
+
+          @if (ehVacina()) {
+            <h6 class="secao">Protocolo da vacina</h6>
+            <p class="small text-muted mb-2">
+              Usado para prever a próxima dose de cada pet e gerar os alertas. Ex.: V10 = 3 doses a cada 21 dias e reforço a cada 365 dias.
+              Na aplicação o veterinário pode ajustar para o pet.
+            </p>
+            <div class="row">
+              <div class="col-12 col-md-4 form-field">
+                <label for="vacinaDoses" class="form-label">Doses da série inicial</label>
+                <input id="vacinaDoses" type="number" min="1" max="10" class="formControl" formControlName="vacinaDoses" placeholder="ex.: 3 (vazio = dose única)" />
+              </div>
+              <div class="col-12 col-md-4 form-field">
+                <label for="vacinaIntervaloDias" class="form-label">Intervalo entre as doses (dias)</label>
+                <input id="vacinaIntervaloDias" type="number" min="1" class="formControl" formControlName="vacinaIntervaloDias" placeholder="ex.: 21" />
+                @if (faltaIntervalo()) { <div class="field-error">Informe o intervalo entre as doses.</div> }
+              </div>
+              <div class="col-12 col-md-4 form-field">
+                <label for="vacinaReforcoDias" class="form-label">Reforço a cada (dias)</label>
+                <input id="vacinaReforcoDias" type="number" min="1" class="formControl" formControlName="vacinaReforcoDias" placeholder="ex.: 365 (vazio = sem reforço)" />
+              </div>
+            </div>
+          }
         }
 
         <h6 class="secao">Embalagem (opcional)</h6>

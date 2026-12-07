@@ -14,11 +14,28 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EstoqueService, ItemEstoque } from '@features/estoque';
+import { PrevisaoVacina, VacinaAlertasService } from '@features/vacinas';
 import { ConsultasFormAgendamentosModel } from '../../../models/consultas-form-agendametos-model';
+
+/** dd/MM/yyyy ou yyyy-MM-dd → Date local. */
+function paraData(valor: string | null | undefined): Date | null {
+  if (!valor) return null;
+  const mBr = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(valor);
+  if (mBr) return new Date(+mBr[3], +mBr[2] - 1, +mBr[1]);
+  const mIso = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor);
+  return mIso ? new Date(+mIso[1], +mIso[2] - 1, +mIso[3]) : null;
+}
+
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** yyyy-MM-dd → dd/MM/yyyy */
+const br = (valor: string) => (valor ? valor.split('-').reverse().join('/') : '');
 
 /**
  * Aplicação da vacina (atendimento). Com uma vacina do estoque escolhida, o backend dá baixa
  * de `doseQuantidade` ao salvar com status efetivo e preenche nome/fabricante/lote/validade.
+ * O protocolo (doses da série, intervalo e reforço) vem do estoque e pode ser ajustado; a próxima
+ * dose é prevista a partir do dia do atendimento e gera os alertas.
  */
 @Component({
   selector: 'app-vacina-form',
@@ -33,6 +50,7 @@ export class VacinaForm implements OnInit {
 
   private readonly fb = inject(FormBuilder);
   private readonly estoqueService = inject(EstoqueService);
+  private readonly alertasService = inject(VacinaAlertasService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly vacinasEstoque = signal<ItemEstoque[]>([]);
@@ -50,7 +68,16 @@ export class VacinaForm implements OnInit {
     lote: [''],
     fabricante: [''],
     dataValidade: [''],
+    // Protocolo desta aplicação e a próxima dose (yyyy-MM-dd); vazio = sem próxima dose
+    doseNumero: [null as number | null],
+    dosesTotal: [null as number | null],
+    intervaloDias: [null as number | null],
+    reforcoDias: [null as number | null],
+    proximaDose: [''],
   });
+
+  /** Ex.: "2ª dose de 3" ou "Reforço", conforme o protocolo preenchido. */
+  readonly descricaoProxima = signal('');
 
   ngOnInit(): void {
     this.carregarVacinasEstoque();
@@ -67,7 +94,67 @@ export class VacinaForm implements OnInit {
       lote: v.lote ?? '',
       fabricante: v.fabricante ?? '',
       dataValidade: v.dataValidade ?? '',
+      doseNumero: v.doseNumero ?? null,
+      dosesTotal: v.dosesTotal ?? null,
+      intervaloDias: v.intervaloDias ?? null,
+      reforcoDias: v.reforcoDias ?? null,
+      proximaDose: v.proximaDose ? iso(paraData(v.proximaDose)!) : '',
     });
+    // Já aplicada: mantém o que foi gravado; senão, busca a previsão do protocolo.
+    if (v.proximaDose || v.doseNumero || v.dosesTotal || v.reforcoDias) {
+      this.atualizarDescricao();
+    } else {
+      this.buscarPrevisao();
+    }
+  }
+
+  /** Protocolo do item e dose da série pelo histórico do pet (backend). */
+  buscarPrevisao(): void {
+    const id = this.agendamento?.id;
+    if (!id) return;
+    this.alertasService
+      .previsao(id, this.estoqueItemId(), this.estoqueItemId() ? null : this.form.value.nome || null)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (p) => this.aplicarPrevisao(p),
+        error: () => undefined,
+      });
+  }
+
+  private aplicarPrevisao(p: PrevisaoVacina): void {
+    this.form.patchValue({
+      doseNumero: p.doseNumero,
+      dosesTotal: p.dosesTotal,
+      intervaloDias: p.intervaloDias,
+      reforcoDias: p.reforcoDias,
+      proximaDose: p.proximaDose ? iso(paraData(p.proximaDose)!) : '',
+    });
+    if (!this.form.value.dose) this.form.patchValue({ dose: p.dose });
+    this.atualizarDescricao();
+  }
+
+  /** Recalcula a próxima dose depois de ajustar o protocolo (a data ainda pode ser mudada à mão). */
+  recalcularProxima(): void {
+    const f = this.form.getRawValue();
+    const dia = paraData(this.agendamento?.dia as string | undefined);
+    const dose = Number(f.doseNumero) || null;
+    const doses = Number(f.dosesTotal) || null;
+    const intervalo = Number(f.intervaloDias) || null;
+    const reforco = Number(f.reforcoDias) || null;
+    let dias: number | null = null;
+    if (dose && doses && dose < doses && intervalo) dias = intervalo;
+    else if (reforco) dias = reforco;
+    this.form.patchValue({
+      proximaDose: dia && dias ? iso(new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + dias)) : '',
+    });
+    this.atualizarDescricao();
+  }
+
+  private atualizarDescricao(): void {
+    const f = this.form.getRawValue();
+    const dose = Number(f.doseNumero) || null;
+    const doses = Number(f.dosesTotal) || null;
+    this.descricaoProxima.set(dose && doses && dose < doses ? `${dose + 1}ª dose de ${doses}` : 'Reforço');
   }
 
   private carregarVacinasEstoque(): void {
@@ -94,6 +181,8 @@ export class VacinaForm implements OnInit {
       });
       if (!(Number(this.form.value.doseQuantidade) > 0)) this.form.patchValue({ doseQuantidade: 1 });
     }
+    this.form.patchValue({ dose: '' });
+    this.buscarPrevisao();
   }
 
   rotulo(item: ItemEstoque): string {
@@ -117,9 +206,17 @@ export class VacinaForm implements OnInit {
     const f = this.form.getRawValue();
     const estoqueItemId = this.estoqueItemId();
     const status = 'REALIZADO';
+    const numero = (v: number | null | undefined) => (Number(v) > 0 ? Number(v) : null);
+    const protocolo = {
+      doseNumero: numero(f.doseNumero),
+      dosesTotal: numero(f.dosesTotal),
+      intervaloDias: numero(f.intervaloDias),
+      reforcoDias: numero(f.reforcoDias),
+      proximaDose: f.proximaDose ? br(f.proximaDose) : null,
+    };
     const dados = estoqueItemId
       ? // Do estoque: o backend preenche nome/fabricante/lote/validade e dá baixa da dose.
-        { tipo: f.tipo ?? '', dose: f.dose ?? '', estoqueItemId, doseQuantidade: Number(f.doseQuantidade) }
+        { tipo: f.tipo ?? '', dose: f.dose ?? '', estoqueItemId, doseQuantidade: Number(f.doseQuantidade), ...protocolo }
       : {
           tipo: f.tipo ?? '',
           dose: f.dose ?? '',
@@ -127,6 +224,7 @@ export class VacinaForm implements OnInit {
           lote: f.lote ?? '',
           fabricante: f.fabricante ?? '',
           dataValidade: f.dataValidade ?? '',
+          ...protocolo,
         };
 
     const atualizado = {
