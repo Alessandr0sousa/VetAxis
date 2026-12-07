@@ -3,8 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
-  AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, Despesa, Pagina, Preco, PreviaConta,
-  RecebimentoPayload, RelatorioCaixa,
+  ApuracaoComissoes, AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, Despesa, Pagina, Preco, PreviaConta,
+  FechamentoComissao, LinhaComissao, RecebimentoPayload, RegraComissao, RegraComissaoPayload, RelatorioCaixa,
 } from '../models/financeiro.model';
 
 /** API do financeiro (/financeiro). */
@@ -89,6 +89,31 @@ export class FinanceiroService {
   // ---- Relatório
   relatorio(de: string, ate: string): Observable<RelatorioCaixa> {
     return this.http.get<RelatorioCaixa>(`${this.url}/relatorio`, { params: { de, ate } });
+  }
+
+  // ---- Comissões
+  comissoes(de: string, ate: string): Observable<ApuracaoComissoes> {
+    return this.http.get<ApuracaoComissoes>(`${this.url}/comissoes`, { params: { de, ate } });
+  }
+
+  comissoesDoVeterinario(veterinarioId: number, de: string, ate: string): Observable<LinhaComissao[]> {
+    return this.http.get<LinhaComissao[]>(`${this.url}/comissoes/veterinarios/${veterinarioId}`, { params: { de, ate } });
+  }
+
+  regrasComissao(): Observable<RegraComissao[]> {
+    return this.http.get<RegraComissao[]>(`${this.url}/comissoes/regras`);
+  }
+
+  salvarRegrasComissao(regras: RegraComissaoPayload[]): Observable<RegraComissao[]> {
+    return this.http.put<RegraComissao[]>(`${this.url}/comissoes/regras`, { regras });
+  }
+
+  fecharComissao(veterinarioId: number, de: string, ate: string, vencimento: string): Observable<FechamentoComissao> {
+    return this.http.post<FechamentoComissao>(`${this.url}/comissoes/fechamentos`, { veterinarioId, de, ate, vencimento });
+  }
+
+  desfazerFechamentoComissao(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/comissoes/fechamentos/${id}`);
   }
 
   private params(valores: Record<string, string | number | undefined | null>): HttpParams {

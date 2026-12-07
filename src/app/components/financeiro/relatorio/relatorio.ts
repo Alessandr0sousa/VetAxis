@@ -1,16 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { FinanceiroService, RelatorioCaixa, dataBR, hojeISO, reais } from '@features/financeiro';
+import { FinanceiroService, RelatorioCaixa, dataBR, hojeISO, mes, reais } from '@features/financeiro';
 import { AlertService } from '@shared/services';
-
-/** Primeiro e último dia do mês de uma data yyyy-MM-dd. */
-function mes(iso: string, deslocamento = 0): { de: string; ate: string } {
-  const [a, m] = iso.split('-').map(Number);
-  const inicio = new Date(a, m - 1 + deslocamento, 1);
-  const fim = new Date(inicio.getFullYear(), inicio.getMonth() + 1, 0);
-  const f = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  return { de: f(inicio), ate: f(fim) };
-}
 
 /** Relatório de caixa: entradas (recebimentos), saídas (despesas pagas), saldo e posição a receber/a pagar. */
 @Component({

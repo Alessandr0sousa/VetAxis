@@ -125,7 +125,7 @@ export class FinanceiroFaturamento implements OnInit {
       next: (p) => this.edicao.set({
         id: null, agendamentoId: p.agendamentoId, clienteId: p.clienteId, petId: p.petId,
         descricao: p.descricao, data: p.data, observacoes: '', desconto: 0, acrescimo: 0,
-        itens: p.itens.map((i) => ({ ...i })), recebido: 0, semPreco: p.semPreco,
+        itens: p.itens.map((i) => ({ ...i, comissionavel: i.comissionavel ?? true })), recebido: 0, semPreco: p.semPreco,
       }),
       error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível montar a conta.'),
     });
@@ -152,7 +152,7 @@ export class FinanceiroFaturamento implements OnInit {
   novaConta(): void {
     this.edicao.set({
       id: null, agendamentoId: null, clienteId: null, petId: null, descricao: '', data: hojeISO(), observacoes: '',
-      desconto: 0, acrescimo: 0, itens: [{ descricao: '', quantidade: 1, valorUnitario: 0 }], recebido: 0, semPreco: false,
+      desconto: 0, acrescimo: 0, itens: [{ descricao: '', quantidade: 1, valorUnitario: 0, comissionavel: true }], recebido: 0, semPreco: false,
     });
   }
 
@@ -164,7 +164,7 @@ export class FinanceiroFaturamento implements OnInit {
           id: conta.id, agendamentoId: conta.agendamentoId, clienteId: conta.clienteId, petId: conta.petId,
           descricao: conta.descricao, data: conta.data, observacoes: conta.observacoes ?? '',
           desconto: conta.desconto, acrescimo: conta.acrescimo,
-          itens: conta.itens.map((i) => ({ descricao: i.descricao, quantidade: i.quantidade, valorUnitario: i.valorUnitario })),
+          itens: conta.itens.map((i) => ({ descricao: i.descricao, quantidade: i.quantidade, valorUnitario: i.valorUnitario, comissionavel: i.comissionavel ?? true })),
           recebido: conta.recebido, semPreco: false,
         });
       },
@@ -212,7 +212,7 @@ export class FinanceiroFaturamento implements OnInit {
   }
 
   adicionarItem(): void {
-    this.edicao.update((e) => (e ? { ...e, itens: [...e.itens, { descricao: '', quantidade: 1, valorUnitario: 0 }] } : e));
+    this.edicao.update((e) => (e ? { ...e, itens: [...e.itens, { descricao: '', quantidade: 1, valorUnitario: 0, comissionavel: true }] } : e));
   }
 
   removerItem(item: ItemConta): void {
@@ -239,7 +239,7 @@ export class FinanceiroFaturamento implements OnInit {
       agendamentoId: e.agendamentoId, clienteId: e.clienteId, petId: e.petId,
       descricao: e.descricao.trim(), data: e.data, observacoes: e.observacoes || null,
       desconto: Number(e.desconto) || 0, acrescimo: Number(e.acrescimo) || 0,
-      itens: e.itens.map((i) => ({ descricao: i.descricao.trim(), quantidade: Number(i.quantidade), valorUnitario: Number(i.valorUnitario) || 0 })),
+      itens: e.itens.map((i) => ({ descricao: i.descricao.trim(), quantidade: Number(i.quantidade), valorUnitario: Number(i.valorUnitario) || 0, comissionavel: i.comissionavel !== false })),
     };
     this.salvando.set(true);
     const req = e.id ? this.service.atualizarConta(e.id, payload) : this.service.criarConta(payload);

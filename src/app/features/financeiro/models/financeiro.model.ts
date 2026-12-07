@@ -61,6 +61,8 @@ export interface ItemConta {
   quantidade: number;
   valorUnitario: number;
   valorTotal?: number;
+  /** Entra na base da comissão do veterinário (falso para medicamentos e produtos). */
+  comissionavel?: boolean;
 }
 
 export interface Recebimento {
@@ -90,6 +92,8 @@ export interface ContaResumo {
   recebido: number;
   restante: number;
   status: StatusConta;
+  /** Entrou numa comissão fechada: não pode ser alterada nem cancelada. */
+  comissaoFechada?: boolean;
 }
 
 export interface Conta extends ContaResumo {
@@ -161,6 +165,83 @@ export interface RelatorioCaixa {
   aPagarVencido: number;
 }
 
+// ---- Comissões
+
+export type TipoAtendimento = 'CONSULTA' | 'EXAME' | 'VACINA' | 'CIRURGIA' | 'SERVICO';
+
+export const TIPOS_ATENDIMENTO: { valor: TipoAtendimento; rotulo: string }[] = [
+  { valor: 'CONSULTA', rotulo: 'Consultas' },
+  { valor: 'EXAME', rotulo: 'Exames' },
+  { valor: 'VACINA', rotulo: 'Vacinas' },
+  { valor: 'CIRURGIA', rotulo: 'Cirurgias' },
+  { valor: 'SERVICO', rotulo: 'Serviços' },
+];
+
+/** Percentuais de um veterinário: padrão e, opcionalmente, por tipo de atendimento. */
+export interface RegraComissao {
+  veterinarioId: number;
+  nome: string;
+  padrao: number | null;
+  porTipo: Partial<Record<TipoAtendimento, number>>;
+}
+
+export interface RegraComissaoPayload {
+  veterinarioId: number;
+  tipo?: TipoAtendimento | null;
+  percentual: number;
+}
+
+export interface ComissaoVeterinario {
+  veterinarioId: number;
+  nome: string;
+  atendimentos: number;
+  base: number;
+  valor: number;
+}
+
+export interface FechamentoComissao {
+  id: number;
+  veterinarioId: number;
+  veterinario: string | null;
+  de: string;
+  ate: string;
+  base: number;
+  valor: number;
+  atendimentos: number;
+  despesaId: number | null;
+  pago: boolean;
+  dataPagamento: string | null;
+  fechadoEm: string;
+}
+
+/** Comissões em aberto do período (por veterinário) e fechamentos já feitos. */
+export interface ApuracaoComissoes {
+  de: string;
+  ate: string;
+  veterinarios: ComissaoVeterinario[];
+  total: number;
+  fechamentos: FechamentoComissao[];
+}
+
+/** Um atendimento (conta) e a comissão que ele gera. */
+export interface LinhaComissao {
+  contaId: number;
+  veterinarioId: number;
+  /** Data do atendimento. */
+  data: string;
+  conta: string;
+  pet: string | null;
+  tipo: TipoAtendimento;
+  /** Itens que entram na base. */
+  itens: string[];
+  totalConta: number;
+  statusConta: StatusConta;
+  base: number;
+  percentual: number;
+  comissao: number;
+  fechamentoId: number | null;
+}
+
 export interface Pagina<T> {
   content: T[];
   totalElements: number;
@@ -192,4 +273,13 @@ export function somarDias(iso: string, dias: number): string {
   const [a, m, d] = iso.split('-').map(Number);
   const data = new Date(a, m - 1, d + dias);
   return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`;
+}
+
+/** Primeiro e último dia do mês de uma data yyyy-MM-dd (deslocado em meses). */
+export function mes(iso: string, deslocamento = 0): { de: string; ate: string } {
+  const [a, m] = iso.split('-').map(Number);
+  const inicio = new Date(a, m - 1 + deslocamento, 1);
+  const fim = new Date(inicio.getFullYear(), inicio.getMonth() + 1, 0);
+  const f = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return { de: f(inicio), ate: f(fim) };
 }

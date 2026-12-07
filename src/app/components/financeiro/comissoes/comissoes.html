@@ -1,0 +1,205 @@
+<section class="page">
+  <header class="page-header">
+    <div class="page-header-main">
+      <h4 class="screen-title"><i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i> Comissões</h4>
+      <p class="page-subtitle">
+        Por atendimento do período, sobre o valor cheio dos itens do atendimento (consulta, exame, serviços…). Medicamentos e produtos ficam de fora;
+        desconto e acréscimo não mudam a base. Vale a data do atendimento, mesmo que a conta ainda não tenha sido paga.
+      </p>
+    </div>
+    @if (gestor) {
+      <div class="page-header-actions">
+        <button type="button" class="btn btn-outline-primary" (click)="abrirRegras()"><i class="fa-solid fa-percent me-1"></i> Percentuais</button>
+      </div>
+    }
+  </header>
+
+  <div class="card mb-3">
+    <div class="card-body periodo">
+      <button type="button" class="btn btn-sm btn-outline-secondary" title="Mês anterior" (click)="periodo(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+      <label>De <input type="date" class="formControl" [ngModel]="de()" (ngModelChange)="de.set($event)" /></label>
+      <label>Até <input type="date" class="formControl" [ngModel]="ate()" (ngModelChange)="ate.set($event)" /></label>
+      <button type="button" class="btn btn-sm btn-outline-secondary" title="Próximo mês" (click)="periodo(1)"><i class="fa-solid fa-chevron-right"></i></button>
+      <button type="button" class="btn btn-sm btn-primary" (click)="carregar()">Apurar</button>
+    </div>
+  </div>
+
+  @if (carregando() && !apuracao()) {
+    <div class="empty-state"><span class="spinner-border spinner-border-sm"></span> Apurando...</div>
+  }
+
+  @if (apuracao(); as a) {
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Em aberto no período</strong>
+        <span>Total: <strong>{{ reais(a.total) }}</strong></span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr><th>Veterinário</th><th class="num">Atendimentos</th><th class="num">Base</th><th class="num">Comissão</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (v of a.veterinarios; track v.veterinarioId) {
+              <tr [class.aberto]="detalheDe() === v.veterinarioId">
+                <td>{{ v.nome }}</td>
+                <td class="num">{{ v.atendimentos }}</td>
+                <td class="num">{{ reais(v.base) }}</td>
+                <td class="num"><strong>{{ reais(v.valor) }}</strong></td>
+                <td class="acoes">
+                  <button type="button" class="btn btn-sm btn-link" [disabled]="!v.atendimentos" (click)="detalhar(v.veterinarioId)">
+                    {{ detalheDe() === v.veterinarioId ? 'Ocultar' : 'Detalhar' }}
+                  </button>
+                  @if (gestor) {
+                    <button type="button" class="btn btn-sm btn-success" [disabled]="v.valor <= 0" (click)="abrirFechamento(v)">Fechar</button>
+                  }
+                </td>
+              </tr>
+              @if (detalheDe() === v.veterinarioId) {
+                <tr class="detalhe">
+                  <td colspan="5">
+                    <table class="table table-sm mb-0">
+                      <thead>
+                        <tr>
+                          <th>Atendimento</th><th>Conta</th><th>Tipo</th><th>Itens na base</th><th class="num">Base</th>
+                          <th class="num">%</th><th class="num">Comissão</th><th>Conta</th><th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (l of linhas(); track l.contaId) {
+                          <tr [class.text-muted]="l.fechamentoId !== null">
+                            <td>{{ dataBR(l.data) }}</td>
+                            <td>{{ l.conta }}@if (l.pet) { <span class="text-muted"> · {{ l.pet }}</span> }</td>
+                            <td>{{ rotuloTipo(l.tipo) }}</td>
+                            <td class="small">{{ l.itens.join(', ') || '—' }}</td>
+                            <td class="num">{{ reais(l.base) }}</td>
+                            <td class="num">{{ l.percentual }}%</td>
+                            <td class="num">{{ reais(l.comissao) }}</td>
+                            <td><span class="status-chip conta-{{ l.statusConta.toLowerCase() }}">{{ rotuloStatus(l.statusConta) }}</span></td>
+                            <td>@if (l.fechamentoId !== null) { <span class="status-chip">Fechada</span> }</td>
+                          </tr>
+                        } @empty {
+                          <tr><td colspan="9" class="text-muted small">Carregando...</td></tr>
+                        }
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+              }
+            } @empty {
+              <tr><td colspan="5" class="empty-state">Nenhum veterinário cadastrado.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header"><strong>Fechamentos do período</strong></div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr><th>Veterinário</th><th>Período</th><th class="num">Atendimentos</th><th class="num">Valor</th><th>Despesa</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (f of a.fechamentos; track f.id) {
+              <tr>
+                <td>{{ f.veterinario }}</td>
+                <td>{{ dataBR(f.de) }} a {{ dataBR(f.ate) }}</td>
+                <td class="num">{{ f.atendimentos }}</td>
+                <td class="num">{{ reais(f.valor) }}</td>
+                <td>
+                  @if (f.pago) {
+                    <span class="status-chip pago">Paga em {{ dataBR(f.dataPagamento) }}</span>
+                  } @else {
+                    <span class="status-chip a-pagar">A pagar</span>
+                  }
+                </td>
+                <td class="acoes">
+                  @if (gestor && !f.pago) {
+                    <button type="button" class="btn btn-sm btn-link text-danger" (click)="desfazer(f)">Desfazer</button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="empty-state">Nenhum fechamento no período.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  @if (regras(); as rs) {
+    <div class="internacao-dialog-overlay">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Percentuais de comissão</h5>
+            <button type="button" class="btn-close" aria-label="Fechar" (click)="regras.set(null)"></button>
+          </div>
+          <div class="modal-body">
+            <p class="small text-muted">
+              O padrão vale para todos os atendimentos do veterinário. Preencha um tipo só se o percentual dele for diferente. Em branco = sem comissão.
+            </p>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle regras">
+                <thead>
+                  <tr>
+                    <th>Veterinário</th><th class="num">Padrão (%)</th>
+                    @for (t of tipos; track t.valor) { <th class="num">{{ t.rotulo }} (%)</th> }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of rs; track r.veterinarioId) {
+                    <tr>
+                      <td>{{ r.nome }}</td>
+                      <td class="num"><input type="number" min="0" max="100" step="0.01" class="formControl" [(ngModel)]="r.padrao" /></td>
+                      @for (t of tipos; track t.valor) {
+                        <td class="num">
+                          <input type="number" min="0" max="100" step="0.01" class="formControl" [(ngModel)]="r.porTipo[t.valor]" [placeholder]="r.padrao ?? ''" />
+                        </td>
+                      }
+                    </tr>
+                  } @empty {
+                    <tr><td [attr.colspan]="tipos.length + 2" class="empty-state">Nenhum veterinário cadastrado.</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="regras.set(null)">Cancelar</button>
+            <button type="button" class="btn btn-primary" [disabled]="salvando()" (click)="salvarRegras()">Salvar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (fechando(); as f) {
+    <div class="internacao-dialog-overlay">
+      <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Fechar comissão</h5>
+            <button type="button" class="btn-close" aria-label="Fechar" (click)="fechando.set(null)"></button>
+          </div>
+          <div class="modal-body">
+            <p>
+              {{ f.vet.nome }} · <strong>{{ reais(f.vet.valor) }}</strong><br />
+              <span class="small text-muted">{{ dataBR(de()) }} a {{ dataBR(ate()) }} · {{ f.vet.atendimentos }} atendimento(s)</span>
+            </p>
+            <p class="small">Será lançada uma despesa "Comissões" a pagar. Esses atendimentos não entram de novo, e as contas deles não podem mais ser alteradas nem canceladas.</p>
+            <label class="form-label">Vencimento</label>
+            <input type="date" class="formControl" [(ngModel)]="f.vencimento" />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="fechando.set(null)">Cancelar</button>
+            <button type="button" class="btn btn-success" [disabled]="salvando()" (click)="confirmarFechamento()">Fechar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>
