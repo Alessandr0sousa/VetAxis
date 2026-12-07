@@ -3,7 +3,7 @@
     <div class="page-header-main">
       <h4 class="screen-title"><i class="fa-solid fa-tags" aria-hidden="true"></i> Tabela de preços</h4>
       <p class="page-subtitle">
-        O valor vem preenchido ao faturar o atendimento e pode ser ajustado na conta. Serviços usam o preço do catálogo.
+        Preenche o valor ao faturar (ajustável na conta). Serviços usam o preço do catálogo.
       </p>
     </div>
     <div class="page-header-actions">
@@ -36,7 +36,20 @@
             @if (t.dicaItem) {
               @for (l of itens(t.valor); track l.chave) {
                 <div class="linha">
-                  <input class="formControl" [(ngModel)]="l.nome" (ngModelChange)="mudou()" [placeholder]="t.dicaItem" maxlength="120" />
+                  @if (t.valor === 'VACINA') {
+                    <!-- Vacinas vêm do estoque: o preço casa com o nome da vacina aplicada -->
+                    <select class="formControl" [attr.aria-label]="'Vacina'" (change)="escolherVacina(l, $any($event.target).value)">
+                      <option value="" [selected]="!l.nome" disabled>Selecione a vacina do estoque</option>
+                      @for (v of vacinasDisponiveis(l); track v.id) {
+                        <option [value]="v.nome" [selected]="v.nome === l.nome">{{ v.nome }}</option>
+                      }
+                      @if (l.nome && !vacinaNoEstoque(l.nome)) {
+                        <option [value]="l.nome" selected>{{ l.nome }} (fora do estoque)</option>
+                      }
+                    </select>
+                  } @else {
+                    <input class="formControl" [(ngModel)]="l.nome" (ngModelChange)="mudou()" [placeholder]="t.dicaItem" maxlength="120" />
+                  }
                   <span class="valor">
                     R$ <input type="number" min="0" step="0.01" class="formControl" [(ngModel)]="l.valor" (ngModelChange)="mudou()" />
                   </span>

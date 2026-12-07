@@ -78,22 +78,21 @@
           @if (ehVacina()) {
             <h6 class="secao">Protocolo da vacina</h6>
             <p class="small text-muted mb-2">
-              Usado para prever a próxima dose de cada pet e gerar os alertas. Ex.: V10 = 3 doses a cada 21 dias e reforço a cada 365 dias.
-              Na aplicação o veterinário pode ajustar para o pet.
+              Prevê a próxima dose e gera os alertas. Ex.: V10 = 3 doses a cada 21 dias e reforço a cada 365. Ajustável na aplicação.
             </p>
             <div class="row">
               <div class="col-12 col-md-4 form-field">
                 <label for="vacinaDoses" class="form-label">Doses da série inicial</label>
-                <input id="vacinaDoses" type="number" min="1" max="10" class="formControl" formControlName="vacinaDoses" placeholder="ex.: 3 (vazio = dose única)" />
+                <input id="vacinaDoses" type="number" min="1" max="10" class="formControl" formControlName="vacinaDoses" placeholder="vazio = dose única" />
               </div>
               <div class="col-12 col-md-4 form-field">
-                <label for="vacinaIntervaloDias" class="form-label">Intervalo entre as doses (dias)</label>
+                <label for="vacinaIntervaloDias" class="form-label">Intervalo entre doses (dias)</label>
                 <input id="vacinaIntervaloDias" type="number" min="1" class="formControl" formControlName="vacinaIntervaloDias" placeholder="ex.: 21" />
                 @if (faltaIntervalo()) { <div class="field-error">Informe o intervalo entre as doses.</div> }
               </div>
               <div class="col-12 col-md-4 form-field">
                 <label for="vacinaReforcoDias" class="form-label">Reforço a cada (dias)</label>
-                <input id="vacinaReforcoDias" type="number" min="1" class="formControl" formControlName="vacinaReforcoDias" placeholder="ex.: 365 (vazio = sem reforço)" />
+                <input id="vacinaReforcoDias" type="number" min="1" class="formControl" formControlName="vacinaReforcoDias" placeholder="vazio = sem reforço" />
               </div>
             </div>
           }
@@ -107,7 +106,7 @@
             @if (erro('unidadeEmbalagem'); as msg) { <div class="field-error">{{ msg }}</div> }
           </div>
           <div class="col-6 col-md-3 form-field">
-            <label for="conteudoEmbalagem" class="form-label">Conteúdo de cada embalagem</label>
+            <label for="conteudoEmbalagem" class="form-label">Conteúdo da embalagem</label>
             <input id="conteudoEmbalagem" type="number" min="0" step="any" class="formControl" formControlName="conteudoEmbalagem" [placeholder]="'em ' + (form.controls.unidade.value | uppercase)" />
             @if (erro('conteudoEmbalagem'); as msg) { <div class="field-error">{{ msg }}</div> }
           </div>
@@ -116,8 +115,7 @@
               <div class="dica-embalagem"><i class="fa-solid fa-box-open me-1"></i> {{ dica }}</div>
             } @else {
               <small class="text-muted mt-md-4">
-                Use quando o item é comprado em embalagens e usado em partes. Ex.: frasco (FR) com 10 ML: as compras
-                entram em frascos e as doses saem em ML.
+                Para itens comprados em embalagens e usados em partes. Ex.: frasco (FR) com 10 ML.
               </small>
             }
             @if (form.hasError('embalagemIncompleta') && (form.controls.unidadeEmbalagem.touched || form.controls.conteudoEmbalagem.touched)) {
@@ -128,30 +126,30 @@
 
         <h6 class="secao">Estoque e preços</h6>
         <div class="row">
-          <div class="col-6 col-md-2 form-field">
+          <div class="col-6 col-md-3 form-field">
             <label for="unidade" class="form-label">Unidade de uso *</label>
             <input id="unidade" class="formControl text-uppercase" formControlName="unidade" maxlength="20" list="unidades-estoque" />
             <datalist id="unidades-estoque">
               @for (u of unidades; track u) { <option [value]="u"></option> }
             </datalist>
             @if (unidadeTravada()) {
-              <small class="text-muted">Não pode mudar: o item já tem movimentações.</small>
+              <small class="text-muted">Fixa: o item já tem movimentações.</small>
             } @else {
-              <small class="text-muted">O saldo é contado nela (ML, CP, UN...).</small>
+              <small class="text-muted">Unidade do saldo (ML, CP, UN...).</small>
             }
             @if (erro('unidade'); as msg) { <div class="field-error">{{ msg }}</div> }
           </div>
-          <div class="col-6 col-md-2 form-field">
+          <div class="col-6 col-md-3 form-field">
             <label for="quantidade" class="form-label">
               @if (editando()) {
                 Saldo atual
               } @else {
-                Estoque inicial ({{ form.controls.inicialEmEmbalagens.value && embalagemNoForm() ? (form.controls.unidadeEmbalagem.value | uppercase) : (form.controls.unidade.value | uppercase) }}) *
+                Saldo inicial ({{ form.controls.inicialEmEmbalagens.value && embalagemNoForm() ? (form.controls.unidadeEmbalagem.value | uppercase) : (form.controls.unidade.value | uppercase) }}) *
               }
             </label>
             @if (editando(); as item) {
               <input id="quantidade" class="formControl" [value]="descricaoSaldo(item)" disabled />
-              <small class="text-muted">Altere pelo botão Entrada, Saída ou Ajustar.</small>
+              <small class="text-muted">Mude por Entrada, Saída ou Ajustar.</small>
             } @else {
               <input id="quantidade" type="number" min="0" step="any" class="formControl" formControlName="quantidade" />
               @if (embalagemNoForm()) {
@@ -169,13 +167,13 @@
             <input id="quantidadeMinima" type="number" min="0" step="any" class="formControl" formControlName="quantidadeMinima" />
             @if (erro('quantidadeMinima'); as msg) { <div class="field-error">{{ msg }}</div> }
           </div>
-          <div class="col-6 col-md-3 form-field">
-            <label for="precoCusto" class="form-label">Preço de custo (R$)</label>
+          <div class="col-6 col-md-2 form-field">
+            <label for="precoCusto" class="form-label">Custo (R$)</label>
             <input id="precoCusto" type="number" min="0" step="0.01" class="formControl" formControlName="precoCusto" />
             @if (erro('precoCusto'); as msg) { <div class="field-error">{{ msg }}</div> }
           </div>
-          <div class="col-6 col-md-3 form-field">
-            <label for="precoVenda" class="form-label">Preço de venda (R$)</label>
+          <div class="col-6 col-md-2 form-field">
+            <label for="precoVenda" class="form-label">Venda (R$)</label>
             <input id="precoVenda" type="number" min="0" step="0.01" class="formControl" formControlName="precoVenda" />
             @if (erro('precoVenda'); as msg) { <div class="field-error">{{ msg }}</div> }
           </div>
@@ -192,7 +190,7 @@
           <div class="col-12 col-md-6 form-field justify-content-end">
             <div class="form-check form-switch mt-md-4">
               <input id="ativo" type="checkbox" role="switch" class="form-check-input" formControlName="ativo" />
-              <label for="ativo" class="form-check-label">Ativo <small class="text-muted">(itens inativos não aceitam movimentações)</small></label>
+              <label for="ativo" class="form-check-label">Ativo <small class="text-muted">(inativo não aceita movimentações)</small></label>
             </div>
           </div>
         </div>

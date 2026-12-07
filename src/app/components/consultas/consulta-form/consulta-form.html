@@ -1,7 +1,7 @@
 <div class="card-body">
   <form [formGroup]="form" (ngSubmit)="salvarConsulta()" class="container mt-4" novalidate>
     <div class="row">
-      <div class="mb-3 col-md-6 form-field">
+      <div class="mb-3 col-md-8 form-field">
         <label for="veterinario" class="form-label">Veterinário</label>
         <input
           id="veterinario"
@@ -12,7 +12,7 @@
         />
       </div>
 
-      <div class="mb-3 col-md-3 form-field">
+      <div class="mb-3 col-md-4 form-field">
         <label for="peso" class="form-label">Peso (kg)</label>
         <input type="number" id="peso" formControlName="peso" class="formControl" />
         @if (form.get('peso')?.invalid && form.get('peso')?.touched) {
@@ -52,14 +52,14 @@
         }
       </div>
 
-      <div class="mb-3 col-md-3 form-field" formGroupName="consulta">
+      <div class="mb-3 col-md-9 form-field" formGroupName="consulta">
         <label for="diagnostico" class="form-label">Diagnóstico</label>
         <input id="diagnostico" formControlName="diagnostico" class="formControl" />
         @if (form.get('consulta.diagnostico')?.invalid && form.get('consulta.diagnostico')?.touched) {
           <div class="text-danger">Diagnóstico é obrigatório.</div>
         }
       </div>
-      <div class="form-check mb-3 col-md-2 form-field" formGroupName="consulta">
+      <div class="form-check mb-3 col-md-3 checkbox form-field" formGroupName="consulta">
         <input
           type="checkbox"
           id="internamento"
