@@ -7,6 +7,10 @@ for 0.x, telas e contratos ainda podem mudar em versões *minor*.
 
 ## [Não lançado]
 
+## [2.1.0] - 2026-12-06
+
+Compatível com a API VetAxis 2.1.0.
+
 ### Adicionado
 - Tela de cadastro de serviços (Cadastros › Serviços), com preço. Quem não é
   administrador só consulta a lista.
