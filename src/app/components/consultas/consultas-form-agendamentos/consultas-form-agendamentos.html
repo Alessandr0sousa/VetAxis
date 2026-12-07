@@ -220,6 +220,44 @@
                 }
               </ng-container>
             }
+            @case (tipoAgendamentoEnum.SERVICO) {
+              <ng-container formGroupName="servico">
+                <div class="col-12 col-md-8 form-field">
+                  <label for="servico-id" class="form-label">Serviço *</label>
+                  <select id="servico-id" class="formControl" (change)="onServicoChange($any($event.target).value)">
+                    <option value="" [selected]="!servicoSelecionadoId()">Selecione o serviço</option>
+                    @for (s of servicosCatalogo(); track s.id) {
+                      <option [value]="s.id" [selected]="s.id === servicoSelecionadoId()">
+                        {{ s.nome }} · {{ s.categoria }} · {{ moeda(s.preco) }}
+                      </option>
+                    }
+                    @if (servicoInativo(); as inativo) {
+                      <option [value]="inativo.servicoId" [selected]="inativo.servicoId === servicoSelecionadoId()">
+                        {{ inativo.nome || 'Serviço atual' }} (inativo)
+                      </option>
+                    }
+                  </select>
+                  @if (form.get('servico.servicoId')?.invalid && form.get('servico.servicoId')?.touched) {
+                    <div class="field-error">Selecione o serviço.</div>
+                  }
+                  @if (servicosCatalogo().length === 0) {
+                    <small class="text-muted">Nenhum serviço ativo. Cadastre em Cadastros › Serviços.</small>
+                  }
+                </div>
+                <div class="col-12 col-md-4 form-field">
+                  <label class="form-label">Preço</label>
+                  <input
+                    class="formControl readonly"
+                    readonly
+                    [value]="precoServico()"
+                  />
+                </div>
+                <div class="col-12 form-field">
+                  <label for="servico-obs" class="form-label">Observações</label>
+                  <textarea id="servico-obs" rows="2" class="formControl" formControlName="observacoes" maxlength="5000"></textarea>
+                </div>
+              </ng-container>
+            }
             @default {
               <div class="col-12 form-field" formGroupName="consulta">
                 <label for="anamnese" class="form-label">Anamnese / motivo *</label>

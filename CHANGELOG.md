@@ -5,6 +5,23 @@ Todas as mudanças relevantes do frontend VetAxis. O formato segue o
 [versionamento semântico](https://semver.org/lang/pt-BR/). Enquanto a versão
 for 0.x, telas e contratos ainda podem mudar em versões *minor*.
 
+## [Não lançado]
+
+### Adicionado
+- Tela de cadastro de serviços (Cadastros › Serviços), com preço. Quem não é
+  administrador só consulta a lista.
+  - Categoria escolhida numa lista das já usadas ou digitada (nova).
+  - Botão para adicionar itens do estoque; o custo do serviço é somado e a margem é exibida.
+- Agenda › Serviços: agendar um serviço do catálogo para o pet, iniciar e concluir o atendimento
+  com observações. Os serviços também aparecem na visão do dia da Agenda.
+  Concluir o serviço dá baixa no estoque dos itens que o compõem; sem saldo, a mensagem do
+  servidor é exibida e o serviço não é concluído.
+
+### Alterado
+- Agenda › Exames em dois momentos: primeiro a realização do exame (tipo, material coletado e
+  descrição), que deixa o exame "Aguardando laudo"; depois o laudo (achados e laudo obrigatório),
+  que conclui o exame. Na lista do dia, o exame aguardando laudo mostra o botão "Laudar".
+
 ## [0.1.0] - 2026-12-05
 
 Primeira versão numerada. Compatível com a API VetAxis 0.1.0.

@@ -1,0 +1,77 @@
+.itens-servico {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--va-border, #e2e8f0);
+  border-radius: var(--va-radius-sm, 8px);
+
+  legend {
+    float: none;
+    width: auto;
+    padding: 0 0.4rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+}
+
+.item-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem 4rem 7rem 7rem auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+
+  .unidade,
+  .valor {
+    font-size: 0.85rem;
+    color: var(--va-text-muted, #475569);
+  }
+
+  .valor {
+    text-align: right;
+  }
+
+  .sem-custo {
+    font-style: italic;
+    color: var(--bs-warning-text-emphasis, #997404);
+  }
+
+  &.item-cabecalho {
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--va-text-muted, #475569);
+  }
+
+  @media (max-width: 575.98px) {
+    grid-template-columns: 1fr 1fr 1fr;
+
+    select:first-child {
+      grid-column: 1 / -1;
+    }
+
+    &.item-cabecalho {
+      display: none;
+    }
+  }
+}
+
+.itens-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+
+  .totais {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.9rem;
+
+    .negativa strong {
+      color: var(--bs-danger, #dc3545);
+    }
+  }
+}

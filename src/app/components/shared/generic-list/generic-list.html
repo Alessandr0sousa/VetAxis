@@ -7,11 +7,13 @@
         <h4 class="screen-title">{{ title }}</h4>
         <p class="page-subtitle">{{ totalElements() }} registro(s) cadastrado(s)</p>
       </div>
-      <div class="page-header-actions">
-        <button type="button" class="btn btn-primary" (click)="abrirForm()">
-          <i [class]="iconAdd + ' me-1'"></i> Novo {{ itemLabel }}
-        </button>
-      </div>
+      @if (podeCriar) {
+        <div class="page-header-actions">
+          <button type="button" class="btn btn-primary" (click)="abrirForm()">
+            <i [class]="iconAdd + ' me-1'"></i> Novo {{ itemLabel }}
+          </button>
+        </div>
+      }
     </header>
 
     <div class="card">

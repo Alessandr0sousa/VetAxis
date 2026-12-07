@@ -137,6 +137,17 @@ export interface VacinaData {
   doseQuantidade?: number | null;
 }
 
+/** Serviço do catálogo agendado (nome e preço copiados no momento do agendamento). */
+export interface ServicoAgendadoData {
+  id?: number;
+  servicoId: number;
+  nome?: string;
+  preco?: number;
+  categoria?: string | null;
+  observacoes?: string | null;
+  statusServico?: string | null;
+}
+
 /** Item do estoque consumido no atendimento (resposta de qualquer agendamento). */
 export interface InsumoAgendamento {
   itemId: number;
@@ -170,6 +181,11 @@ export interface AgendamentoCompleto
   status?: string;
   /** Dados da vacina como vêm da API (aninhados). */
   vacina?: VacinaData | null;
+  /** Serviço agendado (tipo SERVICO), como vem da API. */
+  servico?: ServicoAgendadoData | null;
+  servicoId?: number | null;
+  observacoes?: string | null;
+  statusServico?: string | null;
   insumos?: InsumoAgendamento[];
   medicamentos?: MedicamentoUsado[];
 }
@@ -182,9 +198,11 @@ export interface AgendamentosAgrupados {
   cirurgias: Agendamento[];
   exames: Agendamento[];
   vacinas: Agendamento[];
+  servicos?: Agendamento[];
   totalConsultas: number;
   totalCirurgias: number;
   totalExames: number;
   totalVacinas: number;
+  totalServicos?: number;
   total: number;
 }

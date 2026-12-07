@@ -1,0 +1,73 @@
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { AgendamentoCompleto, StatusAgendamento, TipoAgendamento } from '@core/models';
+import { AgendamentosService } from '@features/agendamentos';
+import { AlertService } from '@shared/services';
+import { ConsultasFormAgendamentos } from '../../consultas/consultas-form-agendamentos/consultas-form-agendamentos';
+import { AgendamentosDoDia } from '../../shared/agendamentos-do-dia/agendamentos-do-dia';
+import { PetResumo } from '../../shared/pet-resumo/pet-resumo';
+import { ServicoAtendimento } from './servico-atendimento/servico-atendimento';
+
+type Modo = 'lista' | 'agendar' | 'atendimento';
+
+/** Agenda › Serviços: serviços do catálogo agendados para os pets. */
+@Component({
+  selector: 'app-agenda-servicos',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AgendamentosDoDia, ConsultasFormAgendamentos, PetResumo, ServicoAtendimento],
+  templateUrl: './servicos.html',
+})
+export class AgendaServicos {
+  private readonly agendamentoService = inject(AgendamentosService);
+  private readonly alertService = inject(AlertService);
+  private readonly lista = viewChild(AgendamentosDoDia);
+
+  readonly tipo = TipoAgendamento.SERVICO;
+  readonly modo = signal<Modo>('lista');
+  readonly selecionado = signal<AgendamentoCompleto | undefined>(undefined);
+
+  agendar(): void {
+    this.selecionado.set(undefined);
+    this.modo.set('agendar');
+  }
+
+  voltarParaLista(): void {
+    this.selecionado.set(undefined);
+    this.modo.set('lista');
+  }
+
+  iniciar(item: AgendamentoCompleto): void {
+    const status = StatusAgendamento.INICIADO;
+    const atualizado = {
+      ...item,
+      status,
+      statusServico: status,
+      servico: { ...item.servico, statusServico: status },
+    } as AgendamentoCompleto;
+
+    // Abre o atendimento imediatamente; reverte em caso de erro.
+    this.selecionado.set(atualizado);
+    this.modo.set('atendimento');
+
+    if (item.status === status) {
+      return;
+    }
+
+    this.agendamentoService.atualizarAgendamento(atualizado as any).subscribe({
+      error: () => {
+        this.alertService.error('Erro ao iniciar o serviço');
+        this.voltarParaLista();
+      },
+    });
+  }
+
+  concluir(item: AgendamentoCompleto): void {
+    this.agendamentoService.atualizarAgendamento(item as any).subscribe({
+      next: () => {
+        this.alertService.success('Serviço finalizado com sucesso!');
+        this.voltarParaLista();
+        this.lista()?.recarregar();
+      },
+      error: (err) => this.alertService.error(err?.error?.message || 'Erro ao finalizar o serviço'),
+    });
+  }
+}

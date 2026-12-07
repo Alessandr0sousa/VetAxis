@@ -1,0 +1,42 @@
+<div class="card-body">
+  <form [formGroup]="form" (ngSubmit)="salvar()" class="container mt-3" novalidate>
+    <div class="row">
+      <div class="mb-3 col-md-6 form-field">
+        <label class="form-label">Veterinário</label>
+        <input class="formControl readonly" [value]="agendamento?.veterinario?.nome || ''" readonly />
+      </div>
+
+      <div class="mb-3 col-md-6 form-field">
+        <label class="form-label">Pet</label>
+        <input class="formControl readonly" [value]="agendamento?.pet?.nome || ''" readonly />
+      </div>
+
+      <div class="mb-3 col-md-6 form-field">
+        <label class="form-label">Serviço</label>
+        <input class="formControl readonly" [value]="agendamento?.servico?.nome || ''" readonly />
+      </div>
+
+      <div class="mb-3 col-6 col-md-3 form-field">
+        <label class="form-label">Categoria</label>
+        <input class="formControl readonly" [value]="agendamento?.servico?.categoria || '—'" readonly />
+      </div>
+
+      <div class="mb-3 col-6 col-md-3 form-field">
+        <label class="form-label">Preço</label>
+        <input class="formControl readonly" [value]="moeda(agendamento?.servico?.preco)" readonly />
+      </div>
+
+      <div class="mb-3 col-12 form-field">
+        <label for="observacoes" class="form-label">Observações</label>
+        <textarea id="observacoes" class="formControl" formControlName="observacoes" rows="4" maxlength="5000"></textarea>
+      </div>
+
+      <div class="col-12 d-flex justify-content-end">
+        <button type="button" class="btn btn-secondary me-2" (click)="cancelar.emit()">Cancelar</button>
+        <button type="submit" class="btn btn-success" [disabled]="form.invalid">
+          <i class="fa-solid fa-check me-1"></i> Concluir serviço
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
