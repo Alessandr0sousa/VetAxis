@@ -512,6 +512,8 @@ export class AgendamentosService extends ApiService {
         // Vacina do estoque: o backend preenche nome/fabricante/lote/validade a partir do item.
         estoqueItemId: (vacina as any)?.estoqueItemId ?? null,
         ...((vacina as any)?.estoqueItemId ? { doseQuantidade: (vacina as any)?.doseQuantidade ?? 1 } : {}),
+        // Insumos da aplicação (seringa, diluente...): saem do estoque junto com a dose.
+        ...(Array.isArray((vacina as any)?.itens) ? { itens: (vacina as any).itens } : {}),
       };
 
 

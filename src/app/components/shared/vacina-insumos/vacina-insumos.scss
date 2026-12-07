@@ -1,0 +1,54 @@
+.insumos-vacina {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--va-border, #e2e8f0);
+  border-radius: var(--va-radius-sm, 8px);
+
+  legend {
+    float: none;
+    width: auto;
+    padding: 0 0.4rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+}
+
+.insumo-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem 4rem 9rem auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+
+  .unidade,
+  .saldo {
+    font-size: 0.85rem;
+    color: var(--va-text-muted, #475569);
+  }
+
+  .indisponivel {
+    color: var(--va-danger, #b91c1c);
+    font-weight: 600;
+  }
+
+  &.insumo-cabecalho {
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--va-text-muted, #475569);
+  }
+
+  @media (max-width: 575.98px) {
+    grid-template-columns: minmax(0, 1fr) 5rem auto;
+
+    .unidade,
+    .saldo {
+      display: none;
+    }
+
+    &.insumo-cabecalho {
+      display: none;
+    }
+  }
+}

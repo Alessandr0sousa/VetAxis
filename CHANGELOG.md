@@ -8,6 +8,21 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.11.0] - 2026-12-07
+
+Compatível com a API VetAxis 2.11.0.
+
+### Adicionado
+- Quadro **Insumos da aplicação** no agendamento e na aplicação da vacina: adiciona produtos e
+  medicamentos do estoque (agulha, seringa, algodão, álcool...) com a quantidade, enviados no
+  campo `itens`.
+- Aviso de item indisponível (inativo, vencido ou sem saldo) na vacina e nos insumos.
+
+### Alterado
+- **A vacina tem de ser escolhida no estoque** no agendamento e na aplicação: a opção
+  "informar manualmente" foi removida. Vacinas vencidas ou sem saldo aparecem marcadas e não
+  podem ser escolhidas.
+
 ## [2.10.0] - 2026-12-07
 
 Compatível com a API VetAxis 2.10.0.

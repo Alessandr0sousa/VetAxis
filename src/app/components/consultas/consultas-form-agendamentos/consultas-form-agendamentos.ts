@@ -31,6 +31,7 @@ import { Pet } from '../../models/pet';
 import { VeterinarioModel } from '../../models/veterinario-model';
 import { AgendaCalendario } from '../../shared/agenda-calendario/agenda-calendario';
 import { AnexosUpload } from '../../shared/anexos-upload/anexos-upload';
+import { InsumoVacina, VacinaInsumos, insumosIncompletos, insumosParaApi } from '../../shared/vacina-insumos/vacina-insumos';
 import { ConsultasList } from '../consultas-list/consultas-list';
 
 type HorarioDisponivel = {
@@ -74,7 +75,7 @@ const INTERVALO_HORARIOS_MIN = 60;
 @Component({
   selector: 'app-consultas-form-agendamentos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AgendaCalendario, CommonModule, ReactiveFormsModule, ConsultasList, AnexosUpload],
+  imports: [AgendaCalendario, CommonModule, ReactiveFormsModule, ConsultasList, AnexosUpload, VacinaInsumos],
   templateUrl: './consultas-form-agendamentos.html',
   styleUrls: ['./consultas-form-agendamentos.scss'],
 })
@@ -115,6 +116,8 @@ export class ConsultasFormAgendamentos implements OnInit {
   /** Vacinas do estoque (medicamentos ativos de categoria Vacina). */
   readonly vacinasEstoque = signal<ItemEstoque[]>([]);
   readonly vacinaEstoqueId = signal<number | null>(null);
+  /** Insumos da aplicação (seringa, diluente...), além da própria vacina. */
+  readonly vacinaInsumos = signal<InsumoVacina[]>([]);
   readonly vacinaEstoque = computed(() => {
     const id = this.vacinaEstoqueId();
     return id ? (this.vacinasEstoque().find((v) => v.id === id) ?? null) : null;
@@ -447,7 +450,7 @@ export class ConsultasFormAgendamentos implements OnInit {
       });
   }
 
-  /** Escolha da vacina no estoque (valor vazio = informar manualmente, sem baixa). */
+  /** Escolha da vacina no estoque (obrigatória: a vacina é composta por itens do estoque). */
   onVacinaEstoqueChange(valor: string): void {
     const id = Number(valor) || null;
     this.vacinaEstoqueId.set(id);
@@ -471,8 +474,16 @@ export class ConsultasFormAgendamentos implements OnInit {
     });
   }
 
+  /** Motivo de a vacina não poder ser agendada (vencida ou sem saldo); null = disponível. */
+  vacinaIndisponivel(item: ItemEstoque): string | null {
+    if (item.vencido) return 'vencida';
+    if (!(item.quantidade > 0)) return 'sem saldo';
+    return null;
+  }
+
   rotuloVacinaEstoque(item: ItemEstoque): string {
-    const partes = [item.nome];
+    const indisponivel = this.vacinaIndisponivel(item);
+    const partes = [indisponivel ? `${item.nome} (${indisponivel})` : item.nome];
     if (item.lote) partes.push(`lote ${item.lote}`);
     if (item.validade) partes.push(`val. ${item.validade}`);
     partes.push(`saldo ${item.saldoDescricao || `${item.quantidade} ${item.unidade}`}`);
@@ -533,9 +544,22 @@ export class ConsultasFormAgendamentos implements OnInit {
       return;
     }
 
-    if (this.tipoAgendamento === TipoAgendamento.VACINA && formValue.vacina?.estoqueItemId) {
+    if (this.tipoAgendamento === TipoAgendamento.VACINA) {
+      if (!formValue.vacina?.estoqueItemId) {
+        this.swa.warning('Selecione a vacina no estoque.');
+        return;
+      }
+      const vacina = this.vacinaEstoque();
+      if (vacina && this.vacinaIndisponivel(vacina) && vacina.id !== this.dto?.vacina?.estoqueItemId) {
+        this.swa.warning(`${vacina.nome} está ${this.vacinaIndisponivel(vacina)} no estoque.`);
+        return;
+      }
       if (!(Number(formValue.vacina.doseQuantidade) > 0)) {
         this.swa.warning('Informe quanto sai do estoque a cada aplicação (maior que zero).');
+        return;
+      }
+      if (insumosIncompletos(this.vacinaInsumos())) {
+        this.swa.warning('Selecione o item e informe uma quantidade maior que zero em todos os insumos.');
         return;
       }
     }
@@ -587,15 +611,13 @@ export class ConsultasFormAgendamentos implements OnInit {
       const dados = { ...((agendaDto as any)[grupo] ?? {}) };
       if (grupo === 'vacina') {
         dados.estoqueItemId = Number(dados.estoqueItemId) || null;
-        if (dados.estoqueItemId) {
-          dados.doseQuantidade = Number(dados.doseQuantidade);
-          // Preenchidos pelo backend a partir do item.
-          delete dados.fabricante;
-          delete dados.lote;
-          delete dados.dataValidade;
-        } else {
-          delete dados.doseQuantidade;
-        }
+        dados.doseQuantidade = Number(dados.doseQuantidade);
+        dados.itens = insumosParaApi(this.vacinaInsumos());
+        // Preenchidos pelo backend a partir do item.
+        delete dados.fabricante;
+        delete dados.lote;
+        delete dados.dataValidade;
+        delete (agendaDto as any).insumos;
       }
       if (grupo === 'servico') {
         dados.servicoId = Number(dados.servicoId) || null;
@@ -709,6 +731,7 @@ export class ConsultasFormAgendamentos implements OnInit {
         },
       });
       this.vacinaEstoqueId.set(vacina.estoqueItemId ?? null);
+      this.vacinaInsumos.set(vacina.itens ?? []);
 
       const servico = o.servico ?? o;
       const servicoId = Number(servico.servicoId) || null;
