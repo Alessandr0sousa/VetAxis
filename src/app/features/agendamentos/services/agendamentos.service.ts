@@ -113,6 +113,7 @@ export class AgendamentosService extends ApiService {
           ...data.cirurgias,
           ...data.exames,
           ...data.vacinas,
+          ...(data.servicos ?? []),
         ];
         this.agendamentosSource.next(listaFlat);
       }),
@@ -177,6 +178,7 @@ export class AgendamentosService extends ApiService {
           ...data.cirurgias,
           ...data.exames,
           ...data.vacinas,
+          ...(data.servicos ?? []),
         ];
         this.agendamentosSource.next(listaFlat);
       }),
@@ -634,6 +636,15 @@ export class AgendamentosService extends ApiService {
               },
             }
           : {}),
+        ...((payload as any)?.tipoAgendamento === TipoAgendamento.SERVICO
+          ? {
+              statusServico: (payload as any)?.status,
+              servico: {
+                ...((payload as any)?.servico ?? {}),
+                statusServico: (payload as any)?.status,
+              },
+            }
+          : {}),
       } as ConsultasFormAgendamentosModel;
 
 
@@ -648,6 +659,8 @@ export class AgendamentosService extends ApiService {
         updateRequest$ = this.exameService.atualizar(payload.id, payloadComStatus as any);
       } else if (tipoAgendamento === TipoAgendamento.VACINA) {
         updateRequest$ = this.vacinaService.atualizar(payload.id, payloadComStatus as any);
+      } else if (tipoAgendamento === TipoAgendamento.SERVICO) {
+        updateRequest$ = this.put<ConsultasFormAgendamentosModel>(`${this.endpoint}/servicos/${payload.id}`, payloadComStatus);
       } else {
         console.warn('⚠️ Tipo de agendamento não identificado, usando endpoint genérico');
         updateRequest$ = this.put<ConsultasFormAgendamentosModel>(
@@ -749,6 +762,57 @@ export class AgendamentosService extends ApiService {
             a.id === atualizado.id ? atualizado : a,
           );
           this.agendamentosSource.next(listaAtual);
+        }),
+      );
+    } catch (error) {
+      return throwError(() => (error instanceof Error ? error : new Error('Erro ao validar agendamento')));
+    }
+  }
+
+  /**
+   * Agendar serviço do catálogo
+   * POST /agendamentos/servicos (nome e preço vêm do catálogo no backend)
+   */
+  salvarServico(agendamento: ConsultasFormAgendamentosModel): Observable<ConsultasFormAgendamentosModel> {
+    const a = agendamento as any;
+    const veterinarioId = Number(a?.veterinario?.id ?? a?.veterinarioId);
+    const petId = Number(a?.pet?.id ?? a?.petId);
+    if (!Number.isFinite(veterinarioId) || veterinarioId <= 0) {
+      return throwError(() => new Error('ID do veterinário é obrigatório'));
+    }
+    if (!Number.isFinite(petId) || petId <= 0) {
+      return throwError(() => new Error('ID do pet é obrigatório'));
+    }
+
+    const payload = {
+      nome: a?.nome,
+      veterinarioId,
+      petId,
+      dia: a?.dia,
+      horario: a?.horario,
+      peso: a?.peso,
+      isRetorno: a?.isRetorno ?? false,
+      consultaOrigemId: a?.consultaOrigemId ?? null,
+      servicoId: Number(a?.servicoId),
+      observacoes: a?.observacoes || null,
+      statusServico: 'AGENDADO',
+    };
+
+    return this.post<ConsultasFormAgendamentosModel>(`${this.endpoint}/servicos`, payload).pipe(
+      tap((criado) => this.agendamentosSource.next([...this.agendamentosSource.value, criado])),
+    );
+  }
+
+  /**
+   * Atualizar serviço agendado
+   * PUT /agendamentos/servicos/{id}
+   */
+  atualizarServico(agendamento: ConsultasFormAgendamentosModel): Observable<ConsultasFormAgendamentosModel> {
+    try {
+      const payload = this.normalizarPayload(agendamento);
+      return this.put<ConsultasFormAgendamentosModel>(`${this.endpoint}/servicos/${payload.id}`, payload).pipe(
+        tap((atualizado) => {
+          this.agendamentosSource.next(this.agendamentosSource.value.map((x) => (x.id === atualizado.id ? atualizado : x)));
         }),
       );
     } catch (error) {

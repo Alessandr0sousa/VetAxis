@@ -164,6 +164,7 @@ td.empty-state {
 .status-confirmado { --va-status-color: #10b981; --va-status-bg: #d1fae5; --va-status-fg: #065f46; }
 .status-iniciado,
 .status-em_andamento { --va-status-color: #3b82f6; --va-status-bg: #dbeafe; --va-status-fg: #1e40af; }
+.status-aguardando_laudo { --va-status-color: #0d9488; --va-status-bg: #ccfbf1; --va-status-fg: #115e59; }
 .status-realizado,
 .status-concluido,
 .status-concluida { --va-status-color: #6366f1; --va-status-bg: #e0e7ff; --va-status-fg: #3730a3; }

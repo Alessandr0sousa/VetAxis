@@ -19,6 +19,7 @@ import { AutenticacaoService } from '@core/services';
 import { AgendamentosService } from '@features/agendamentos';
 import { EstoqueService, ItemEstoque } from '@features/estoque';
 import { PetService } from '@features/pets';
+import { ServicoModel, ServicoService } from '@features/servicos';
 import { EscalaVeterinariosItem, EscalaVeterinariosService, VeterinarioService } from '@features/veterinarios';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
@@ -53,6 +54,7 @@ const ROTULOS_CAMPOS: Record<string, string> = {
   'cirurgia.tipo': 'Tipo de cirurgia',
   'cirurgia.descricao': 'Descrição',
   'cirurgia.protocoloAnestesia': 'Protocolo de anestesia',
+  'servico.servicoId': 'Serviço',
   'vacina.tipo': 'Tipo de vacina',
   'vacina.nome': 'Nome da vacina',
   'vacina.dose': 'Dose',
@@ -93,6 +95,7 @@ export class ConsultasFormAgendamentos implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly userProfileService = inject(UserProfileService);
   private readonly estoqueService = inject(EstoqueService);
+  private readonly servicoService = inject(ServicoService);
   private readonly authService = inject(AutenticacaoService);
 
   readonly tipoAgendamentoEnum = TipoAgendamento;
@@ -115,6 +118,16 @@ export class ConsultasFormAgendamentos implements OnInit {
   readonly vacinaEstoque = computed(() => {
     const id = this.vacinaEstoqueId();
     return id ? (this.vacinasEstoque().find((v) => v.id === id) ?? null) : null;
+  });
+
+  /** Serviços ativos do catálogo (agendamento de serviço). */
+  readonly servicosCatalogo = signal<ServicoModel[]>([]);
+  readonly servicoSelecionadoId = signal<number | null>(null);
+  /** Serviço do agendamento em edição (pode estar inativo no catálogo). */
+  private servicoAgendado: { servicoId: number; nome?: string; preco?: number } | null = null;
+  readonly servicoSelecionado = computed(() => {
+    const id = this.servicoSelecionadoId();
+    return id ? (this.servicosCatalogo().find((s) => s.id === id) ?? null) : null;
   });
 
   readonly diasHabilitados = computed<Date[]>(() => {
@@ -204,6 +217,7 @@ export class ConsultasFormAgendamentos implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.agora.set(new Date()));
     if (this.tipoAgendamento === TipoAgendamento.VACINA) this.carregarVacinasEstoque();
+    if (this.tipoAgendamento === TipoAgendamento.SERVICO) this.carregarServicos();
 
     if (this.dto) {
       this.preencherComAgendamento(this.dto, false);
@@ -292,6 +306,10 @@ export class ConsultasFormAgendamentos implements OnInit {
         lote: [''],
         dataValidade: [''],
       }),
+      servico: this.fb.group({
+        servicoId: [null as number | null],
+        observacoes: [''],
+      }),
       anexos: [[]],
     });
   }
@@ -312,10 +330,11 @@ export class ConsultasFormAgendamentos implements OnInit {
         'vacina',
         { tipo: [Validators.required], nome: [Validators.required], dose: [Validators.required] },
       ],
+      [TipoAgendamento.SERVICO]: ['servico', { servicoId: [Validators.required] }],
     };
 
     const [grupoAtivo, validadores] = regras[this.tipoAgendamento];
-    for (const nomeGrupo of ['consulta', 'exame', 'cirurgia', 'vacina']) {
+    for (const nomeGrupo of ['consulta', 'exame', 'cirurgia', 'vacina', 'servico']) {
       const grupo = this.form.get(nomeGrupo) as FormGroup;
       if (nomeGrupo === grupoAtivo) {
         grupo.enable({ emitEvent: false });
@@ -373,6 +392,44 @@ export class ConsultasFormAgendamentos implements OnInit {
       this.carregarEscalaVeterinario(vet.id!);
       this.carregarAgendamentosDoDia();
     }
+  }
+
+  private carregarServicos(): void {
+    this.servicoService
+      .listar(0, 500)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) => this.servicosCatalogo.set((page.content ?? []).filter((s) => s.ativo)),
+        error: () => this.servicosCatalogo.set([]),
+      });
+  }
+
+  onServicoChange(valor: string): void {
+    const id = Number(valor) || null;
+    this.servicoSelecionadoId.set(id);
+    this.form.get('servico.servicoId')?.setValue(id);
+    this.form.get('servico.servicoId')?.markAsTouched();
+  }
+
+  /** Serviço do agendamento que não está mais ativo no catálogo (mantido na edição). */
+  servicoInativo(): { servicoId: number; nome?: string; preco?: number } | null {
+    const atual = this.servicoAgendado;
+    return atual && !this.servicosCatalogo().some((s) => s.id === atual.servicoId) ? atual : null;
+  }
+
+  /** Preço exibido: o registrado no agendamento (se o serviço não mudou) ou o do catálogo. */
+  precoServico(): string {
+    const id = this.servicoSelecionadoId();
+    if (!id) return '—';
+    if (this.servicoAgendado?.servicoId === id && this.servicoAgendado.preco != null) {
+      return this.moeda(this.servicoAgendado.preco);
+    }
+    const s = this.servicoSelecionado();
+    return s ? this.moeda(s.preco) : '—';
+  }
+
+  moeda(v: number | null | undefined): string {
+    return Number(v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
   private carregarVacinasEstoque(): void {
@@ -515,7 +572,7 @@ export class ConsultasFormAgendamentos implements OnInit {
     };
 
     // Mantém apenas o subgrupo do tipo atual no payload.
-    for (const grupo of ['consulta', 'exame', 'cirurgia', 'vacina'] as const) {
+    for (const grupo of ['consulta', 'exame', 'cirurgia', 'vacina', 'servico'] as const) {
       if (grupo !== this.grupoDoTipo()) {
         delete (agendaDto as any)[grupo];
       }
@@ -539,6 +596,10 @@ export class ConsultasFormAgendamentos implements OnInit {
         } else {
           delete dados.doseQuantidade;
         }
+      }
+      if (grupo === 'servico') {
+        dados.servicoId = Number(dados.servicoId) || null;
+        dados.observacoes = String(dados.observacoes ?? '').trim() || null;
       }
       Object.assign(agendaDto, dados);
     }
@@ -569,8 +630,10 @@ export class ConsultasFormAgendamentos implements OnInit {
     this.cancelar.emit();
   }
 
-  private grupoDoTipo(): 'consulta' | 'exame' | 'cirurgia' | 'vacina' {
+  private grupoDoTipo(): 'consulta' | 'exame' | 'cirurgia' | 'vacina' | 'servico' {
     switch (this.tipoAgendamento) {
+      case TipoAgendamento.SERVICO:
+        return 'servico';
       case TipoAgendamento.EXAME:
         return 'exame';
       case TipoAgendamento.CIRURGIA:
@@ -592,6 +655,8 @@ export class ConsultasFormAgendamentos implements OnInit {
         return atualizar ? s.atualizarExame(dto) : s.salvarExame(dto);
       case TipoAgendamento.VACINA:
         return atualizar ? s.atualizarVacina(dto) : s.salvarVacina(dto);
+      case TipoAgendamento.SERVICO:
+        return atualizar ? s.atualizarServico(dto) : s.salvarServico(dto);
       default:
         return atualizar ? s.atualizarConsulta(dto) : s.salvarConsulta(dto);
     }
@@ -644,6 +709,12 @@ export class ConsultasFormAgendamentos implements OnInit {
         },
       });
       this.vacinaEstoqueId.set(vacina.estoqueItemId ?? null);
+
+      const servico = o.servico ?? o;
+      const servicoId = Number(servico.servicoId) || null;
+      this.servicoAgendado = servicoId ? { servicoId, nome: servico.nome, preco: servico.preco } : null;
+      this.servicoSelecionadoId.set(servicoId);
+      this.form.patchValue({ servico: { servicoId, observacoes: servico.observacoes ?? '' } });
     }
 
     if (origem.veterinario?.id) {

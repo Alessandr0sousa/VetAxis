@@ -1,5 +1,22 @@
 <div class="card-body">
-  <form [formGroup]="form" (ngSubmit)="salvar()" class="container mt-3" novalidate>
+  <div class="container mt-3">
+    <ol class="exame-etapas">
+      <li [class.ativa]="etapa() === 'realizacao'" [class.feita]="etapa() === 'laudo'">
+        <span class="numero">
+          @if (etapa() === 'laudo') {
+            <i class="fa-solid fa-check"></i>
+          } @else {
+            1
+          }
+        </span>
+        Realização do exame
+      </li>
+      <li [class.ativa]="etapa() === 'laudo'">
+        <span class="numero">2</span>
+        Laudo
+      </li>
+    </ol>
+
     <div class="row">
       <div class="mb-3 col-md-6 form-field">
         <label class="form-label">Veterinário</label>
@@ -10,36 +27,85 @@
         <label class="form-label">Pet</label>
         <input class="formControl readonly" [value]="agendamento?.pet?.nome || ''" readonly />
       </div>
-
-      <div class="mb-3 col-md-6 form-field">
-        <label for="tipo" class="form-label">Tipo de Exame</label>
-        <input id="tipo" class="formControl" formControlName="tipo" />
-      </div>
-
-      <div class="mb-3 col-md-6 form-field">
-        <label for="materialColetado" class="form-label">Material Coletado</label>
-        <input id="materialColetado" class="formControl" formControlName="materialColetado" />
-      </div>
-
-      <div class="mb-3 col-md-12 form-field">
-        <label for="descricao" class="form-label">Descrição</label>
-        <textarea id="descricao" class="formControl" formControlName="descricao" rows="3"></textarea>
-      </div>
-
-      <div class="mb-3 col-md-6 form-field">
-        <label for="achados" class="form-label">Achados</label>
-        <textarea id="achados" class="formControl" formControlName="achados" rows="3"></textarea>
-      </div>
-
-      <div class="mb-3 col-md-6 form-field">
-        <label for="laudo" class="form-label">Laudo</label>
-        <textarea id="laudo" class="formControl" formControlName="laudo" rows="3"></textarea>
-      </div>
-
-      <div class="col-12 d-flex justify-content-end">
-        <button type="button" class="btn btn-secondary me-2" (click)="onCancelar()">Cancelar</button>
-        <button type="submit" class="btn btn-success" [disabled]="form.invalid">Salvar</button>
-      </div>
     </div>
-  </form>
+
+    @if (etapa() === 'realizacao') {
+      <form [formGroup]="realizacao" (ngSubmit)="registrarRealizacao()" novalidate>
+        <div class="row">
+          <div class="mb-3 col-md-6 form-field">
+            <label for="tipo" class="form-label">Tipo de exame *</label>
+            <input id="tipo" class="formControl" formControlName="tipo" placeholder="Ex.: Hemograma completo" />
+            @if (realizacao.controls.tipo.touched && realizacao.controls.tipo.invalid) {
+              <small class="text-danger">Informe o tipo de exame.</small>
+            }
+          </div>
+
+          <div class="mb-3 col-md-6 form-field">
+            <label for="materialColetado" class="form-label">Material coletado</label>
+            <input id="materialColetado" class="formControl" formControlName="materialColetado"
+              placeholder="Ex.: Sangue total (EDTA)" />
+          </div>
+
+          <div class="mb-3 col-md-12 form-field">
+            <label for="descricao" class="form-label">Descrição da realização *</label>
+            <textarea id="descricao" class="formControl" formControlName="descricao" rows="4"
+              placeholder="Como o exame foi realizado, condições do paciente, intercorrências..."></textarea>
+            @if (realizacao.controls.descricao.touched && realizacao.controls.descricao.invalid) {
+              <small class="text-danger">Descreva a realização do exame.</small>
+            }
+          </div>
+
+          <div class="col-12 d-flex justify-content-end">
+            <button type="button" class="btn btn-secondary me-2" (click)="onCancelar()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-vial-circle-check me-1"></i> Registrar realização
+            </button>
+          </div>
+        </div>
+      </form>
+    } @else {
+      <div class="exame-resumo mb-3">
+        <h6><i class="fa-solid fa-vial-circle-check me-1"></i> Exame realizado</h6>
+        <dl class="row mb-0">
+          <dt class="col-sm-3">Tipo</dt>
+          <dd class="col-sm-9">{{ realizacao.value.tipo || '—' }}</dd>
+          <dt class="col-sm-3">Material coletado</dt>
+          <dd class="col-sm-9">{{ realizacao.value.materialColetado || '—' }}</dd>
+          <dt class="col-sm-3">Descrição</dt>
+          <dd class="col-sm-9 texto-livre">{{ realizacao.value.descricao || '—' }}</dd>
+        </dl>
+      </div>
+
+      <form [formGroup]="laudoForm" (ngSubmit)="emitirLaudo()" novalidate>
+        <div class="row">
+          <div class="mb-3 col-md-12 form-field">
+            <label for="achados" class="form-label">Achados</label>
+            <textarea id="achados" class="formControl" formControlName="achados" rows="3"
+              placeholder="Resultados e valores observados"></textarea>
+          </div>
+
+          <div class="mb-3 col-md-12 form-field">
+            <label for="laudo" class="form-label">Laudo *</label>
+            <textarea id="laudo" class="formControl" formControlName="laudo" rows="6"
+              placeholder="Interpretação e conclusão do exame"></textarea>
+            @if (laudoForm.controls.laudo.touched && laudoForm.controls.laudo.invalid) {
+              <small class="text-danger">Informe o laudo do exame.</small>
+            }
+          </div>
+
+          <div class="col-12 d-flex justify-content-between flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary" (click)="etapa.set('realizacao')">
+              <i class="fa-solid fa-pen me-1"></i> Corrigir realização
+            </button>
+            <div>
+              <button type="button" class="btn btn-secondary me-2" (click)="onCancelar()">Laudar depois</button>
+              <button type="submit" class="btn btn-success">
+                <i class="fa-solid fa-file-medical me-1"></i> Emitir laudo
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    }
+  </div>
 </div>

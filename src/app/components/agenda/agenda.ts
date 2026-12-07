@@ -21,6 +21,7 @@ const SECOES: SecaoAgenda[] = [
   { tipo: TipoAgendamento.CIRURGIA, titulo: 'Cirurgias', icone: 'fa-solid fa-scissors', cor: 'red' },
   { tipo: TipoAgendamento.EXAME, titulo: 'Exames', icone: 'fa-solid fa-vials', cor: 'blue' },
   { tipo: TipoAgendamento.VACINA, titulo: 'Vacinas', icone: 'fa-solid fa-syringe', cor: 'amber' },
+  { tipo: TipoAgendamento.SERVICO, titulo: 'Serviços', icone: 'fa-solid fa-briefcase-medical', cor: 'purple' },
 ];
 
 @Component({
@@ -158,6 +159,9 @@ export class Agenda {
         break;
       case TipoAgendamento.VACINA:
         Object.assign(extras, { statusVacina: status, vacina: { ...(item as any).vacina, status, statusVacina: status } });
+        break;
+      case TipoAgendamento.SERVICO:
+        Object.assign(extras, { statusServico: status, servico: { ...(item as any).servico, statusServico: status } });
         break;
     }
 

@@ -1,0 +1,62 @@
+.exame-etapas {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+  padding: 0 0 0.75rem;
+  margin: 0 0 1rem;
+  border-bottom: 1px solid var(--va-border, #e2e8f0);
+  color: #94a3b8;
+  font-weight: 600;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .numero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    font-size: 0.8rem;
+  }
+
+  .ativa {
+    color: #1e40af;
+
+    .numero {
+      background: #1e40af;
+      border-color: #1e40af;
+      color: #fff;
+    }
+  }
+
+  .feita {
+    color: #059669;
+  }
+}
+
+.exame-resumo {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #f8fafc;
+  border: 1px solid var(--va-border, #e2e8f0);
+
+  h6 {
+    color: #059669;
+    margin-bottom: 0.5rem;
+  }
+
+  dt {
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .texto-livre {
+    white-space: pre-line;
+  }
+}

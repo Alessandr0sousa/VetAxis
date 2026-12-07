@@ -13,7 +13,8 @@
         { "label": "Consultas", "icon": "fa-solid fa-stethoscope", "routerLink": ["/consultas"] },
         { "label": "Cirurgias", "icon": "fa-solid fa-scissors", "routerLink": ["/agenda/cirurgias"], "ocultoAutonomo": true },
         { "label": "Exames", "icon": "fa-solid fa-vials", "routerLink": ["/agenda/exames"] },
-        { "label": "Vacinas", "icon": "fa-solid fa-syringe", "routerLink": ["/agenda/vacinas"] }
+        { "label": "Vacinas", "icon": "fa-solid fa-syringe", "routerLink": ["/agenda/vacinas"] },
+        { "label": "Serviços", "icon": "fa-solid fa-briefcase-medical", "routerLink": ["/agenda/servicos"] }
       ]
     },
     {
@@ -35,7 +36,8 @@
         { "label": "Clientes", "icon": "fa-solid fa-user", "routerLink": ["/clientes"] },
         { "label": "Pets", "icon": "fa-solid fa-paw", "routerLink": ["/pets"] },
         { "label": "Veterinários", "icon": "fa-solid fa-user-doctor", "routerLink": ["/veterinarios"], "ocultoAutonomo": true },
-        { "label": "Funcionários", "icon": "fa-solid fa-users", "routerLink": ["/funcionarios"], "ocultoAutonomo": true }
+        { "label": "Funcionários", "icon": "fa-solid fa-users", "routerLink": ["/funcionarios"], "ocultoAutonomo": true },
+        { "label": "Serviços", "icon": "fa-solid fa-briefcase-medical", "routerLink": ["/servicos"] }
       ]
     },
     {

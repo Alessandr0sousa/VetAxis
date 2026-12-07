@@ -1,0 +1,188 @@
+<div class="card form-card">
+  <div class="card-header form-card-header">
+    <h4 class="screen-title mb-0">{{ dto ? 'Editar' : 'Cadastrar' }} serviço</h4>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelarForm()">
+      <i class="fa-solid fa-arrow-left me-1"></i> Voltar
+    </button>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="form" (ngSubmit)="salvarForm()" class="p-3" novalidate>
+      <div class="container-fluid">
+        <div class="row g-1">
+          <!-- Nome -->
+          <div class="mb-3 col-12 col-md-6 form-field">
+            <label for="nome" class="form-label">Nome</label>
+            <input
+              id="nome"
+              type="text"
+              class="formControl"
+              formControlName="nome"
+              placeholder="Ex.: Consulta clínica geral"
+              maxlength="150"
+            />
+            @if (invalido('nome')) {
+              <div class="field-error">Nome é obrigatório (mínimo 2 caracteres).</div>
+            }
+          </div>
+
+          <!-- Categoria: escolhe uma existente ou digita uma nova -->
+          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field">
+            <label for="categoria" class="form-label">Categoria</label>
+            <input
+              id="categoria"
+              type="text"
+              class="formControl"
+              formControlName="categoria"
+              list="categorias-servico"
+              placeholder="Selecione ou digite uma nova"
+              maxlength="100"
+              autocomplete="off"
+            />
+            <datalist id="categorias-servico">
+              @for (c of categorias(); track c) {
+                <option [value]="c"></option>
+              }
+            </datalist>
+            @if (invalido('categoria')) {
+              <div class="field-error">Informe a categoria (mínimo 2 caracteres).</div>
+            }
+          </div>
+
+          <!-- Preço -->
+          <div class="mb-3 col-6 col-md-3 form-field">
+            <label for="preco" class="form-label">Preço de venda (R$)</label>
+            <input
+              id="preco"
+              type="number"
+              class="formControl"
+              formControlName="preco"
+              placeholder="0,00"
+              min="0"
+              step="0.01"
+            />
+            @if (invalido('preco')) {
+              <div class="field-error">Informe um preço maior ou igual a zero.</div>
+            }
+          </div>
+
+          <!-- Ativo -->
+          <div class="form-check form-switch mb-3 col-12 col-sm-6 col-md-3 check">
+            <label class="form-label" for="ativo">Ativo</label>
+            <input
+              class="form-check-input formControl"
+              type="checkbox"
+              role="switch"
+              id="ativo"
+              formControlName="ativo"
+            />
+          </div>
+
+          <!-- Descrição -->
+          <div class="mb-3 col-12 form-field">
+            <label for="descricao" class="form-label">Descrição</label>
+            <textarea
+              id="descricao"
+              class="formControl"
+              formControlName="descricao"
+              rows="3"
+              maxlength="2000"
+              placeholder="Detalhes do serviço (opcional)"
+            ></textarea>
+          </div>
+
+          <!-- Itens do estoque: formam o custo do serviço -->
+          <div class="col-12 mb-3">
+            <fieldset class="itens-servico">
+              <legend>
+                <i class="fa-solid fa-boxes-stacked me-1"></i> Itens do estoque
+                <small class="text-muted">— quantidade na unidade de uso; o custo usa o preço de custo do item</small>
+              </legend>
+
+              @if (linhas().length) {
+                <div class="item-linha item-cabecalho" aria-hidden="true">
+                  <span>Item</span><span>Qtd.</span><span>Un.</span>
+                  <span class="text-end">Custo un.</span><span class="text-end">Subtotal</span><span></span>
+                </div>
+              }
+
+              @for (linha of linhas(); track $index; let i = $index) {
+                <div class="item-linha">
+                  <select
+                    class="formControl"
+                    [attr.aria-label]="'Item do estoque ' + (i + 1)"
+                    (change)="atualizarLinha(i, { itemId: +$any($event.target).value || null })"
+                  >
+                    <option value="" [selected]="!linha.itemId">Selecione o item</option>
+                    <optgroup label="Produtos">
+                      @for (p of opcoes(i, 'PRODUTO'); track p.id) {
+                        <option [value]="p.id" [selected]="p.id === linha.itemId">{{ p.nome }}</option>
+                      }
+                    </optgroup>
+                    <optgroup label="Medicamentos">
+                      @for (m of opcoes(i, 'MEDICAMENTO'); track m.id) {
+                        <option [value]="m.id" [selected]="m.id === linha.itemId">
+                          {{ m.nome }}{{ m.concentracao ? ' ' + m.concentracao : '' }}
+                        </option>
+                      }
+                    </optgroup>
+                    @if (itemAnterior(linha.itemId); as anterior) {
+                      <option [value]="linha.itemId" selected>{{ anterior.nome }} (inativo)</option>
+                    }
+                  </select>
+                  <input
+                    type="number"
+                    class="formControl"
+                    min="0"
+                    step="0.001"
+                    placeholder="Qtd."
+                    [attr.aria-label]="'Quantidade do item ' + (i + 1)"
+                    [value]="linha.quantidade ?? ''"
+                    (input)="atualizarLinha(i, { quantidade: numero($any($event.target).value) })"
+                  />
+                  <span class="unidade">{{ unidade(linha) || '—' }}</span>
+                  <span class="valor">
+                    @if (linha.itemId && custoUnitario(linha) === null) {
+                      <span class="sem-custo" title="Item sem preço de custo no estoque">sem custo</span>
+                    } @else {
+                      {{ linha.itemId ? moeda(custoUnitario(linha)) : '—' }}
+                    }
+                  </span>
+                  <span class="valor fw-semibold">{{ moeda(custoLinha(linha)) }}</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    title="Remover"
+                    [attr.aria-label]="'Remover item ' + (i + 1)"
+                    (click)="removerItem(i)"
+                  >
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              } @empty {
+                <p class="text-muted small mb-2">Nenhum item do estoque neste serviço.</p>
+              }
+
+              <div class="itens-rodape">
+                <button type="button" class="btn btn-sm btn-outline-primary" (click)="adicionarItem()">
+                  <i class="fa-solid fa-plus me-1"></i> Adicionar item do estoque
+                </button>
+                <div class="totais">
+                  <span>Custo: <strong>{{ moeda(custoTotal()) }}</strong></span>
+                  <span>Preço: <strong>{{ moeda(preco()) }}</strong></span>
+                  <span [class.negativa]="margem() < 0">Margem: <strong>{{ moeda(margem()) }}</strong></span>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="col-12 form-actions justify-content-end">
+            <button type="button" class="btn btn-outline-secondary" (click)="cancelarForm()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-floppy-disk me-1"></i> {{ dto ? 'Salvar alterações' : 'Cadastrar' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

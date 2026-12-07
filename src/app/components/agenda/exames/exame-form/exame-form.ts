@@ -1,13 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, OnInit, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { StatusAgendamento } from '@core/models';
 import { ConsultasFormAgendamentosModel } from '../../../models/consultas-form-agendametos-model';
+
+/** Etapas do atendimento de exame: primeiro a realização (coleta), depois o laudo. */
+export type EtapaExame = 'realizacao' | 'laudo';
 
 @Component({
   selector: 'app-exame-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './exame-form.html',
+  styleUrl: './exame-form.scss',
 })
 export class ExameForm implements OnInit {
   @Input() agendamento?: ConsultasFormAgendamentosModel;
@@ -16,44 +21,79 @@ export class ExameForm implements OnInit {
 
   private fb = inject(FormBuilder);
 
-  form = this.fb.group({
+  readonly etapa = signal<EtapaExame>('realizacao');
+
+  readonly realizacao = this.fb.group({
     tipo: ['', Validators.required],
-    descricao: ['', Validators.required],
     materialColetado: [''],
+    descricao: ['', Validators.required],
+  });
+
+  readonly laudoForm = this.fb.group({
     achados: [''],
-    laudo: [''],
+    laudo: ['', Validators.required],
   });
 
   ngOnInit(): void {
     if (!this.agendamento) return;
 
-    this.form.patchValue({
-      tipo: this.agendamento.tipo ?? '',
-      descricao: this.agendamento.descricao ?? '',
-      materialColetado: this.agendamento.materialColetado ?? '',
-      achados: this.agendamento.achados ?? '',
-      laudo: this.agendamento.laudo ?? '',
+    // Os dados clínicos vêm aninhados em "exame"; os campos planos têm prioridade.
+    const ag = this.agendamento as any;
+    const exame = ag.exame ?? {};
+    const valor = (campo: string) => ag[campo] || exame[campo] || '';
+
+    this.realizacao.patchValue({
+      tipo: valor('tipo'),
+      materialColetado: valor('materialColetado'),
+      descricao: valor('descricao'),
     });
+    this.laudoForm.patchValue({ achados: valor('achados'), laudo: valor('laudo') });
+
+    const status = String(ag.status || exame.statusExame || '').toUpperCase();
+    this.etapa.set(status === StatusAgendamento.AGUARDANDO_LAUDO ? 'laudo' : 'realizacao');
   }
 
-  salvar(): void {
-    if (!this.agendamento || this.form.invalid) return;
+  /** Etapa 1: registra a realização do exame; ele passa a aguardar o laudo. */
+  registrarRealizacao(): void {
+    if (this.realizacao.invalid) {
+      this.realizacao.markAllAsTouched();
+      return;
+    }
+    this.emitir(StatusAgendamento.AGUARDANDO_LAUDO);
+  }
 
-    const atualizado: ConsultasFormAgendamentosModel = {
-      ...this.agendamento,
-      tipo: this.form.value.tipo ?? '',
-      descricao: this.form.value.descricao ?? '',
-      materialColetado: this.form.value.materialColetado ?? '',
-      achados: this.form.value.achados ?? '',
-      laudo: this.form.value.laudo ?? '',
-      status: 'REALIZADO',
-      statusExame: 'REALIZADO',
-    } as ConsultasFormAgendamentosModel;
-
-    this.atendimentoConcluido.emit(atualizado);
+  /** Etapa 2: registra o laudo e conclui o exame. */
+  emitirLaudo(): void {
+    if (this.laudoForm.invalid) {
+      this.laudoForm.markAllAsTouched();
+      return;
+    }
+    this.emitir(StatusAgendamento.REALIZADO);
   }
 
   onCancelar(): void {
     this.cancelar.emit();
+  }
+
+  private emitir(status: StatusAgendamento): void {
+    if (!this.agendamento) return;
+
+    const r = this.realizacao.getRawValue();
+    const l = this.laudoForm.getRawValue();
+    const dados = {
+      tipo: r.tipo?.trim() ?? '',
+      materialColetado: r.materialColetado?.trim() ?? '',
+      descricao: r.descricao?.trim() ?? '',
+      achados: l.achados?.trim() ?? '',
+      laudo: l.laudo?.trim() ?? '',
+    };
+
+    this.atendimentoConcluido.emit({
+      ...this.agendamento,
+      ...dados,
+      status,
+      statusExame: status,
+      exame: { ...((this.agendamento as any).exame ?? {}), ...dados, status, statusExame: status },
+    } as ConsultasFormAgendamentosModel);
   }
 }

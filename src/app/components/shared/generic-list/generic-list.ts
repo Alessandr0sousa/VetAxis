@@ -54,6 +54,8 @@ export class GenericList<T extends BaseEntity> implements AfterViewInit {
   /** Nome no singular usado no botão de adicionar (ex.: "Cliente"). */
   @Input() itemLabel = 'registro';
   @Input() pageSize = 10;
+  /** Exibe o botão "Novo ..." (false para perfis que só consultam). */
+  @Input() podeCriar = true;
   /**
    * Mensagem de sucesso personalizada após salvar. Recebe o que foi enviado e a resposta;
    * retornar null usa a mensagem padrão.

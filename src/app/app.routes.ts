@@ -60,6 +60,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./components/funcionarios/funcionarios').then((m) => m.Funcionarios),
       },
+      {
+        path: 'servicos',
+        title: 'Serviços',
+        loadComponent: () => import('./components/servicos/servicos').then((m) => m.Servicos),
+      },
 
       // Agenda e atendimentos
       {
@@ -87,6 +92,12 @@ export const routes: Routes = [
         path: 'agenda/vacinas',
         title: 'Vacinas',
         loadComponent: () => import('./components/agenda/vacinas/vacinas').then((m) => m.Vacinas),
+      },
+      {
+        path: 'agenda/servicos',
+        title: 'Serviços agendados',
+        loadComponent: () =>
+          import('./components/agenda/servicos/servicos').then((m) => m.AgendaServicos),
       },
       {
         path: 'internacoes',

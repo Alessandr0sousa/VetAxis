@@ -43,6 +43,13 @@ export class Exames {
       exame: { ...(item as any).exame, status, statusExame: status },
     } as AgendamentoCompleto;
 
+    // Exame já realizado: abre direto na etapa do laudo, sem mudar o status.
+    if (item.status === StatusAgendamento.AGUARDANDO_LAUDO) {
+      this.selecionado.set(item);
+      this.modo.set('atendimento');
+      return;
+    }
+
     // Abre o atendimento imediatamente; reverte em caso de erro.
     this.selecionado.set(atualizado);
     this.modo.set('atendimento');
@@ -62,11 +69,15 @@ export class Exames {
   concluir(item: AgendamentoCompleto): void {
     this.agendamentoService.atualizarAgendamento(item).subscribe({
       next: () => {
-        this.alertService.success('Exame finalizado com sucesso!');
+        this.alertService.success(
+          item.status === StatusAgendamento.AGUARDANDO_LAUDO
+            ? 'Realização registrada. O exame aguarda o laudo.'
+            : 'Laudo emitido. Exame concluído!',
+        );
         this.voltarParaLista();
         this.lista()?.recarregar();
       },
-      error: () => this.alertService.error('Erro ao finalizar exame'),
+      error: (err) => this.alertService.error(err?.error?.message || 'Erro ao salvar o exame'),
     });
   }
 }

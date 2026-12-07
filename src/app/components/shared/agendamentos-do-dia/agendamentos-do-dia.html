@@ -54,8 +54,12 @@
           <span class="meta"><i class="fa-solid fa-user-doctor"></i> {{ item.veterinario?.nome || '—' }}</span>
           @if (podeIniciar(item.status)) {
             <button type="button" class="btn btn-sm btn-primary mt-2 align-self-end" (click)="iniciar.emit(item)">
-              <i class="fa-solid fa-play me-1"></i>
-              {{ item.status === 'INICIADO' ? 'Continuar' : 'Iniciar' }}
+              @if (item.status === 'AGUARDANDO_LAUDO') {
+                <i class="fa-solid fa-file-medical me-1"></i> Laudar
+              } @else {
+                <i class="fa-solid fa-play me-1"></i>
+                {{ item.status === 'INICIADO' ? 'Continuar' : 'Iniciar' }}
+              }
             </button>
           }
         </article>

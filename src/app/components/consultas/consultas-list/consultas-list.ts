@@ -29,6 +29,7 @@ export class ConsultasList {
     { tipo: TipoAgendamento.CIRURGIA, label: 'Cirurgias' },
     { tipo: TipoAgendamento.EXAME, label: 'Exames' },
     { tipo: TipoAgendamento.VACINA, label: 'Vacinas' },
+    { tipo: TipoAgendamento.SERVICO, label: 'Serviços' },
   ].filter((a) => !(this.autonomo && a.tipo === TipoAgendamento.CIRURGIA));
 
   readonly abaAtiva = signal<TipoAgendamento>(TipoAgendamento.CONSULTA);

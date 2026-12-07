@@ -14,6 +14,8 @@ const CAMPOS_STATUS_ANINHADOS: Array<[string, string]> = [
   ['exame', 'status'],
   ['vacina', 'statusVacina'],
   ['vacina', 'status'],
+  ['servico', 'statusServico'],
+  ['servico', 'status'],
 ];
 
 /**
@@ -80,6 +82,7 @@ export const STATUS_LABELS: Record<string, string> = {
   CONFIRMADO: 'Confirmado',
   CANCELADO: 'Cancelado',
   INICIADO: 'Em atendimento',
+  AGUARDANDO_LAUDO: 'Aguardando laudo',
   REALIZADO: 'Realizado',
 };
 

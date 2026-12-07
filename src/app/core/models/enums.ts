@@ -6,6 +6,7 @@ export enum TipoAgendamento {
   CIRURGIA = 'CIRURGIA',
   EXAME = 'EXAME',
   VACINA = 'VACINA',
+  SERVICO = 'SERVICO',
 }
 
 /**
@@ -16,6 +17,7 @@ export const TipoAgendamentoLabels: Record<TipoAgendamento, string> = {
   [TipoAgendamento.CIRURGIA]: 'Cirurgia',
   [TipoAgendamento.EXAME]: 'Exame',
   [TipoAgendamento.VACINA]: 'Vacina',
+  [TipoAgendamento.SERVICO]: 'Serviço',
 };
 
 /**
@@ -26,6 +28,7 @@ export const TipoAgendamentoFrase: Record<TipoAgendamento, string> = {
   [TipoAgendamento.CIRURGIA]: 'Cirurgia agendada para',
   [TipoAgendamento.EXAME]: 'Exame agendado para',
   [TipoAgendamento.VACINA]: 'Vacina agendada para',
+  [TipoAgendamento.SERVICO]: 'Serviço agendado para',
 };
 
 /**
@@ -36,6 +39,8 @@ export enum StatusAgendamento {
   CONFIRMADO = 'CONFIRMADO',
   CANCELADO = 'CANCELADO',
   INICIADO = 'INICIADO',
+  /** Exame realizado (material coletado), aguardando o laudo. */
+  AGUARDANDO_LAUDO = 'AGUARDANDO_LAUDO',
   REALIZADO = 'REALIZADO',
 }
 
@@ -47,6 +52,7 @@ export const STATUS_BADGE_CLASS: Record<StatusAgendamento, string> = {
   [StatusAgendamento.CONFIRMADO]: 'badge bg-success',
   [StatusAgendamento.CANCELADO]: 'badge bg-danger',
   [StatusAgendamento.INICIADO]: 'badge bg-info',
+  [StatusAgendamento.AGUARDANDO_LAUDO]: 'badge bg-secondary',
   [StatusAgendamento.REALIZADO]: 'badge bg-primary',
 };
 
@@ -55,6 +61,7 @@ export const STATUS_BADGE_CLASS: Record<StatusAgendamento, string> = {
  */
 export enum StatusExame {
   AGENDADO = 'AGENDADO',
+  AGUARDANDO_LAUDO = 'AGUARDANDO_LAUDO',
   REALIZADO = 'REALIZADO',
   CANCELADO = 'CANCELADO',
 }
@@ -64,6 +71,7 @@ export enum StatusExame {
  */
 export const StatusExameLabels: Record<StatusExame, string> = {
   [StatusExame.AGENDADO]: 'Agendado',
+  [StatusExame.AGUARDANDO_LAUDO]: 'Aguardando laudo',
   [StatusExame.REALIZADO]: 'Realizado',
   [StatusExame.CANCELADO]: 'Cancelado',
 };
