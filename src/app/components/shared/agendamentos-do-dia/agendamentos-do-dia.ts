@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AgendamentoCompleto, TipoAgendamento } from '@core/models';
 import { AgendamentosService } from '@features/agendamentos';
@@ -18,6 +19,7 @@ import {
 @Component({
   selector: 'app-agendamentos-do-dia',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgTemplateOutlet],
   templateUrl: './agendamentos-do-dia.html',
   styleUrl: './agendamentos-do-dia.scss',
 })
@@ -29,6 +31,9 @@ export class AgendamentosDoDia {
   readonly titulo = input.required<string>();
   readonly icone = input<string>('fa-solid fa-calendar-day');
   readonly textoVazio = input<string>('Nenhum agendamento para este dia.');
+  /** Atendimentos pendentes de outros dias (ex.: exames sem laudo), exibidos acima da lista do dia. */
+  readonly pendentes = input<AgendamentoCompleto[]>([]);
+  readonly tituloPendentes = input<string>('Pendentes');
 
   readonly iniciar = output<AgendamentoCompleto>();
   readonly agendar = output<void>();
@@ -41,6 +46,11 @@ export class AgendamentosDoDia {
   readonly diaLabel = computed(() =>
     this.dia().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }),
   );
+  /** Pendentes que não são do dia exibido (os do dia já aparecem na lista abaixo). */
+  readonly pendentesDeOutrosDias = computed(() => {
+    const dia = formatarDataBR(this.dia());
+    return this.pendentes().filter((p) => p.dia !== dia);
+  });
   readonly ehHoje = computed(() => this.dia().getTime() === this.hojeMeiaNoite().getTime());
 
   readonly classeStatus = classeStatus;

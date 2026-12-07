@@ -25,6 +25,8 @@
       titulo="Exames"
       icone="fa-solid fa-vials"
       textoVazio="Nenhum exame agendado para este dia."
+      [pendentes]="pendentes()"
+      tituloPendentes="Exames de outros dias aguardando laudo"
       (agendar)="agendar()"
       (iniciar)="iniciar($event)"
     ></app-agendamentos-do-dia>

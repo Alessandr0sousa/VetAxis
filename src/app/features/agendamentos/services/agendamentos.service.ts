@@ -120,6 +120,14 @@ export class AgendamentosService extends ApiService {
     );
   }
 
+  /**
+   * Exames ainda sem laudo (em atendimento ou aguardando laudo), de qualquer data.
+   * Ficam disponíveis na tela de Exames até serem laudados.
+   */
+  examesPendentesDeLaudo(): Observable<ConsultasFormAgendamentosModel[]> {
+    return this.get<ConsultasFormAgendamentosModel[]>(`${this.endpoint}/exames/pendentes-laudo`);
+  }
+
   buscarPorCampo(params: {
     campo: string;
     valor: string;

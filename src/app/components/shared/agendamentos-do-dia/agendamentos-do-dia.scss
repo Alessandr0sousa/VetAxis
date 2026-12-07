@@ -42,3 +42,27 @@
     color: var(--va-text-muted);
   }
 }
+
+.pendentes {
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1rem 1rem;
+  border: 1px dashed var(--va-border);
+  border-radius: var(--va-radius-md);
+  background: color-mix(in srgb, var(--va-surface) 92%, #f59e0b);
+
+  .badge {
+    background: #f59e0b;
+    font-size: 0.72rem;
+  }
+}
+
+.pendentes-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+  color: var(--va-text);
+
+  i { color: #d97706; }
+}

@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal, viewChild } from '@angular/core';
 import { AgendamentoCompleto, StatusAgendamento, TipoAgendamento } from '@core/models';
 import { AgendamentosService } from '@features/agendamentos';
 import { AlertService } from '@shared/services';
+import { normalizarAgendamentos } from '@shared/utils';
 import { ConsultasFormAgendamentos } from '../../consultas/consultas-form-agendamentos/consultas-form-agendamentos';
 import { AgendamentosDoDia } from '../../shared/agendamentos-do-dia/agendamentos-do-dia';
 import { PetResumo } from '../../shared/pet-resumo/pet-resumo';
@@ -15,7 +16,7 @@ type Modo = 'lista' | 'agendar' | 'atendimento';
   imports: [AgendamentosDoDia, ConsultasFormAgendamentos, PetResumo, ExameForm],
   templateUrl: './exames.html',
 })
-export class Exames {
+export class Exames implements OnInit {
   private readonly agendamentoService = inject(AgendamentosService);
   private readonly alertService = inject(AlertService);
   private readonly lista = viewChild(AgendamentosDoDia);
@@ -23,6 +24,19 @@ export class Exames {
   readonly tipo = TipoAgendamento.EXAME;
   readonly modo = signal<Modo>('lista');
   readonly selecionado = signal<AgendamentoCompleto | undefined>(undefined);
+  /** Exames sem laudo de qualquer data: continuam aqui até serem laudados. */
+  readonly pendentes = signal<AgendamentoCompleto[]>([]);
+
+  ngOnInit(): void {
+    this.carregarPendentes();
+  }
+
+  carregarPendentes(): void {
+    this.agendamentoService.examesPendentesDeLaudo().subscribe({
+      next: (lista) => this.pendentes.set(normalizarAgendamentos(lista)),
+      error: () => this.pendentes.set([]),
+    });
+  }
 
   agendar(): void {
     this.selecionado.set(undefined);
@@ -32,6 +46,7 @@ export class Exames {
   voltarParaLista(): void {
     this.selecionado.set(undefined);
     this.modo.set('lista');
+    this.carregarPendentes();
   }
 
   iniciar(item: AgendamentoCompleto): void {
@@ -76,6 +91,7 @@ export class Exames {
         );
         this.voltarParaLista();
         this.lista()?.recarregar();
+        this.carregarPendentes();
       },
       error: (err) => this.alertService.error(err?.error?.message || 'Erro ao salvar o exame'),
     });
