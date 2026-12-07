@@ -16,6 +16,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EstoqueService, ItemEstoque } from '@features/estoque';
 import { PrevisaoVacina, VacinaAlertasService } from '@features/vacinas';
 import { ConsultasFormAgendamentosModel } from '../../../models/consultas-form-agendametos-model';
+import { InsumoVacina, VacinaInsumos, insumosIncompletos, insumosParaApi } from '../../../shared/vacina-insumos/vacina-insumos';
 
 /** dd/MM/yyyy ou yyyy-MM-dd → Date local. */
 function paraData(valor: string | null | undefined): Date | null {
@@ -32,15 +33,16 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 const br = (valor: string) => (valor ? valor.split('-').reverse().join('/') : '');
 
 /**
- * Aplicação da vacina (atendimento). Com uma vacina do estoque escolhida, o backend dá baixa
- * de `doseQuantidade` ao salvar com status efetivo e preenche nome/fabricante/lote/validade.
+ * Aplicação da vacina (atendimento). A vacina é composta por itens do estoque: o medicamento da
+ * vacina (obrigatório) e os insumos da aplicação. Ao salvar com status efetivo, o backend dá baixa
+ * de `doseQuantidade` e dos insumos e preenche nome/fabricante/lote/validade.
  * O protocolo (doses da série, intervalo e reforço) vem do estoque e pode ser ajustado; a próxima
  * dose é prevista a partir do dia do atendimento e gera os alertas.
  */
 @Component({
   selector: 'app-vacina-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, VacinaInsumos],
   templateUrl: './vacina-form.html',
 })
 export class VacinaForm implements OnInit {
@@ -55,6 +57,8 @@ export class VacinaForm implements OnInit {
 
   readonly vacinasEstoque = signal<ItemEstoque[]>([]);
   readonly estoqueItemId = signal<number | null>(null);
+  /** Insumos da aplicação (seringa, diluente...), além da própria vacina. */
+  readonly insumos = signal<InsumoVacina[]>([]);
   readonly itemSelecionado = computed(() => {
     const id = this.estoqueItemId();
     return id ? (this.vacinasEstoque().find((v) => v.id === id) ?? null) : null;
@@ -86,6 +90,7 @@ export class VacinaForm implements OnInit {
     // A API devolve os dados da vacina aninhados; aceita também o formato plano.
     const v: any = this.agendamento.vacina ?? this.agendamento;
     this.estoqueItemId.set(v.estoqueItemId ?? null);
+    this.insumos.set(v.itens ?? []);
     this.form.patchValue({
       tipo: v.tipo ?? '',
       dose: v.dose ?? '',
@@ -113,7 +118,7 @@ export class VacinaForm implements OnInit {
     const id = this.agendamento?.id;
     if (!id) return;
     this.alertasService
-      .previsao(id, this.estoqueItemId(), this.estoqueItemId() ? null : this.form.value.nome || null)
+      .previsao(id, this.estoqueItemId(), null)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (p) => this.aplicarPrevisao(p),
@@ -167,7 +172,7 @@ export class VacinaForm implements OnInit {
       });
   }
 
-  /** Valor vazio = vacina informada manualmente (sem baixa no estoque). */
+  /** Escolha da vacina no estoque (obrigatória). */
   onEstoqueChange(valor: string): void {
     const id = Number(valor) || null;
     this.estoqueItemId.set(id);
@@ -185,8 +190,16 @@ export class VacinaForm implements OnInit {
     this.buscarPrevisao();
   }
 
+  /** Motivo de a vacina não poder ser aplicada (vencida ou sem saldo); null = disponível. */
+  indisponivel(item: ItemEstoque): string | null {
+    if (item.vencido) return 'vencida';
+    if (!(item.quantidade > 0)) return 'sem saldo';
+    return null;
+  }
+
   rotulo(item: ItemEstoque): string {
-    const partes = [item.nome];
+    const indisponivel = this.indisponivel(item);
+    const partes = [indisponivel ? `${item.nome} (${indisponivel})` : item.nome];
     if (item.lote) partes.push(`lote ${item.lote}`);
     if (item.validade) partes.push(`val. ${item.validade}`);
     partes.push(`saldo ${item.saldoDescricao || `${item.quantidade} ${item.unidade}`}`);
@@ -197,8 +210,13 @@ export class VacinaForm implements OnInit {
     return !!this.estoqueItemId() && !(Number(this.form.value.doseQuantidade) > 0);
   }
 
+  /** Não dá para salvar: sem vacina do estoque, dose sem quantidade ou insumo incompleto. */
+  get composicaoInvalida(): boolean {
+    return !this.estoqueItemId() || this.doseQuantidadeInvalida || insumosIncompletos(this.insumos());
+  }
+
   salvar(): void {
-    if (!this.agendamento || this.form.invalid || this.doseQuantidadeInvalida) {
+    if (!this.agendamento || this.form.invalid || this.composicaoInvalida) {
       this.form.markAllAsTouched();
       return;
     }
@@ -214,18 +232,15 @@ export class VacinaForm implements OnInit {
       reforcoDias: numero(f.reforcoDias),
       proximaDose: f.proximaDose ? br(f.proximaDose) : null,
     };
-    const dados = estoqueItemId
-      ? // Do estoque: o backend preenche nome/fabricante/lote/validade e dá baixa da dose.
-        { tipo: f.tipo ?? '', dose: f.dose ?? '', estoqueItemId, doseQuantidade: Number(f.doseQuantidade), ...protocolo }
-      : {
-          tipo: f.tipo ?? '',
-          dose: f.dose ?? '',
-          estoqueItemId: null,
-          lote: f.lote ?? '',
-          fabricante: f.fabricante ?? '',
-          dataValidade: f.dataValidade ?? '',
-          ...protocolo,
-        };
+    // Do estoque: o backend preenche nome/fabricante/lote/validade e dá baixa da dose e dos insumos.
+    const dados = {
+      tipo: f.tipo ?? '',
+      dose: f.dose ?? '',
+      estoqueItemId,
+      doseQuantidade: Number(f.doseQuantidade),
+      itens: insumosParaApi(this.insumos()),
+      ...protocolo,
+    };
 
     const atualizado = {
       ...this.agendamento,

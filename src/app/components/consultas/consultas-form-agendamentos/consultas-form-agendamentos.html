@@ -170,21 +170,27 @@
             @case (tipoAgendamentoEnum.VACINA) {
               <ng-container formGroupName="vacina">
                 <div class="col-12 col-md-8 form-field">
-                  <label for="vacina-estoque" class="form-label">Vacina do estoque</label>
+                  <label for="vacina-estoque" class="form-label">Vacina do estoque *</label>
                   <select
                     id="vacina-estoque"
                     class="formControl"
                     (change)="onVacinaEstoqueChange($any($event.target).value)"
                   >
-                    <option value="" [selected]="!vacinaEstoqueId()">Não usar o estoque (informar manualmente)</option>
+                    <option value="" [selected]="!vacinaEstoqueId()" disabled>Selecione a vacina</option>
                     @for (v of vacinasEstoque(); track v.id) {
-                      <option [value]="v.id" [selected]="v.id === vacinaEstoqueId()">{{ rotuloVacinaEstoque(v) }}</option>
+                      <option
+                        [value]="v.id"
+                        [selected]="v.id === vacinaEstoqueId()"
+                        [disabled]="!!vacinaIndisponivel(v) && v.id !== vacinaEstoqueId()"
+                      >
+                        {{ rotuloVacinaEstoque(v) }}
+                      </option>
                     }
                     @if (vacinaEstoqueId() && !vacinaEstoque()) {
                       <option [value]="vacinaEstoqueId()" selected>{{ form.get('vacina.nome')?.value || 'Item atual' }} (inativo)</option>
                     }
                   </select>
-                  <small class="text-muted">A baixa no estoque acontece quando a vacina é aplicada.</small>
+                  <small class="text-muted">Precisa estar ativa, na validade e com saldo. A baixa acontece quando a vacina é aplicada.</small>
                 </div>
                 @if (vacinaEstoqueId()) {
                   <div class="col-12 col-md-4 form-field">
@@ -200,7 +206,7 @@
                 </div>
                 <div class="col-12 col-md-4 form-field">
                   <label for="vacina-nome" class="form-label">Nome *</label>
-                  <input id="vacina-nome" class="formControl" formControlName="nome" [readOnly]="!!vacinaEstoqueId()" />
+                  <input id="vacina-nome" class="formControl readonly" formControlName="nome" readonly placeholder="Vem da vacina do estoque" />
                 </div>
                 <div class="col-12 col-md-4 form-field">
                   <label for="vacina-dose" class="form-label">Dose *</label>
@@ -216,6 +222,13 @@
                         · Saldo: {{ item.saldoDescricao || item.quantidade + ' ' + item.unidade }}
                       }
                     </p>
+                  </div>
+                  <div class="col-12">
+                    <app-vacina-insumos
+                      [vacinaItemId]="vacinaEstoqueId()"
+                      [itens]="vacinaInsumos()"
+                      (itensChange)="vacinaInsumos.set($event)"
+                    />
                   </div>
                 }
               </ng-container>

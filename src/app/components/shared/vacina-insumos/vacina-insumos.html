@@ -1,0 +1,64 @@
+<fieldset class="insumos-vacina">
+  <legend>
+    <i class="fa-solid fa-syringe me-1"></i> Insumos da aplicação
+    <small class="text-muted">— seringa, agulha, diluente...; saem do estoque junto com a dose</small>
+  </legend>
+
+  @if (linhas().length) {
+    <div class="insumo-linha insumo-cabecalho" aria-hidden="true">
+      <span>Item</span><span>Qtd.</span><span>Un.</span><span>Saldo</span><span></span>
+    </div>
+  }
+
+  @for (linha of linhas(); track $index; let i = $index) {
+    <div class="insumo-linha">
+      <select
+        class="formControl"
+        [attr.aria-label]="'Insumo ' + (i + 1)"
+        (change)="atualizar(i, { itemId: +$any($event.target).value || null })"
+      >
+        <option value="" [selected]="!linha.itemId">Selecione o item</option>
+        <optgroup label="Produtos">
+          @for (p of opcoes(i, 'PRODUTO'); track p.id) {
+            <option [value]="p.id" [selected]="p.id === linha.itemId">{{ p.nome }}</option>
+          }
+        </optgroup>
+        <optgroup label="Medicamentos">
+          @for (m of opcoes(i, 'MEDICAMENTO'); track m.id) {
+            <option [value]="m.id" [selected]="m.id === linha.itemId">{{ m.nome }}{{ m.concentracao ? ' ' + m.concentracao : '' }}</option>
+          }
+        </optgroup>
+        @if (linha.itemId && !item(linha.itemId)) {
+          <option [value]="linha.itemId" selected>{{ linha.nome || 'Item atual' }} (inativo)</option>
+        }
+      </select>
+      <input
+        type="number"
+        class="formControl"
+        min="0"
+        step="0.001"
+        placeholder="Qtd."
+        [attr.aria-label]="'Quantidade do insumo ' + (i + 1)"
+        [value]="linha.quantidade ?? ''"
+        (input)="atualizar(i, { quantidade: numero($any($event.target).value) })"
+      />
+      <span class="unidade">{{ unidade(linha) || '—' }}</span>
+      <span class="saldo">
+        @if (aviso(linha); as aviso) {
+          <span class="indisponivel" title="Item indisponível no estoque"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ aviso }}</span>
+        } @else {
+          {{ linha.itemId ? saldo(linha) : '—' }}
+        }
+      </span>
+      <button type="button" class="btn btn-sm btn-outline-danger" title="Remover" [attr.aria-label]="'Remover insumo ' + (i + 1)" (click)="remover(i)">
+        <i class="fa-solid fa-trash"></i>
+      </button>
+    </div>
+  } @empty {
+    <p class="text-muted small mb-2">Só a vacina sai do estoque.</p>
+  }
+
+  <button type="button" class="btn btn-sm btn-outline-primary" (click)="adicionar()">
+    <i class="fa-solid fa-plus me-1"></i> Adicionar insumo
+  </button>
+</fieldset>

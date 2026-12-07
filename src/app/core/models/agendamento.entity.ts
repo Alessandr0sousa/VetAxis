@@ -134,6 +134,8 @@ export interface VacinaData {
   estoqueItemId?: number | null;
   /** Quanto sai do estoque a cada aplicação, na unidade de uso do item (padrão 1). */
   doseQuantidade?: number | null;
+  /** Insumos da aplicação além da vacina (seringa, diluente...), na unidade de uso de cada item. */
+  itens?: { itemId: number; quantidade: number; nome?: string | null; unidade?: string | null }[];
 }
 
 /** Serviço do catálogo agendado (nome e preço copiados no momento do agendamento). */
