@@ -22,6 +22,20 @@
     </div>
   </header>
 
+  @if (pendentesDeOutrosDias().length) {
+    <div class="pendentes">
+      <h6 class="pendentes-titulo">
+        <i class="fa-solid fa-hourglass-half"></i> {{ tituloPendentes() }}
+        <span class="badge rounded-pill">{{ pendentesDeOutrosDias().length }}</span>
+      </h6>
+      <div class="agendamento-grid">
+        @for (item of pendentesDeOutrosDias(); track item.id) {
+          <ng-container [ngTemplateOutlet]="cartao" [ngTemplateOutletContext]="{ $implicit: item, comData: true }"></ng-container>
+        }
+      </div>
+    </div>
+  }
+
   @if (carregando()) {
     <div class="empty-state">
       <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
@@ -41,29 +55,33 @@
   } @else {
     <div class="agendamento-grid">
       @for (item of itens(); track item.id) {
-        <article class="agendamento-card" [class]="classeStatus(item.status)">
-          <header>
-            <span class="horario"><i class="fa-regular fa-clock"></i> {{ item.horario }}</span>
-            <span class="status-chip" [class]="classeStatus(item.status)">{{ rotuloStatus(item.status) }}</span>
-          </header>
-          <strong class="pet">{{ item.pet?.nome || 'Pet não informado' }}</strong>
-          <span class="meta">
-            @if (item.pet?.especie) { {{ item.pet.especie }} · }
-            {{ item.pet?.cliente?.nome || 'Tutor não informado' }}
-          </span>
-          <span class="meta"><i class="fa-solid fa-user-doctor"></i> {{ item.veterinario?.nome || '—' }}</span>
-          @if (podeIniciar(item.status)) {
-            <button type="button" class="btn btn-sm btn-primary mt-2 align-self-end" (click)="iniciar.emit(item)">
-              @if (item.status === 'AGUARDANDO_LAUDO') {
-                <i class="fa-solid fa-file-medical me-1"></i> Laudar
-              } @else {
-                <i class="fa-solid fa-play me-1"></i>
-                {{ item.status === 'INICIADO' ? 'Continuar' : 'Iniciar' }}
-              }
-            </button>
-          }
-        </article>
+        <ng-container [ngTemplateOutlet]="cartao" [ngTemplateOutletContext]="{ $implicit: item }"></ng-container>
       }
     </div>
   }
 </section>
+
+<ng-template #cartao let-item let-comData="comData">
+  <article class="agendamento-card" [class]="classeStatus(item.status)">
+    <header>
+      <span class="horario"><i class="fa-regular fa-clock"></i> @if (comData) { {{ item.dia }} · }{{ item.horario }}</span>
+      <span class="status-chip" [class]="classeStatus(item.status)">{{ rotuloStatus(item.status) }}</span>
+    </header>
+    <strong class="pet">{{ item.pet?.nome || 'Pet não informado' }}</strong>
+    <span class="meta">
+      @if (item.pet?.especie) { {{ item.pet.especie }} · }
+      {{ item.pet?.cliente?.nome || 'Tutor não informado' }}
+    </span>
+    <span class="meta"><i class="fa-solid fa-user-doctor"></i> {{ item.veterinario?.nome || '—' }}</span>
+    @if (podeIniciar(item.status)) {
+      <button type="button" class="btn btn-sm btn-primary mt-2 align-self-end" (click)="iniciar.emit(item)">
+        @if (item.status === 'AGUARDANDO_LAUDO') {
+          <i class="fa-solid fa-file-medical me-1"></i> Laudar
+        } @else {
+          <i class="fa-solid fa-play me-1"></i>
+          {{ item.status === 'INICIADO' ? 'Continuar' : 'Iniciar' }}
+        }
+      </button>
+    }
+  </article>
+</ng-template>
