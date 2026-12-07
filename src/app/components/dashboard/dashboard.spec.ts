@@ -10,6 +10,7 @@ import { InternacaoService } from '@features/internacoes';
 import { AgendamentosService } from '@features/agendamentos';
 import { EscalaVeterinariosService, VeterinarioService } from '@features/veterinarios';
 import { AlertService } from '@shared/services';
+import { PlanoService } from '@features/planos';
 
 describe('Dashboard', () => {
   let component: Dashboard;
@@ -84,6 +85,17 @@ describe('Dashboard', () => {
     buscar: () => of({ content: [] }),
   };
 
+  const planoServiceMock = {
+    meu: () =>
+      of({
+        clinicaId: 1, nome: 'Clínica', tipo: 'CLINICA', ativo: true,
+        plano: 'CLINICA_ESSENCIAL', planoRotulo: 'Clínica Essencial', vencimento: null, vencido: false,
+        planoEfetivo: 'CLINICA_ESSENCIAL', planoEfetivoRotulo: 'Clínica Essencial',
+        limites: { usuarios: 3, pets: null }, uso: { usuarios: 1, pets: 0 },
+        cobranca: { plano: 149, usuariosExtras: 0, valorUsuariosExtras: 0, total: 149 },
+      }),
+  };
+
   const alertServiceMock = {
     error: jasmine.createSpy('error'),
   };
@@ -99,6 +111,7 @@ describe('Dashboard', () => {
         { provide: VeterinarioService, useValue: veterinarioServiceMock },
         { provide: EscalaVeterinariosService, useValue: escalaServiceMock },
         { provide: AlertService, useValue: alertServiceMock },
+        { provide: PlanoService, useValue: planoServiceMock },
         provideRouter([]),
         provideZonelessChangeDetection(),
       ],

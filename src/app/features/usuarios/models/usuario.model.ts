@@ -48,6 +48,8 @@ export interface UsuarioPayload {
   clinicaId?: number | null;
   /** Obrigatório ao criar autônomo; no PUT do autônomo atualiza os dados profissionais. */
   veterinario?: Omit<DadosProfissionais, 'id'>;
+  /** Aceita o usuário além dos incluídos no plano da clínica (cobrado à parte). */
+  confirmarCobrancaExtra?: boolean;
 }
 
 export interface FiltroUsuarios {

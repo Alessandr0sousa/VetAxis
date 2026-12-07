@@ -6,8 +6,11 @@
       @if (p.vencimento && !p.vencido) { <span class="detalhe">· vence em {{ data(p.vencimento) }}</span> }
     </div>
     <div class="plano-uso">
-      <span [class.limite]="perto(p.uso.usuarios, p.limites.usuarios) && p.limites.usuarios > 1">
+      <span>
         <i class="fa-solid fa-users"></i> {{ p.uso.usuarios }}/{{ p.limites.usuarios }} usuário{{ p.limites.usuarios > 1 ? 's' : '' }}
+        @if (p.cobranca.usuariosExtras > 0) {
+          <span class="extra">({{ p.cobranca.usuariosExtras }} extra{{ p.cobranca.usuariosExtras > 1 ? 's' : '' }}, +{{ reais(p.cobranca.valorUsuariosExtras) }}/mês)</span>
+        }
       </span>
       <span [class.limite]="perto(p.uso.pets, p.limites.pets)">
         <i class="fa-solid fa-paw"></i>
