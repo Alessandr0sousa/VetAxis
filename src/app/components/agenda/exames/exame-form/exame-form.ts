@@ -35,7 +35,6 @@ export class ExameForm implements OnInit {
   });
 
   readonly laudoForm = this.fb.group({
-    achados: [''],
     laudo: ['', Validators.required],
   });
 
@@ -52,7 +51,7 @@ export class ExameForm implements OnInit {
       materialColetado: valor('materialColetado'),
       descricao: valor('descricao'),
     });
-    this.laudoForm.patchValue({ achados: valor('achados'), laudo: valor('laudo') });
+    this.laudoForm.patchValue({ laudo: valor('laudo') });
 
     const status = String(ag.status || exame.statusExame || '').toUpperCase();
     this.etapa.set(status === StatusAgendamento.AGUARDANDO_LAUDO ? 'laudo' : 'realizacao');
@@ -92,7 +91,6 @@ export class ExameForm implements OnInit {
       tipo: r.tipo?.trim() ?? '',
       materialColetado: r.materialColetado?.trim() ?? '',
       descricao: r.descricao?.trim() ?? '',
-      achados: l.achados?.trim() ?? '',
       laudo: l.laudo?.trim() ?? '',
     };
 

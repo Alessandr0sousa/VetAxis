@@ -79,22 +79,16 @@
       <form [formGroup]="laudoForm" (ngSubmit)="concluirExame()" novalidate>
         <div class="row">
           <div class="mb-3 col-md-12 form-field">
-            <label for="achados" class="form-label">Achados</label>
-            <textarea id="achados" class="formControl" formControlName="achados" rows="3"
-              placeholder="Resultados e valores observados"></textarea>
-          </div>
-
-          <div class="mb-3 col-md-12 form-field">
             <label for="laudo" class="form-label">Laudo *</label>
             <textarea id="laudo" class="formControl" formControlName="laudo" rows="6"
-              placeholder="Interpretação e conclusão do exame"></textarea>
+              placeholder="Resultados observados, interpretação e conclusão do exame"></textarea>
             @if (laudoForm.controls.laudo.touched && laudoForm.controls.laudo.invalid) {
               <small class="text-danger">Informe o laudo do exame.</small>
             }
           </div>
 
           <div class="mb-3 col-md-12">
-            <label class="form-label mb-0">Resultado do exame *</label>
+            <label class="form-label mb-1">Resultado do exame *</label>
             <app-anexos-upload [agendamentoId]="agendamento?.id"></app-anexos-upload>
             @if (totalAnexos() === 0) {
               <small class="text-muted">Anexe o resultado (PDF ou imagem) para concluir o exame.</small>
