@@ -31,6 +31,11 @@ export class Planos implements OnInit {
   readonly termo = signal('');
   readonly edicoes = signal<Record<number, Edicao>>({});
 
+  /** Total mensal a cobrar das contas ativas. */
+  readonly totalGeral = computed(() =>
+    this.contas().filter((c) => c.ativo).reduce((soma, c) => soma + c.cobranca.total, 0),
+  );
+
   readonly visiveis = computed(() => {
     const termo = this.termo();
     return this.contas().filter((c) => !termo || contemTexto(termo, c.nome));
@@ -101,6 +106,10 @@ export class Planos implements OnInit {
       const { [conta.clinicaId]: _, ...resto } = todas;
       return resto;
     });
+  }
+
+  reais(valor: number): string {
+    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
   /** dd/MM/yyyy */

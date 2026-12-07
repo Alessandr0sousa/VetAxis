@@ -5,8 +5,8 @@ import { PlanoConta, PlanoService } from '@features/planos';
 const AVISAR_VENCIMENTO_EM_DIAS = 10;
 
 /**
- * Plano da conta logada no Dashboard: uso x limites e vencimento. Fica em destaque quando
- * o plano venceu, vence em breve ou o uso chegou a 80% do limite.
+ * Plano da conta logada no Dashboard: uso x limites, usuários extras (cobrados à parte) e
+ * vencimento. Fica em destaque quando o plano venceu, vence em breve ou os pets chegam a 80% do limite.
  */
 @Component({
   selector: 'app-plano-aviso',
@@ -37,7 +37,6 @@ export class PlanoAviso implements OnInit {
       return dias === 0 ? 'O plano vence hoje.' : `O plano vence em ${dias} dia${dias > 1 ? 's' : ''}.`;
     }
     if (this.perto(p.uso.pets, p.limites.pets)) return 'Você está perto do limite de pets do plano.';
-    if (this.perto(p.uso.usuarios, p.limites.usuarios) && p.limites.usuarios > 1) return 'Você está perto do limite de usuários do plano.';
     return '';
   });
 
@@ -47,6 +46,10 @@ export class PlanoAviso implements OnInit {
 
   perto(uso: number, limite: number | null): boolean {
     return limite !== null && uso >= limite * 0.8;
+  }
+
+  reais(valor: number): string {
+    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
   /** dd/MM/yyyy */

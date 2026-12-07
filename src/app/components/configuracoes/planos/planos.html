@@ -4,7 +4,7 @@
       <h4 class="screen-title"><i class="fa-solid fa-tags" aria-hidden="true"></i> Planos</h4>
       <p class="page-subtitle">
         Plano e vencimento de cada conta. Vencido, o plano pago volta para os limites do Freemium
-        (1 usuário e 50 pets). Os limites só barram novos cadastros.
+        (1 usuário e 50 pets). Na clínica, cada usuário além dos incluídos no plano custa R$ 25,00/mês.
       </p>
     </div>
     <div class="page-header-actions">
@@ -19,7 +19,11 @@
       <div class="plano-card">
         <strong>{{ p.rotulo }}</strong>
         <span>{{ p.tipo === 'AUTONOMO' ? 'Veterinário autônomo' : 'Clínica' }}</span>
-        <span><i class="fa-solid fa-users"></i> {{ p.maxUsuarios }} usuário{{ p.maxUsuarios > 1 ? 's' : '' }}</span>
+        <span class="preco">{{ p.preco === 0 ? 'Grátis' : reais(p.preco) + '/mês' }}</span>
+        <span>
+          <i class="fa-solid fa-users"></i> {{ p.maxUsuarios }} usuário{{ p.maxUsuarios > 1 ? 's' : '' }}
+          @if (p.usuarioExtra !== null) { incluídos (+{{ reais(p.usuarioExtra) }} cada extra) }
+        </span>
         <span><i class="fa-solid fa-paw"></i> {{ p.maxPets === null ? 'Pets sem limite' : 'Até ' + p.maxPets + ' pets' }}</span>
       </div>
     }
@@ -27,6 +31,9 @@
 
   <div class="card">
     <div class="card-header filtros">
+      <span class="total-geral">
+        Total mensal das contas ativas: <strong>{{ reais(totalGeral()) }}</strong>
+      </span>
       <div class="search">
         <i class="fa-solid fa-magnifying-glass"></i>
         <input
@@ -48,13 +55,14 @@
             <th>Plano</th>
             <th>Vencimento</th>
             <th>Uso</th>
+            <th class="text-end">Cobrança mensal</th>
             <th class="text-end">Ações</th>
           </tr>
         </thead>
         <tbody>
           @if (carregando()) {
             <tr>
-              <td colspan="5" class="empty-state">
+              <td colspan="6" class="empty-state">
                 <div class="spinner-border spinner-border-sm text-secondary" role="status"></div> Carregando...
               </td>
             </tr>
@@ -104,6 +112,15 @@
                     <i class="fa-solid fa-paw"></i> {{ c.uso.pets }}{{ c.limites.pets === null ? '' : '/' + c.limites.pets }}
                   </span>
                 </td>
+                <td class="text-end text-nowrap cobranca">
+                  <strong>{{ reais(c.cobranca.total) }}</strong>
+                  @if (c.cobranca.usuariosExtras > 0) {
+                    <div class="small text-muted">
+                      {{ reais(c.cobranca.plano) }} + {{ c.cobranca.usuariosExtras }} extra{{ c.cobranca.usuariosExtras > 1 ? 's' : '' }}
+                      ({{ reais(c.cobranca.valorUsuariosExtras) }})
+                    </div>
+                  }
+                </td>
                 <td class="text-end text-nowrap">
                   @if (alterado(c)) {
                     <button type="button" class="btn btn-sm btn-outline-secondary me-1" (click)="descartar(c)">Desfazer</button>
@@ -115,7 +132,7 @@
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="5" class="empty-state">Nenhuma conta encontrada.</td></tr>
+              <tr><td colspan="6" class="empty-state">Nenhuma conta encontrada.</td></tr>
             }
           }
         </tbody>

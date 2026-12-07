@@ -149,8 +149,11 @@
   } @else {
     <header class="page-header">
       <div class="page-header-main">
-        <h4 class="screen-title">Usuários</h4>
-        <p class="page-subtitle">{{ totalElementos() }} usuário(s) com acesso ao sistema</p>
+        <h4 class="screen-title">Perfis de acesso</h4>
+        <p class="page-subtitle">
+          {{ totalElementos() }} usuário(s) com acesso ao sistema. Usuário além dos incluídos no plano da clínica
+          é cobrado à parte (R$ 25,00/mês).
+        </p>
       </div>
       <div class="page-header-actions">
         <button type="button" class="btn btn-primary" (click)="novo()">

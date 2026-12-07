@@ -135,9 +135,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./components/configuracoes/clinicas/clinicas').then((m) => m.Clinicas),
       },
+      // Perfis de acesso: cadastro de usuários com perfil e clínica (ou autônomo)
       {
-        path: 'configuracoes/usuarios',
-        title: 'Usuários',
+        path: 'configuracoes/perfis',
+        title: 'Perfis de acesso',
         canActivate: [roleGuard],
         data: { roles: PERFIS_SISTEMA },
         loadComponent: () =>
@@ -151,7 +152,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./components/configuracoes/planos/planos').then((m) => m.Planos),
       },
-      emConstrucao('configuracoes/perfis', 'Perfis de acesso', 'fa-solid fa-lock', PERFIS_SISTEMA),
+      { path: 'configuracoes/usuarios', redirectTo: 'configuracoes/perfis', pathMatch: 'full' },
 
       // Módulos planejados (Financeiro: só ADMIN_SISTEMA enquanto não tiver conteúdo)
       emConstrucao('financeiro/faturamento', 'Faturamento', 'fa-solid fa-file-invoice-dollar', PERFIS_SISTEMA),

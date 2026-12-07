@@ -318,6 +318,14 @@ export class Usuarios {
       ...(valor.password ? { password: valor.password } : {}),
     };
 
+    this.enviar(payload, usuario);
+  }
+
+  /**
+   * Salva o usuário. Se ele passar dos incluídos no plano da clínica, a API pede a confirmação
+   * da cobrança extra (409 COBRANCA_USUARIO_EXTRA): confirmado, reenvia aceitando a cobrança.
+   */
+  private enviar(payload: UsuarioPayload, usuario: Usuario | null | undefined): void {
     const request$ = usuario ? this.service.atualizar(usuario.id, payload) : this.service.criar(payload);
 
     this.salvando.set(true);
@@ -328,8 +336,13 @@ export class Usuarios {
         this.fecharForm();
         this.carregar(usuario ? this.pagina() : 0);
       },
-      error: (err: HttpErrorResponse) => {
+      error: async (err: HttpErrorResponse) => {
         this.salvando.set(false);
+        if (err.status === 409 && err.error?.detalhes?.codigo === 'COBRANCA_USUARIO_EXTRA') {
+          const ok = await this.alert.confirm(`${err.error.message} Confirmar?`, 'Usuário extra');
+          if (ok) this.enviar({ ...payload, confirmarCobrancaExtra: true }, usuario);
+          return;
+        }
         this.aplicarErrosValidacao(err);
         this.alert.error(this.mensagemErro(err, 'Erro ao salvar usuário.'));
       },

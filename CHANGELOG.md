@@ -8,6 +8,21 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.6.0] - 2026-12-07
+
+Compatível com a API VetAxis 2.6.0.
+
+### Alterado
+- Configurações › Usuários virou **Perfis de acesso** (o endereço antigo redireciona): o
+  administrador do sistema cadastra os usuários, escolhe o perfil e a clínica (ou nenhuma, para o
+  veterinário autônomo). Usuário além dos incluídos no plano da clínica pede confirmação da
+  cobrança extra de R$ 25,00/mês.
+- Configurações › Planos: preço de cada plano, cobrança mensal de cada conta (mensalidade +
+  usuários extras) e o total mensal das contas ativas. O Dashboard mostra os usuários extras.
+
+### Corrigido
+- Teste do Dashboard sem o serviço de planos (falhava desde a 2.5.0).
+
 ## [2.5.0] - 2026-12-07
 
 Compatível com a API VetAxis 2.5.0.

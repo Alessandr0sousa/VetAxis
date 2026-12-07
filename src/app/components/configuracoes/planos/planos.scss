@@ -22,6 +22,24 @@
   }
 
   i { width: 1rem; }
+
+  .preco {
+    font-weight: 600;
+    color: var(--va-text);
+  }
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.total-geral {
+  order: 2;
+  font-size: 0.9rem;
 }
 
 td select,
