@@ -4,6 +4,11 @@
       <i class="fa-solid fa-tags"></i>
       <span>Plano <strong>{{ p.planoRotulo }}</strong></span>
       @if (p.vencimento && !p.vencido) { <span class="detalhe">· vence em {{ data(p.vencimento) }}</span> }
+      @if (podeMudar) {
+        <a routerLink="/meu-plano" class="btn btn-sm btn-outline-primary ms-2">
+          <i class="fa-solid fa-arrow-up-right-dots me-1"></i> Mudar de plano
+        </a>
+      }
     </div>
     <div class="plano-uso">
       <span>
@@ -16,10 +21,13 @@
         <i class="fa-solid fa-paw"></i>
         {{ p.uso.pets }}{{ p.limites.pets === null ? '' : '/' + p.limites.pets }} pets
       </span>
+      @for (l of outros(); track l.chave) {
+        <span [class.limite]="perto(l.uso, l.limite)"><i [class]="l.icone"></i> {{ l.uso }}/{{ l.limite }} {{ l.rotulo }}</span>
+      }
     </div>
     @if (mensagem()) {
       <p class="plano-mensagem">
-        <i class="fa-solid fa-triangle-exclamation"></i> {{ mensagem() }} Fale com o suporte do VetAxis para mudar de plano.
+        <i class="fa-solid fa-triangle-exclamation"></i> {{ mensagem() }} {{ podeMudar ? 'Veja os planos em “Mudar de plano”.' : 'Fale com o administrador da clínica para mudar de plano.' }}
       </p>
     }
   </aside>

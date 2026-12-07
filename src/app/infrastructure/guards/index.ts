@@ -6,3 +6,4 @@ export * from './login-redirect.guard';
 export * from './role.guard';
 export * from './perfis';
 export * from './autonomo.guard';
+export * from './plano.guard';

@@ -1,6 +1,6 @@
 <nav class="sidebar" [class.collapsed]="layout.sidebarCollapsed()" aria-label="Menu principal">
   <ul class="menu">
-    @for (item of itens; track item.label) {
+    @for (item of itens(); track item.label) {
       <li>
         @if (item.children) {
           <button

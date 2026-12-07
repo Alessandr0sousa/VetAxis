@@ -1,16 +1,29 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { PlanoConta, PlanoService } from '@features/planos';
+import { UserProfileService } from '@infrastructure/storage';
+
+/** Limites mostrados além de usuários e pets (só aparecem os que o plano limita). */
+const OUTROS_LIMITES: { chave: 'clientes' | 'servicos' | 'medicamentos' | 'produtos' | 'agendamentosMes' | 'diasEscala'; icone: string; rotulo: string }[] = [
+  { chave: 'clientes', icone: 'fa-solid fa-user', rotulo: 'clientes' },
+  { chave: 'servicos', icone: 'fa-solid fa-briefcase-medical', rotulo: 'serviços' },
+  { chave: 'medicamentos', icone: 'fa-solid fa-pills', rotulo: 'medicamentos' },
+  { chave: 'produtos', icone: 'fa-solid fa-box', rotulo: 'produtos' },
+  { chave: 'agendamentosMes', icone: 'fa-solid fa-calendar-days', rotulo: 'agendamentos no mês' },
+  { chave: 'diasEscala', icone: 'fa-solid fa-calendar-check', rotulo: 'dias de escala' },
+];
 
 /** Dias para o vencimento a partir dos quais o aviso fica em destaque. */
 const AVISAR_VENCIMENTO_EM_DIAS = 10;
 
 /**
  * Plano da conta logada no Dashboard: uso x limites, usuários extras (cobrados à parte) e
- * vencimento. Fica em destaque quando o plano venceu, vence em breve ou os pets chegam a 80% do limite.
+ * vencimento. Fica em destaque quando o plano venceu, vence em breve ou algum limite chega a 80%.
  */
 @Component({
   selector: 'app-plano-aviso',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink],
   templateUrl: './plano-aviso.html',
   styleUrl: './plano-aviso.scss',
 })
@@ -18,6 +31,8 @@ export class PlanoAviso implements OnInit {
   private readonly service = inject(PlanoService);
 
   readonly plano = signal<PlanoConta | null>(null);
+  /** Quem pode mudar de plano: o autônomo e o ADMIN da clínica. */
+  readonly podeMudar = inject(UserProfileService).possuiPerfil(['ADMIN']);
 
   readonly diasParaVencer = computed(() => {
     const v = this.plano()?.vencimento;
@@ -26,6 +41,15 @@ export class PlanoAviso implements OnInit {
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
     return Math.round((new Date(a, m - 1, d).getTime() - hoje.getTime()) / 86_400_000);
+  });
+
+  /** Demais limites do plano com o uso atual (no Freemium: clientes, serviços, estoque, agenda e escala). */
+  readonly outros = computed(() => {
+    const p = this.plano();
+    if (!p) return [];
+    return OUTROS_LIMITES
+      .map((l) => ({ ...l, uso: p.uso[l.chave] ?? 0, limite: p.limites[l.chave] }))
+      .filter((l): l is typeof l & { limite: number } => l.limite !== null && l.limite !== undefined);
   });
 
   readonly mensagem = computed(() => {
@@ -37,6 +61,8 @@ export class PlanoAviso implements OnInit {
       return dias === 0 ? 'O plano vence hoje.' : `O plano vence em ${dias} dia${dias > 1 ? 's' : ''}.`;
     }
     if (this.perto(p.uso.pets, p.limites.pets)) return 'Você está perto do limite de pets do plano.';
+    const outro = this.outros().find((l) => this.perto(l.uso, l.limite));
+    if (outro) return `Você está perto do limite de ${outro.rotulo} do plano.`;
     return '';
   });
 

@@ -5,6 +5,7 @@ import {
   authGuard,
   autonomoGuard,
   loginRedirectGuard,
+  planoGuard,
   roleGuard,
 } from '@infrastructure/guards';
 
@@ -51,6 +52,7 @@ export const routes: Routes = [
       {
         path: 'pets/:id/historico',
         title: 'Histórico do pet',
+        canActivate: [planoGuard('historicoPet')],
         loadComponent: () =>
           import('./components/pets/pet-historico/pet-historico').then((m) => m.PetHistoricoPage),
       },
@@ -92,11 +94,13 @@ export const routes: Routes = [
       {
         path: 'agenda/exames',
         title: 'Exames',
+        canActivate: [planoGuard('exames')],
         loadComponent: () => import('./components/agenda/exames/exames').then((m) => m.Exames),
       },
       {
         path: 'agenda/vacinas',
         title: 'Vacinas',
+        canActivate: [planoGuard('vacinas')],
         loadComponent: () => import('./components/agenda/vacinas/vacinas').then((m) => m.Vacinas),
       },
       {
@@ -111,6 +115,15 @@ export const routes: Routes = [
         loadComponent: () => import('./components/internacao/internacao').then((m) => m.Internacao),
       },
       { path: 'internacao', redirectTo: 'internacoes', pathMatch: 'full' },
+
+      // Meu plano: comparar e mudar de plano pelo Asaas (autônomo e ADMIN da clínica)
+      {
+        path: 'meu-plano',
+        title: 'Meu plano',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+        loadComponent: () => import('./components/meu-plano/meu-plano').then((m) => m.MeuPlano),
+      },
 
       // Escala (menu principal)
       {

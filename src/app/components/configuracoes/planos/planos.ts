@@ -108,6 +108,25 @@ export class Planos implements OnInit {
     });
   }
 
+  /** Limites e telas que ficam de fora do plano (só o que é limitado aparece). */
+  restricoes(p: PlanoCatalogo): string[] {
+    const linhas: string[] = [];
+    if (p.maxClientes !== null) linhas.push(`Até ${p.maxClientes} clientes`);
+    if (p.maxServicos !== null) linhas.push(`Até ${p.maxServicos} serviços no catálogo`);
+    if (p.maxItensEstoque !== null) linhas.push(`Até ${p.maxItensEstoque} medicamentos e ${p.maxItensEstoque} produtos`);
+    if (p.maxAgendamentosMes !== null) linhas.push(`Até ${p.maxAgendamentosMes} agendamentos/mês (consultas e serviços)`);
+    if (p.janelaEscalaDias !== null) {
+      linhas.push(`Escala nos próximos ${p.janelaEscalaDias} dias${p.maxDiasEscala !== null ? ` (até ${p.maxDiasEscala} dias)` : ''}`);
+    }
+    const sem = [
+      !p.recursos.exames && 'exames',
+      !p.recursos.vacinas && 'vacinas',
+      !p.recursos.historicoPet && 'histórico do pet',
+    ].filter(Boolean);
+    if (sem.length) linhas.push(`Sem ${sem.join(', ').replace(/, ([^,]*)$/, ' e $1')}`);
+    return linhas;
+  }
+
   reais(valor: number): string {
     return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }

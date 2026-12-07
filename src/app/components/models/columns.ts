@@ -12,6 +12,8 @@ export interface ColumnAction<T> {
   type?: 'edit' | 'consultar' | 'delete' | string; // opcional
   /** Perfis que podem ver a ação; ausente = todos. */
   roles?: string[];
+  /** Condição extra para mostrar a ação (ex.: tela incluída no plano da conta). */
+  visivel?: () => boolean;
   /** Texto da confirmação (ações 'delete'). */
   confirmacao?: (row: T) => string;
 }

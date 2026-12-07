@@ -145,7 +145,7 @@ export class GenericList<T extends BaseEntity> implements AfterViewInit {
   }
 
   acoesVisiveis(acoes: ColumnAction<T>[]): ColumnAction<T>[] {
-    return acoes.filter((a) => !a.roles?.length || this.perfil.possuiPerfil(a.roles));
+    return acoes.filter((a) => (!a.roles?.length || this.perfil.possuiPerfil(a.roles)) && (a.visivel?.() ?? true));
   }
 
   private async excluir(acao: ColumnAction<T>, row: T): Promise<void> {

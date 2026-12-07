@@ -91,7 +91,12 @@ describe('Dashboard', () => {
         clinicaId: 1, nome: 'Clínica', tipo: 'CLINICA', ativo: true,
         plano: 'CLINICA_ESSENCIAL', planoRotulo: 'Clínica Essencial', vencimento: null, vencido: false,
         planoEfetivo: 'CLINICA_ESSENCIAL', planoEfetivoRotulo: 'Clínica Essencial',
-        limites: { usuarios: 3, pets: null }, uso: { usuarios: 1, pets: 0 },
+        limites: {
+          usuarios: 3, pets: null, clientes: null, servicos: null, medicamentos: null, produtos: null,
+          agendamentosMes: null, janelaEscalaDias: null, diasEscala: null,
+        },
+        uso: { usuarios: 1, pets: 0, clientes: 0, servicos: 0, medicamentos: 0, produtos: 0, agendamentosMes: 0 },
+        recursos: { exames: true, vacinas: true, historicoPet: true },
         cobranca: { plano: 149, usuariosExtras: 0, valorUsuariosExtras: 0, total: 149 },
       }),
   };

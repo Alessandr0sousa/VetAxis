@@ -1,0 +1,135 @@
+<section class="page">
+  <header class="page-header">
+    <div class="page-header-main">
+      <h4 class="screen-title"><i class="fa-solid fa-tags" aria-hidden="true"></i> Meu plano</h4>
+      <p class="page-subtitle">Compare os planos e mude quando quiser. A cobrança é feita pelo Asaas (PIX, boleto ou cartão).</p>
+    </div>
+  </header>
+
+  @if (carregando()) {
+    <div class="empty-state">
+      <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+      <span>Carregando planos...</span>
+    </div>
+  } @else if (erro()) {
+    <div class="empty-state text-danger">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>Não foi possível carregar os planos.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else if (dados(); as d) {
+    <div class="situacao card">
+      <div class="card-body">
+        <div>
+          Plano atual: <strong>{{ d.conta.planoRotulo }}</strong>
+          @if (d.conta.vencido) {
+            <span class="text-danger"> · venceu (a conta está com os limites do {{ d.conta.planoEfetivoRotulo }})</span>
+          } @else if (d.conta.vencimento) {
+            <span class="text-muted"> · vale até {{ data(d.conta.vencimento) }}</span>
+          }
+        </div>
+        @if (d.assinatura.planoSolicitado) {
+          <div class="aguardando">
+            <i class="fa-solid fa-hourglass-half"></i>
+            Aguardando o pagamento do plano <strong>{{ d.assinatura.planoSolicitadoRotulo }}</strong>.
+            O plano muda assim que o Asaas confirmar.
+            <span class="acoes">
+              @if (d.assinatura.faturaUrl) {
+                <button type="button" class="btn btn-sm btn-primary" (click)="abrirFatura(d.assinatura.faturaUrl)">
+                  <i class="fa-solid fa-file-invoice-dollar me-1"></i> Pagar fatura
+                </button>
+              }
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="carregar()">
+                <i class="fa-solid fa-rotate me-1"></i> Já paguei
+              </button>
+            </span>
+          </div>
+        }
+        @if (d.precisaDocumento) {
+          <label class="documento">
+            CPF ou CNPJ para a cobrança
+            <input class="form-control form-control-sm" [(ngModel)]="cpfCnpj" placeholder="Somente números" maxlength="18" />
+          </label>
+        }
+      </div>
+    </div>
+
+    <div class="comparacao">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th></th>
+            @for (p of d.planos; track p.codigo) {
+              <th class="plano" [class.atual]="p.atual">
+                <span class="nome">{{ p.rotulo }}</span>
+                <span class="preco">{{ p.valorMensal === 0 ? 'Grátis' : reais(p.valorMensal) + '/mês' }}</span>
+                @if (p.usuarioExtra !== null && p.valorMensal > p.preco) {
+                  <span class="detalhe">{{ reais(p.preco) }} + usuários extras</span>
+                }
+                @if (p.atual) { <span class="badge-atual">Plano atual</span> }
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of linhas; track l.rotulo) {
+            <tr>
+              <th scope="row"><i [class]="l.icone"></i> {{ l.rotulo }}</th>
+              @for (p of d.planos; track p.codigo) {
+                @let v = valor(l, p);
+                <td [class.atual]="p.atual">
+                  @if (ehTexto(v)) {
+                    {{ v }}
+                  } @else if (v) {
+                    <i class="fa-solid fa-check text-success" aria-label="Incluído"></i>
+                  } @else {
+                    <i class="fa-solid fa-xmark text-muted" aria-label="Não incluído"></i>
+                  }
+                </td>
+              }
+            </tr>
+          }
+          @if (d.planos[0]?.usuarioExtra !== null) {
+            <tr>
+              <th scope="row"><i class="fa-solid fa-user-plus"></i> Usuário extra</th>
+              @for (p of d.planos; track p.codigo) {
+                <td [class.atual]="p.atual">{{ p.usuarioExtra === null ? '—' : reais(p.usuarioExtra) + '/mês cada' }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th></th>
+            @for (p of d.planos; track p.codigo) {
+              <td [class.atual]="p.atual">
+                @if (p.codigo === 'FREEMIUM') {
+                  @if (d.assinatura.ativa) {
+                    <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="!!enviando()" (click)="cancelar()">
+                      Voltar ao Freemium
+                    </button>
+                  }
+                } @else if (p.atual && !d.conta.vencido && d.assinatura.ativa && !d.assinatura.planoSolicitado) {
+                  <span class="text-muted small">Assinatura ativa</span>
+                } @else if (d.assinatura.planoSolicitado === p.codigo) {
+                  <span class="text-muted small">Aguardando pagamento</span>
+                } @else {
+                  <button type="button" class="btn btn-sm btn-primary" [disabled]="!!enviando()" (click)="assinar(p)">
+                    @if (enviando() === p.codigo) { <span class="spinner-border spinner-border-sm me-1"></span> }
+                    {{ p.atual ? 'Renovar' : 'Mudar para este plano' }}
+                  </button>
+                }
+              </td>
+            }
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    @if (d.assinatura.ativa && d.conta.tipo === 'CLINICA') {
+      <p class="text-end">
+        <button type="button" class="btn btn-sm btn-link text-danger" [disabled]="!!enviando()" (click)="cancelar()">Cancelar assinatura</button>
+      </p>
+    }
+  }
+</section>

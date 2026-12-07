@@ -12,8 +12,8 @@
         { "label": "Visão do dia", "icon": "fa-solid fa-calendar-day", "routerLink": ["/agenda"] },
         { "label": "Consultas", "icon": "fa-solid fa-stethoscope", "routerLink": ["/consultas"] },
         { "label": "Cirurgias", "icon": "fa-solid fa-scissors", "routerLink": ["/agenda/cirurgias"], "ocultoAutonomo": true },
-        { "label": "Exames", "icon": "fa-solid fa-vials", "routerLink": ["/agenda/exames"] },
-        { "label": "Vacinas", "icon": "fa-solid fa-syringe", "routerLink": ["/agenda/vacinas"] },
+        { "label": "Exames", "icon": "fa-solid fa-vials", "routerLink": ["/agenda/exames"], "recurso": "exames" },
+        { "label": "Vacinas", "icon": "fa-solid fa-syringe", "routerLink": ["/agenda/vacinas"], "recurso": "vacinas" },
         { "label": "Serviços", "icon": "fa-solid fa-briefcase-medical", "routerLink": ["/agenda/servicos"] }
       ]
     },
@@ -58,6 +58,12 @@
         { "label": "Medicamentos", "icon": "fa-solid fa-pills", "routerLink": ["/estoque/medicamentos"] },
         { "label": "Produtos", "icon": "fa-solid fa-box", "routerLink": ["/estoque/produtos"] }
       ]
+    },
+    {
+      "label": "Meu plano",
+      "icon": "fa-solid fa-tags",
+      "routerLink": ["/meu-plano"],
+      "roles": ["ADMIN"]
     },
     {
       "label": "Configurações",

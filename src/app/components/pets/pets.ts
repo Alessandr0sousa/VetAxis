@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { contemTexto } from '@shared/utils';
 import { Columns } from '../models/columns';
 import { PetService } from '@features/pets';
+import { RecursosDoPlanoService } from '@features/planos';
 import { Pet } from './../models/pet';
 import { GenericList } from './../shared/generic-list/generic-list';
 import { PetForm } from './pet-form/pet-form';
@@ -17,6 +18,7 @@ import { PetForm } from './pet-form/pet-form';
 export class Pets {
   petService = inject(PetService);
   private readonly router = inject(Router);
+  private readonly plano = inject(RecursosDoPlanoService);
   petForm = PetForm;
   icone = 'fa-solid fa-paw';
 
@@ -41,6 +43,8 @@ export class Pets {
           icon: 'fa-solid fa-clock-rotate-left',
           title: 'Histórico',
           callback: (p: Pet) => this.router.navigate(['/pets', p.id, 'historico']),
+          // O Freemium não inclui o histórico do pet
+          visivel: () => this.plano.recursos().historicoPet,
         },
         {
           type: 'consultar',
@@ -52,6 +56,10 @@ export class Pets {
       ],
     },
   ];
+
+  constructor() {
+    this.plano.carregar().subscribe();
+  }
 
   filtrarPets(pet: Pet, filtro: string): boolean {
     return contemTexto(filtro, pet.nome, pet.especie, pet.raca, pet.cliente?.nome);
