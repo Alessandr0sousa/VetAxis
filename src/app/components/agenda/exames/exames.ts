@@ -24,7 +24,7 @@ export class Exames implements OnInit {
   readonly tipo = TipoAgendamento.EXAME;
   readonly modo = signal<Modo>('lista');
   readonly selecionado = signal<AgendamentoCompleto | undefined>(undefined);
-  /** Exames sem laudo de qualquer data: continuam aqui até serem laudados. */
+  /** Exames de hoje para trás ainda sem laudo (agendados, em atendimento ou coletados): ficam até o laudo. */
   readonly pendentes = signal<AgendamentoCompleto[]>([]);
 
   ngOnInit(): void {

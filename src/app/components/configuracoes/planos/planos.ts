@@ -1,0 +1,117 @@
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { forkJoin } from 'rxjs';
+import { CodigoPlano, PlanoCatalogo, PlanoConta, PlanoService } from '@features/planos';
+import { AlertService } from '@shared/services';
+import { contemTexto } from '@shared/utils';
+
+/** Edição em andamento de uma linha (plano e vencimento). */
+interface Edicao {
+  plano: CodigoPlano;
+  vencimento: string;
+}
+
+/**
+ * Planos das contas (somente ADMIN_SISTEMA): escolhe o plano de cada clínica/autônomo e
+ * o vencimento. Plano pago vencido volta para os limites do Freemium.
+ */
+@Component({
+  selector: 'app-planos',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './planos.html',
+  styleUrl: './planos.scss',
+})
+export class Planos implements OnInit {
+  private readonly service = inject(PlanoService);
+  private readonly alert = inject(AlertService);
+
+  readonly catalogo = signal<PlanoCatalogo[]>([]);
+  readonly contas = signal<PlanoConta[]>([]);
+  readonly carregando = signal(true);
+  readonly salvando = signal<number | null>(null);
+  readonly termo = signal('');
+  readonly edicoes = signal<Record<number, Edicao>>({});
+
+  readonly visiveis = computed(() => {
+    const termo = this.termo();
+    return this.contas().filter((c) => !termo || contemTexto(termo, c.nome));
+  });
+
+  ngOnInit(): void {
+    this.carregar();
+  }
+
+  carregar(): void {
+    this.carregando.set(true);
+    forkJoin({ catalogo: this.service.catalogo(), contas: this.service.contas() }).subscribe({
+      next: ({ catalogo, contas }) => {
+        this.catalogo.set(catalogo);
+        this.contas.set(contas);
+        this.edicoes.set({});
+        this.carregando.set(false);
+      },
+      error: () => {
+        this.carregando.set(false);
+        this.alert.error('Não foi possível carregar os planos.');
+      },
+    });
+  }
+
+  /** Planos que servem para o tipo da conta (autônomo ou clínica). */
+  planosDoTipo(conta: PlanoConta): PlanoCatalogo[] {
+    return this.catalogo().filter((p) => p.tipo === conta.tipo);
+  }
+
+  edicao(conta: PlanoConta): Edicao {
+    return this.edicoes()[conta.clinicaId] ?? { plano: conta.plano, vencimento: conta.vencimento ?? '' };
+  }
+
+  alterar(conta: PlanoConta, campo: keyof Edicao, valor: string): void {
+    const atual = { ...this.edicao(conta), [campo]: valor } as Edicao;
+    if (atual.plano === 'FREEMIUM') atual.vencimento = '';
+    this.edicoes.update((e) => ({ ...e, [conta.clinicaId]: atual }));
+  }
+
+  alterado(conta: PlanoConta): boolean {
+    const e = this.edicoes()[conta.clinicaId];
+    return !!e && (e.plano !== conta.plano || e.vencimento !== (conta.vencimento ?? ''));
+  }
+
+  salvar(conta: PlanoConta): void {
+    const e = this.edicao(conta);
+    this.salvando.set(conta.clinicaId);
+    this.service.definir(conta.clinicaId, e.plano, e.vencimento || null).subscribe({
+      next: (atualizada) => {
+        this.contas.update((lista) => lista.map((c) => (c.clinicaId === atualizada.clinicaId ? atualizada : c)));
+        this.edicoes.update((todas) => {
+          const { [conta.clinicaId]: _, ...resto } = todas;
+          return resto;
+        });
+        this.salvando.set(null);
+        this.alert.success(`Plano de ${atualizada.nome}: ${atualizada.planoRotulo}.`);
+      },
+      error: (err) => {
+        this.salvando.set(null);
+        this.alert.error(err?.error?.message || 'Erro ao salvar o plano.');
+      },
+    });
+  }
+
+  descartar(conta: PlanoConta): void {
+    this.edicoes.update((todas) => {
+      const { [conta.clinicaId]: _, ...resto } = todas;
+      return resto;
+    });
+  }
+
+  /** dd/MM/yyyy */
+  data(iso: string | null): string {
+    if (!iso) return '';
+    const [a, m, d] = iso.split('-');
+    return `${d}/${m}/${a}`;
+  }
+
+  /** Uso perto (>= 80%) ou acima do limite. */
+  alerta(uso: number, limite: number | null): boolean {
+    return limite !== null && uso >= limite * 0.8;
+  }
+}

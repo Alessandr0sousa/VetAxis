@@ -1,0 +1,48 @@
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.plano-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 1rem;
+  background: var(--va-surface);
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-radius-md);
+  font-size: 0.82rem;
+  color: var(--va-text-muted);
+
+  strong {
+    font-size: 0.95rem;
+    color: var(--va-text);
+  }
+
+  i { width: 1rem; }
+}
+
+td select,
+td input[type='date'] {
+  min-width: 170px;
+}
+
+tr.alterado td {
+  background: color-mix(in srgb, var(--va-surface) 90%, #f59e0b);
+}
+
+.uso {
+  span {
+    display: block;
+    font-size: 0.85rem;
+  }
+
+  .limite {
+    color: #b45309;
+    font-weight: 600;
+  }
+}
+
+.status-chip { display: inline-block; }
