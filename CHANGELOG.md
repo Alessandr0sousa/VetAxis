@@ -8,11 +8,24 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.2.0] - 2026-12-06
+
+Compatível com a API VetAxis 2.2.0.
+
+### Adicionado
+- Build estático para a hospedagem da HostGator (`npm run build:hostgator`): sem SSR, com
+  `.htaccess` que força HTTPS e envia as rotas para o Angular. A API de produção é
+  `https://vetaxis.api.amscorp.com.br`.
+
 ### Alterado
 - Anexos mais discretos: lista compacta, com ações em ícones e botão "Anexar" pequeno.
 
 ### Removido
 - Campo "Achados" do laudo do exame; fica só o laudo.
+
+### Corrigido
+- O build de produção usava `http://localhost:8080` como API: `environment.prod.ts` não era
+  aplicado.
 
 ## [2.1.0] - 2026-12-06
 
