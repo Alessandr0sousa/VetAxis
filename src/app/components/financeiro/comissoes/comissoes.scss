@@ -1,0 +1,49 @@
+.periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--va-text-muted);
+  }
+
+  .formControl { width: auto; }
+}
+
+.num { text-align: right; white-space: nowrap; }
+
+.acoes {
+  text-align: right;
+  white-space: nowrap;
+
+  .btn + .btn { margin-left: 0.25rem; }
+}
+
+tr.aberto > td { background: var(--va-surface-muted, #f5f7fa); }
+
+tr.detalhe > td {
+  padding: 0.25rem 0.75rem 0.75rem;
+  background: var(--va-surface-muted, #f5f7fa);
+
+  table { font-size: 0.85rem; background: transparent; }
+}
+
+.status-chip.pago { background: #dcfce7; color: #15803d; }
+.status-chip.a-pagar { background: #fef3c7; color: #b45309; }
+
+.regras .formControl {
+  width: 6.5rem;
+  margin-left: auto;
+  padding: 0.25rem 0.4rem;
+  text-align: right;
+}
+
+.conta-aberta { --va-status-bg: #fef3c7; --va-status-fg: #92400e; }
+.conta-parcial { --va-status-bg: #dbeafe; --va-status-fg: #1e40af; }
+.conta-paga { --va-status-bg: #dcfce7; --va-status-fg: #166534; }

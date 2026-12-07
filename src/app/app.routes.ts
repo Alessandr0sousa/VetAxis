@@ -9,16 +9,6 @@ import {
   roleGuard,
 } from '@infrastructure/guards';
 
-/** Rota "em breve" para módulos planejados; `roles` restringe o acesso (roleGuard). */
-const emConstrucao = (path: string, titulo: string, icone: string, roles?: string[]) => ({
-  path,
-  title: titulo,
-  data: { titulo, icone, ...(roles ? { roles } : {}) },
-  ...(roles ? { canActivate: [roleGuard] } : {}),
-  loadComponent: () =>
-    import('./components/shared/em-construcao/em-construcao').then((m) => m.EmConstrucao),
-});
-
 export const routes: Routes = [
   {
     path: 'login',
@@ -197,7 +187,13 @@ export const routes: Routes = [
         data: { roles: ['ADMIN_SISTEMA', 'ADMIN'] },
         loadComponent: () => import('./components/financeiro/precos/precos').then((m) => m.FinanceiroPrecos),
       },
-      emConstrucao('financeiro/comissoes', 'Comissões', 'fa-solid fa-hand-holding-dollar', PERFIS_SISTEMA),
+      {
+        path: 'financeiro/comissoes',
+        title: 'Comissões',
+        canActivate: [roleGuard, planoGuard('financeiro')],
+        data: { roles: ['ADMIN_SISTEMA', 'ADMIN', 'VETERINARIO'] },
+        loadComponent: () => import('./components/financeiro/comissoes/comissoes').then((m) => m.FinanceiroComissoes),
+      },
 
       // Estoque (equipe da clínica e veterinário autônomo)
       {

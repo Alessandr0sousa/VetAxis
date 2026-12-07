@@ -8,6 +8,26 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.9.0] - 2026-12-07
+
+Compatível com a API VetAxis 2.9.0.
+
+### Adicionado
+- **Financeiro › Comissões** (clínicas; não aparece para o autônomo):
+  - apuração do período por veterinário, por atendimento: valor cheio dos itens do atendimento
+    (sem medicamentos e produtos, sem efeito do desconto), na data do atendimento, pago ou não;
+    o detalhe mostra os itens que entraram na base e a situação da conta;
+  - percentuais por veterinário: um padrão e, se preciso, um valor por tipo de atendimento;
+  - fechamento do período, que lança a despesa "Comissões" com vencimento;
+  - desfazer o fechamento enquanto a despesa não foi paga;
+  - o veterinário vê o menu Financeiro só com as próprias comissões.
+- No editor da conta, a coluna **Comissão** marca os itens que entram na base. Medicamentos e
+  produtos já vêm desmarcados.
+
+### Alterado
+- Contas que já entraram numa comissão fechada mostram um cadeado e não podem ser editadas
+  nem canceladas.
+
 ## [2.8.0] - 2026-12-07
 
 Compatível com a API VetAxis 2.8.0.
