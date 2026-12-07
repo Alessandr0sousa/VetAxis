@@ -1,0 +1,57 @@
+<section class="page">
+  <header class="page-header">
+    <div class="page-header-main">
+      <h4 class="screen-title"><i class="fa-solid fa-tags" aria-hidden="true"></i> Tabela de preços</h4>
+      <p class="page-subtitle">
+        O valor vem preenchido ao faturar o atendimento e pode ser ajustado na conta. Serviços usam o preço do catálogo.
+      </p>
+    </div>
+    <div class="page-header-actions">
+      <button type="button" class="btn btn-primary" [disabled]="salvando() || !alterado()" (click)="salvar()">
+        @if (salvando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+        <i class="fa-solid fa-floppy-disk me-1"></i> Salvar
+      </button>
+    </div>
+  </header>
+
+  @if (carregando()) {
+    <div class="empty-state">
+      <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+      <span>Carregando...</span>
+    </div>
+  } @else {
+    <div class="grade-precos">
+      @for (t of tipos; track t.valor) {
+        <div class="card">
+          <div class="card-header"><strong>{{ t.rotulo }}</strong></div>
+          <div class="card-body">
+            @if (padrao(t.valor); as p) {
+              <label class="linha padrao">
+                <span>Preço padrão</span>
+                <span class="valor">
+                  R$ <input type="number" min="0" step="0.01" class="formControl" [(ngModel)]="p.valor" (ngModelChange)="mudou()" />
+                </span>
+              </label>
+            }
+            @if (t.dicaItem) {
+              @for (l of itens(t.valor); track l.chave) {
+                <div class="linha">
+                  <input class="formControl" [(ngModel)]="l.nome" (ngModelChange)="mudou()" [placeholder]="t.dicaItem" maxlength="120" />
+                  <span class="valor">
+                    R$ <input type="number" min="0" step="0.01" class="formControl" [(ngModel)]="l.valor" (ngModelChange)="mudou()" />
+                  </span>
+                  <button type="button" class="btn btn-sm btn-link text-danger" title="Remover" (click)="remover(l)">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              }
+              <button type="button" class="btn btn-sm btn-link" (click)="adicionar(t.valor)">
+                <i class="fa-solid fa-plus me-1"></i> Preço por item
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

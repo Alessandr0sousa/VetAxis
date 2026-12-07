@@ -1,0 +1,97 @@
+<section class="page">
+  <header class="page-header">
+    <div class="page-header-main">
+      <h4 class="screen-title"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Relatório de caixa</h4>
+      <p class="page-subtitle">Entradas (recebimentos) e saídas (despesas pagas) do período.</p>
+    </div>
+  </header>
+
+  <div class="card mb-3">
+    <div class="card-body periodo">
+      <button type="button" class="btn btn-sm btn-outline-secondary" title="Mês anterior" (click)="periodo(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+      <label>De <input type="date" class="formControl" [ngModel]="de()" (ngModelChange)="de.set($event)" /></label>
+      <label>Até <input type="date" class="formControl" [ngModel]="ate()" (ngModelChange)="ate.set($event)" /></label>
+      <button type="button" class="btn btn-sm btn-outline-secondary" title="Próximo mês" (click)="periodo(1)"><i class="fa-solid fa-chevron-right"></i></button>
+      <button type="button" class="btn btn-sm btn-primary" (click)="carregar()">Gerar</button>
+    </div>
+  </div>
+
+  @if (carregando() && !relatorio()) {
+    <div class="empty-state"><span class="spinner-border spinner-border-sm"></span> Gerando...</div>
+  }
+  @if (relatorio(); as r) {
+    <div class="indicadores">
+      <div class="card indicador"><span>Entradas</span><strong class="positivo">{{ reais(r.entradas) }}</strong></div>
+      <div class="card indicador"><span>Saídas</span><strong class="negativo">{{ reais(r.saidas) }}</strong></div>
+      <div class="card indicador"><span>Saldo do período</span><strong [class.positivo]="r.saldo >= 0" [class.negativo]="r.saldo < 0">{{ reais(r.saldo) }}</strong></div>
+      <div class="card indicador">
+        <span>Faturado</span><strong>{{ reais(r.faturado) }}</strong>
+        <small>{{ r.contasFaturadas }} conta{{ r.contasFaturadas === 1 ? '' : 's' }}@if (r.descontos) { · {{ reais(r.descontos) }} em descontos }</small>
+      </div>
+      <div class="card indicador">
+        <span>A receber (hoje)</span><strong>{{ reais(r.aReceber) }}</strong>
+        <small>{{ r.contasEmAberto }} conta{{ r.contasEmAberto === 1 ? '' : 's' }} em aberto</small>
+      </div>
+      <div class="card indicador">
+        <span>A pagar (hoje)</span><strong>{{ reais(r.aPagar) }}</strong>
+        @if (r.aPagarVencido) { <small class="negativo">{{ reais(r.aPagarVencido) }} vencido</small> }
+      </div>
+    </div>
+
+    <div class="colunas">
+      <div class="card">
+        <div class="card-header"><strong>Entradas por forma de pagamento</strong></div>
+        <div class="card-body">
+          @for (f of r.entradasPorForma; track f.forma) {
+            <div class="barra-linha">
+              <span class="rotulo">{{ f.rotulo }}</span>
+              <span class="barra"><span class="preenchido entrada" [style.width.%]="pct(f.valor, r.entradas)"></span></span>
+              <span class="valor">{{ reais(f.valor) }}</span>
+            </div>
+          } @empty {
+            <p class="text-muted small mb-0">Nenhum recebimento no período.</p>
+          }
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><strong>Saídas por categoria</strong></div>
+        <div class="card-body">
+          @for (c of r.saidasPorCategoria; track c.categoria) {
+            <div class="barra-linha">
+              <span class="rotulo">{{ c.categoria }}</span>
+              <span class="barra"><span class="preenchido saida" [style.width.%]="pct(c.valor, r.saidas)"></span></span>
+              <span class="valor">{{ reais(c.valor) }}</span>
+            </div>
+          } @empty {
+            <p class="text-muted small mb-0">Nenhuma despesa paga no período.</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header"><strong>Movimento por dia</strong></div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Dia</th><th class="text-end">Entradas</th><th class="text-end">Saídas</th><th class="text-end">Saldo</th><th class="col-barras"></th></tr></thead>
+          <tbody>
+            @for (d of r.porDia; track d.dia) {
+              <tr>
+                <td>{{ dataBR(d.dia) }}</td>
+                <td class="text-end positivo">{{ reais(d.entradas) }}</td>
+                <td class="text-end negativo">{{ reais(d.saidas) }}</td>
+                <td class="text-end">{{ reais(d.entradas - d.saidas) }}</td>
+                <td class="col-barras">
+                  <span class="barra fina"><span class="preenchido entrada" [style.width.%]="pct(d.entradas, maiorDia())"></span></span>
+                  <span class="barra fina"><span class="preenchido saida" [style.width.%]="pct(d.saidas, maiorDia())"></span></span>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="empty-state">Nenhum movimento no período.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</section>

@@ -1,0 +1,296 @@
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import {
+  AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, FORMAS_PAGAMENTO, FinanceiroService, FormaPagamento,
+  ItemConta, ROTULO_STATUS_CONTA, StatusConta, dataBR, hojeISO, reais, somarDias,
+} from '@features/financeiro';
+import { UserProfileService } from '@infrastructure/storage';
+import { AlertService } from '@shared/services';
+import { rotuloStatus } from '@shared/utils';
+
+type Aba = 'aFaturar' | 'contas';
+
+/** Conta em edição no diálogo (nova, de um atendimento, ou existente). */
+interface Edicao {
+  id: number | null;
+  agendamentoId: number | null;
+  clienteId: number | null;
+  petId: number | null;
+  descricao: string;
+  data: string;
+  observacoes: string;
+  desconto: number;
+  acrescimo: number;
+  itens: ItemConta[];
+  recebido: number;
+  semPreco: boolean;
+}
+
+interface Recebendo {
+  conta: ContaResumo;
+  valor: number;
+  forma: FormaPagamento;
+  parcelas: number;
+  data: string;
+  observacao: string;
+}
+
+const ROTULO_TIPO: Record<string, string> = {
+  CONSULTA: 'Consulta', EXAME: 'Exame', VACINA: 'Vacina', CIRURGIA: 'Cirurgia', SERVICO: 'Serviço',
+};
+
+/**
+ * Faturamento: atendimentos a faturar (valor da tabela de preços, ajustável), contas a receber e
+ * recebimentos (podem ser em partes). O atendente só vê as contas e registra recebimentos.
+ */
+@Component({
+  selector: 'app-financeiro-faturamento',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule],
+  templateUrl: './faturamento.html',
+  styleUrl: './faturamento.scss',
+})
+export class FinanceiroFaturamento implements OnInit {
+  private readonly service = inject(FinanceiroService);
+  private readonly alert = inject(AlertService);
+
+  /** ADMIN da clínica e autônomo; o atendente só recebe. */
+  readonly gestor = inject(UserProfileService).possuiPerfil(['ADMIN', 'ADMIN_SISTEMA']);
+  readonly formas = FORMAS_PAGAMENTO;
+  readonly reais = reais;
+  readonly dataBR = dataBR;
+  readonly rotuloStatusAtendimento = rotuloStatus;
+
+  readonly aba = signal<Aba>(this.gestor ? 'aFaturar' : 'contas');
+
+  // ---- A faturar
+  readonly afDe = signal(somarDias(hojeISO(), -30));
+  readonly afAte = signal(hojeISO());
+  readonly aFaturar = signal<AtendimentoAFaturar[]>([]);
+  readonly carregandoAF = signal(false);
+  readonly totalAFaturar = computed(() => this.aFaturar().reduce((s, a) => s + a.valorPrevisto, 0));
+
+  // ---- Contas
+  readonly filtroStatus = signal('ABERTA,PARCIAL');
+  readonly busca = signal('');
+  readonly contasDe = signal('');
+  readonly contasAte = signal('');
+  readonly contas = signal<ContaResumo[]>([]);
+  readonly pagina = signal(0);
+  readonly totalPaginas = signal(0);
+  readonly totalContas = signal(0);
+  readonly carregandoContas = signal(false);
+
+  // ---- Diálogos
+  readonly edicao = signal<Edicao | null>(null);
+  readonly recebendo = signal<Recebendo | null>(null);
+  readonly detalhe = signal<Conta | null>(null);
+  readonly salvando = signal(false);
+
+  readonly subtotalEdicao = computed(() => {
+    const e = this.edicao();
+    return e ? e.itens.reduce((s, i) => s + this.totalItem(i), 0) : 0;
+  });
+
+  ngOnInit(): void {
+    if (this.gestor) this.carregarAFaturar();
+    this.carregarContas();
+  }
+
+  rotuloTipo(tipo: string): string {
+    return ROTULO_TIPO[tipo] ?? tipo;
+  }
+
+  rotuloStatus(s: StatusConta): string {
+    return ROTULO_STATUS_CONTA[s];
+  }
+
+  // ======================= A faturar =======================
+  carregarAFaturar(): void {
+    this.carregandoAF.set(true);
+    this.service.aFaturar(this.afDe(), this.afAte()).subscribe({
+      next: (l) => {
+        this.aFaturar.set(l);
+        this.carregandoAF.set(false);
+      },
+      error: (err) => {
+        this.carregandoAF.set(false);
+        this.alert.error(err?.error?.message ?? 'Não foi possível carregar os atendimentos a faturar.');
+      },
+    });
+  }
+
+  faturar(a: AtendimentoAFaturar): void {
+    this.service.previa(a.agendamentoId).subscribe({
+      next: (p) => this.edicao.set({
+        id: null, agendamentoId: p.agendamentoId, clienteId: p.clienteId, petId: p.petId,
+        descricao: p.descricao, data: p.data, observacoes: '', desconto: 0, acrescimo: 0,
+        itens: p.itens.map((i) => ({ ...i })), recebido: 0, semPreco: p.semPreco,
+      }),
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível montar a conta.'),
+    });
+  }
+
+  // ======================= Contas =======================
+  carregarContas(pagina = 0): void {
+    this.carregandoContas.set(true);
+    this.service.contas({ status: this.filtroStatus(), busca: this.busca(), de: this.contasDe(), ate: this.contasAte() }, pagina).subscribe({
+      next: (p) => {
+        this.contas.set(p.content);
+        this.pagina.set(p.number);
+        this.totalPaginas.set(p.totalPages);
+        this.totalContas.set(p.totalElements);
+        this.carregandoContas.set(false);
+      },
+      error: (err) => {
+        this.carregandoContas.set(false);
+        this.alert.error(err?.error?.message ?? 'Não foi possível carregar as contas.');
+      },
+    });
+  }
+
+  novaConta(): void {
+    this.edicao.set({
+      id: null, agendamentoId: null, clienteId: null, petId: null, descricao: '', data: hojeISO(), observacoes: '',
+      desconto: 0, acrescimo: 0, itens: [{ descricao: '', quantidade: 1, valorUnitario: 0 }], recebido: 0, semPreco: false,
+    });
+  }
+
+  editar(c: ContaResumo): void {
+    this.service.conta(c.id).subscribe({
+      next: (conta) => {
+        this.detalhe.set(null);
+        this.edicao.set({
+          id: conta.id, agendamentoId: conta.agendamentoId, clienteId: conta.clienteId, petId: conta.petId,
+          descricao: conta.descricao, data: conta.data, observacoes: conta.observacoes ?? '',
+          desconto: conta.desconto, acrescimo: conta.acrescimo,
+          itens: conta.itens.map((i) => ({ descricao: i.descricao, quantidade: i.quantidade, valorUnitario: i.valorUnitario })),
+          recebido: conta.recebido, semPreco: false,
+        });
+      },
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível abrir a conta.'),
+    });
+  }
+
+  verDetalhe(c: ContaResumo): void {
+    this.service.conta(c.id).subscribe({
+      next: (conta) => this.detalhe.set(conta),
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível abrir a conta.'),
+    });
+  }
+
+  async cancelar(c: ContaResumo): Promise<void> {
+    if (!(await this.alert.confirm(`Cancelar a conta "${c.descricao}" de ${reais(c.total)}?`, 'Cancelar conta'))) return;
+    this.service.cancelarConta(c.id).subscribe({
+      next: () => {
+        this.detalhe.set(null);
+        this.alert.success('Conta cancelada.');
+        this.recarregar();
+      },
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível cancelar a conta.'),
+    });
+  }
+
+  async estornar(conta: Conta, recebimentoId: number, valor: number): Promise<void> {
+    if (!(await this.alert.confirm(`Estornar o recebimento de ${reais(valor)}?`, 'Estornar'))) return;
+    this.service.estornar(recebimentoId).subscribe({
+      next: (atualizada) => {
+        this.detalhe.set(atualizada);
+        this.recarregar();
+      },
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível estornar.'),
+    });
+  }
+
+  // ======================= Edição da conta =======================
+  totalItem(i: ItemConta): number {
+    return Math.round((Number(i.quantidade) || 0) * (Number(i.valorUnitario) || 0) * 100) / 100;
+  }
+
+  totalEdicao(e: Edicao): number {
+    return Math.round((this.subtotalEdicao() - (Number(e.desconto) || 0) + (Number(e.acrescimo) || 0)) * 100) / 100;
+  }
+
+  adicionarItem(): void {
+    this.edicao.update((e) => (e ? { ...e, itens: [...e.itens, { descricao: '', quantidade: 1, valorUnitario: 0 }] } : e));
+  }
+
+  removerItem(item: ItemConta): void {
+    this.edicao.update((e) => (e ? { ...e, itens: e.itens.filter((i) => i !== item) } : e));
+  }
+
+  /** Recalcula os totais depois de editar um campo (os itens são editados no lugar). */
+  atualizarEdicao(): void {
+    this.edicao.update((e) => (e ? { ...e, itens: [...e.itens] } : e));
+  }
+
+  salvarConta(): void {
+    const e = this.edicao();
+    if (!e) return;
+    if (!e.descricao.trim() || !e.data) {
+      this.alert.warning('Informe a descrição e a data da conta.');
+      return;
+    }
+    if (!e.itens.length || e.itens.some((i) => !i.descricao.trim() || !(Number(i.quantidade) > 0))) {
+      this.alert.warning('Cada item precisa de descrição e quantidade.');
+      return;
+    }
+    const payload: ContaPayload = {
+      agendamentoId: e.agendamentoId, clienteId: e.clienteId, petId: e.petId,
+      descricao: e.descricao.trim(), data: e.data, observacoes: e.observacoes || null,
+      desconto: Number(e.desconto) || 0, acrescimo: Number(e.acrescimo) || 0,
+      itens: e.itens.map((i) => ({ descricao: i.descricao.trim(), quantidade: Number(i.quantidade), valorUnitario: Number(i.valorUnitario) || 0 })),
+    };
+    this.salvando.set(true);
+    const req = e.id ? this.service.atualizarConta(e.id, payload) : this.service.criarConta(payload);
+    req.subscribe({
+      next: (conta) => {
+        this.salvando.set(false);
+        this.edicao.set(null);
+        this.alert.success(e.id ? 'Conta atualizada.' : 'Conta criada.');
+        this.recarregar();
+        if (!e.id && conta.restante > 0) this.abrirRecebimento(conta);
+      },
+      error: (err) => {
+        this.salvando.set(false);
+        this.alert.error(err?.error?.message ?? 'Não foi possível salvar a conta.');
+      },
+    });
+  }
+
+  // ======================= Recebimento =======================
+  abrirRecebimento(c: ContaResumo): void {
+    this.detalhe.set(null);
+    this.recebendo.set({ conta: c, valor: c.restante, forma: 'PIX', parcelas: 1, data: hojeISO(), observacao: '' });
+  }
+
+  confirmarRecebimento(): void {
+    const r = this.recebendo();
+    if (!r) return;
+    if (!(Number(r.valor) > 0)) {
+      this.alert.warning('Informe o valor recebido.');
+      return;
+    }
+    this.salvando.set(true);
+    this.service.receber(r.conta.id, {
+      valor: Number(r.valor), forma: r.forma, data: r.data,
+      parcelas: r.forma === 'CREDITO' ? Number(r.parcelas) || 1 : 1, observacao: r.observacao || null,
+    }).subscribe({
+      next: (conta) => {
+        this.salvando.set(false);
+        this.recebendo.set(null);
+        this.alert.success(conta.status === 'PAGA' ? 'Conta paga.' : `Recebido. Restam ${reais(conta.restante)}.`);
+        this.recarregar();
+      },
+      error: (err) => {
+        this.salvando.set(false);
+        this.alert.error(err?.error?.message ?? 'Não foi possível registrar o recebimento.');
+      },
+    });
+  }
+
+  private recarregar(): void {
+    this.carregarContas(this.pagina());
+    if (this.gestor) this.carregarAFaturar();
+  }
+}

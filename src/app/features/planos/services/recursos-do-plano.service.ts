@@ -5,7 +5,7 @@ import { RecursosPlano } from '../models/plano.model';
 import { PlanoService } from './plano.service';
 
 /** Clínicas e planos pagos têm todas as telas. */
-const TODOS: RecursosPlano = { exames: true, vacinas: true, historicoPet: true };
+const TODOS: RecursosPlano = { exames: true, vacinas: true, historicoPet: true, financeiro: true };
 
 /**
  * Telas incluídas no plano da conta logada (o Freemium não tem agenda de exames e vacinas nem

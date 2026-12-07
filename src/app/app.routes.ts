@@ -168,10 +168,36 @@ export const routes: Routes = [
       { path: 'configuracoes/usuarios', redirectTo: 'configuracoes/perfis', pathMatch: 'full' },
 
       // Módulos planejados (Financeiro: só ADMIN_SISTEMA enquanto não tiver conteúdo)
-      emConstrucao('financeiro/faturamento', 'Faturamento', 'fa-solid fa-file-invoice-dollar', PERFIS_SISTEMA),
-      emConstrucao('financeiro/despesas', 'Despesas', 'fa-solid fa-credit-card', PERFIS_SISTEMA),
+      // Financeiro (fora do Freemium): ADMIN e autônomo; o atendente só usa o Faturamento (recebimentos)
+      {
+        path: 'financeiro/faturamento',
+        title: 'Faturamento',
+        canActivate: [roleGuard, planoGuard('financeiro')],
+        data: { roles: ['ADMIN_SISTEMA', 'ADMIN', 'ATENDENTE'] },
+        loadComponent: () => import('./components/financeiro/faturamento/faturamento').then((m) => m.FinanceiroFaturamento),
+      },
+      {
+        path: 'financeiro/despesas',
+        title: 'Despesas',
+        canActivate: [roleGuard, planoGuard('financeiro')],
+        data: { roles: ['ADMIN_SISTEMA', 'ADMIN'] },
+        loadComponent: () => import('./components/financeiro/despesas/despesas').then((m) => m.FinanceiroDespesas),
+      },
+      {
+        path: 'financeiro/relatorios',
+        title: 'Relatório de caixa',
+        canActivate: [roleGuard, planoGuard('financeiro')],
+        data: { roles: ['ADMIN_SISTEMA', 'ADMIN'] },
+        loadComponent: () => import('./components/financeiro/relatorio/relatorio').then((m) => m.FinanceiroRelatorio),
+      },
+      {
+        path: 'financeiro/precos',
+        title: 'Tabela de preços',
+        canActivate: [roleGuard, planoGuard('financeiro')],
+        data: { roles: ['ADMIN_SISTEMA', 'ADMIN'] },
+        loadComponent: () => import('./components/financeiro/precos/precos').then((m) => m.FinanceiroPrecos),
+      },
       emConstrucao('financeiro/comissoes', 'Comissões', 'fa-solid fa-hand-holding-dollar', PERFIS_SISTEMA),
-      emConstrucao('financeiro/relatorios', 'Relatórios', 'fa-solid fa-chart-pie', PERFIS_SISTEMA),
 
       // Estoque (equipe da clínica e veterinário autônomo)
       {

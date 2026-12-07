@@ -96,7 +96,7 @@ describe('Dashboard', () => {
           agendamentosMes: null, janelaEscalaDias: null, diasEscala: null,
         },
         uso: { usuarios: 1, pets: 0, clientes: 0, servicos: 0, medicamentos: 0, produtos: 0, agendamentosMes: 0 },
-        recursos: { exames: true, vacinas: true, historicoPet: true },
+        recursos: { exames: true, vacinas: true, historicoPet: true, financeiro: true },
         cobranca: { plano: 149, usuariosExtras: 0, valorUsuariosExtras: 0, total: 149 },
       }),
   };
