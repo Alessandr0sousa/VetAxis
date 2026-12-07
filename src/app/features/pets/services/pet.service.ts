@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { ApiService } from '../../../api-services/api.service';
 import { Pet } from '../../../components/models/pet';
 import { Page } from '../../../components/models/page';
+import { PetHistorico } from '../models/pet-historico.model';
 
 @Injectable({ providedIn: 'root' })
 export class PetService extends ApiService {
@@ -19,6 +20,11 @@ export class PetService extends ApiService {
 
   buscarPorId(id: number): Observable<Pet> {
     return this.get<Pet>(`${this.endpoint}/${id}`);
+  }
+
+  /** Histórico completo do pet (atendimentos e internações), do mais recente ao mais antigo. */
+  historico(id: number): Observable<PetHistorico> {
+    return this.get<PetHistorico>(`${this.endpoint}/${id}/historico`);
   }
 
   salvar(pet: Pet): Observable<Pet> {

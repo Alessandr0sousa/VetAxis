@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { Pet } from '@core/models';
 
 /** Cabeçalho de atendimento com os dados do pet e do tutor. */
 @Component({
   selector: 'app-pet-resumo',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink],
   template: `
     @let p = pet();
     <section class="pet-resumo card">
@@ -15,7 +17,13 @@ import type { Pet } from '@core/models';
             <h4 class="screen-title mb-0">{{ titulo() }} {{ p.sexo === 'Fêmea' ? 'da' : 'do' }} {{ p.nome }}</h4>
             <span class="text-muted small">{{ p.especie || 'Espécie não informada' }}{{ p.raca ? ' · ' + p.raca : '' }}</span>
           </div>
-          <span class="status-chip ms-auto" [class]="p.status ? 'status-confirmado' : 'status-cancelado'">
+          @if (linkHistorico() && p.id) {
+            <a class="btn btn-sm btn-outline-secondary ms-auto" [routerLink]="['/pets', p.id, 'historico']" target="_blank"
+              title="Abre o histórico do pet em uma nova aba">
+              <i class="fa-solid fa-clock-rotate-left me-1"></i> Ver histórico
+            </a>
+          }
+          <span class="status-chip" [class.ms-auto]="!linkHistorico() || !p.id" [class]="p.status ? 'status-confirmado' : 'status-cancelado'">
             {{ p.status ? 'Ativo' : 'Inativo' }}
           </span>
         </div>
@@ -57,6 +65,8 @@ import type { Pet } from '@core/models';
 export class PetResumo {
   readonly pet = input.required<Pet>();
   readonly titulo = input<string>('Atendimento');
+  /** Mostra o link "Ver histórico" (desligado na própria tela de histórico). */
+  readonly linkHistorico = input(true);
 
   readonly endereco = computed(() => {
     const e = this.pet().cliente?.endereco;

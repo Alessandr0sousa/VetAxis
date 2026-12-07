@@ -5,7 +5,7 @@ import { ClinicaService } from '@features/clinicas';
 import { PerfilService } from '@features/perfil';
 import { ROLE_USUARIO_LABELS, RoleUsuario } from '@features/usuarios';
 import { UserProfileService } from '@infrastructure/storage';
-import { AlertService } from '@shared/services';
+import { AlertService, InstalacaoAppService } from '@shared/services';
 import { LayoutService } from '../layout.service';
 
 @Component({
@@ -25,6 +25,7 @@ export class Navbar {
   private readonly clinicaService = inject(ClinicaService);
   private readonly perfilService = inject(PerfilService);
   readonly layout = inject(LayoutService);
+  readonly instalacao = inject(InstalacaoAppService);
 
   readonly menuUsuarioAberto = signal(false);
 

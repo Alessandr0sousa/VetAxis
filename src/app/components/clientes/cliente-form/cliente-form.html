@@ -26,7 +26,7 @@
 
           <!-- CPF -->
           <div class="mb-3 col-12 col-sm-6 col-md-3 form-field">
-            <label for="cpf" class="form-label">CPF</label>
+            <label for="cpf" class="form-label">CPF <small class="text-muted">(opcional)</small></label>
             <input
               id="cpf"
               type="text"
@@ -37,7 +37,7 @@
               maxlength="14"
             />
             @if (form.get('cpf')?.invalid && form.get('cpf')?.touched) {
-            <div class="field-error">CPF é obrigatório.</div>
+            <div class="field-error">CPF incompleto.</div>
             }
           </div>
 
@@ -60,7 +60,7 @@
 
           <!-- Email -->
           <div class="mb-3 col-12 col-md-6 form-field">
-            <label for="email" class="form-label">Email</label>
+            <label for="email" class="form-label">Email <small class="text-muted">(opcional)</small></label>
             <input
               id="email"
               type="email"

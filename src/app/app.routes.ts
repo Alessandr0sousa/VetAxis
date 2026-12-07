@@ -49,6 +49,12 @@ export const routes: Routes = [
         loadComponent: () => import('./components/pets/pets').then((m) => m.Pets),
       },
       {
+        path: 'pets/:id/historico',
+        title: 'Histórico do pet',
+        loadComponent: () =>
+          import('./components/pets/pet-historico/pet-historico').then((m) => m.PetHistoricoPage),
+      },
+      {
         path: 'veterinarios',
         title: 'Veterinários',
         loadComponent: () =>

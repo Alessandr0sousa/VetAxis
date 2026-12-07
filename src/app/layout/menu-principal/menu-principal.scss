@@ -3,6 +3,7 @@
   top: var(--va-topbar-height);
   left: 0;
   bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   z-index: 1020;
   width: var(--va-sidebar-width);
   display: flex;
