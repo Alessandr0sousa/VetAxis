@@ -8,6 +8,10 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.4.0] - 2026-12-07
+
+Compatível com a API VetAxis 2.4.0.
+
 ### Alterado
 - Exames: o exame fica disponível na tela até ser laudado. Os de outros dias que ainda estão em
   atendimento ou aguardando laudo aparecem no topo da tela de Exames, com a data, prontos para
