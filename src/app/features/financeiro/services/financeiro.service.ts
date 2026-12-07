@@ -1,0 +1,101 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { environment } from '../../../../environments/environment';
+import {
+  AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, Despesa, Pagina, Preco, PreviaConta,
+  RecebimentoPayload, RelatorioCaixa,
+} from '../models/financeiro.model';
+
+/** API do financeiro (/financeiro). */
+@Injectable({ providedIn: 'root' })
+export class FinanceiroService {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/financeiro`;
+
+  // ---- Tabela de preços
+  precos(): Observable<Preco[]> {
+    return this.http.get<Preco[]>(`${this.url}/precos`);
+  }
+
+  salvarPrecos(precos: Preco[]): Observable<Preco[]> {
+    return this.http.put<Preco[]>(`${this.url}/precos`, { precos });
+  }
+
+  // ---- Faturamento
+  aFaturar(de: string, ate: string): Observable<AtendimentoAFaturar[]> {
+    return this.http.get<AtendimentoAFaturar[]>(`${this.url}/a-faturar`, { params: { de, ate } });
+  }
+
+  previa(agendamentoId: number): Observable<PreviaConta> {
+    return this.http.get<PreviaConta>(`${this.url}/a-faturar/${agendamentoId}`);
+  }
+
+  contas(filtros: { status?: string; de?: string; ate?: string; busca?: string }, page = 0, size = 20): Observable<Pagina<ContaResumo>> {
+    return this.http.get<Pagina<ContaResumo>>(`${this.url}/contas`, { params: this.params({ ...filtros, page, size }) });
+  }
+
+  conta(id: number): Observable<Conta> {
+    return this.http.get<Conta>(`${this.url}/contas/${id}`);
+  }
+
+  criarConta(payload: ContaPayload): Observable<Conta> {
+    return this.http.post<Conta>(`${this.url}/contas`, payload);
+  }
+
+  atualizarConta(id: number, payload: ContaPayload): Observable<Conta> {
+    return this.http.put<Conta>(`${this.url}/contas/${id}`, payload);
+  }
+
+  cancelarConta(id: number): Observable<Conta> {
+    return this.http.post<Conta>(`${this.url}/contas/${id}/cancelar`, {});
+  }
+
+  receber(contaId: number, payload: RecebimentoPayload): Observable<Conta> {
+    return this.http.post<Conta>(`${this.url}/contas/${contaId}/recebimentos`, payload);
+  }
+
+  estornar(recebimentoId: number): Observable<Conta> {
+    return this.http.delete<Conta>(`${this.url}/recebimentos/${recebimentoId}`);
+  }
+
+  // ---- Despesas
+  despesas(filtros: { situacao?: string; de?: string; ate?: string; categoria?: string; busca?: string }, page = 0, size = 20): Observable<Pagina<Despesa>> {
+    return this.http.get<Pagina<Despesa>>(`${this.url}/despesas`, { params: this.params({ ...filtros, page, size }) });
+  }
+
+  categoriasDespesa(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.url}/despesas/categorias`);
+  }
+
+  salvarDespesa(despesa: Despesa): Observable<Despesa> {
+    return despesa.id
+      ? this.http.put<Despesa>(`${this.url}/despesas/${despesa.id}`, despesa)
+      : this.http.post<Despesa>(`${this.url}/despesas`, despesa);
+  }
+
+  pagarDespesa(id: number, forma: string, data: string): Observable<Despesa> {
+    return this.http.post<Despesa>(`${this.url}/despesas/${id}/pagar`, { forma, data });
+  }
+
+  reabrirDespesa(id: number): Observable<Despesa> {
+    return this.http.post<Despesa>(`${this.url}/despesas/${id}/reabrir`, {});
+  }
+
+  excluirDespesa(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/despesas/${id}`);
+  }
+
+  // ---- Relatório
+  relatorio(de: string, ate: string): Observable<RelatorioCaixa> {
+    return this.http.get<RelatorioCaixa>(`${this.url}/relatorio`, { params: { de, ate } });
+  }
+
+  private params(valores: Record<string, string | number | undefined | null>): HttpParams {
+    let p = new HttpParams();
+    for (const [k, v] of Object.entries(valores)) {
+      if (v !== undefined && v !== null && v !== '') p = p.set(k, String(v));
+    }
+    return p;
+  }
+}

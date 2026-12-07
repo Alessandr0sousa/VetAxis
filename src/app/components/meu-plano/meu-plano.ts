@@ -36,6 +36,7 @@ const LINHAS: Linha[] = [
   { rotulo: 'Agenda de exames', icone: 'fa-solid fa-vials', valor: (p) => p.recursos.exames },
   { rotulo: 'Agenda de vacinas', icone: 'fa-solid fa-syringe', valor: (p) => p.recursos.vacinas },
   { rotulo: 'Histórico do pet', icone: 'fa-solid fa-clock-rotate-left', valor: (p) => p.recursos.historicoPet },
+  { rotulo: 'Financeiro (faturamento, despesas e caixa)', icone: 'fa-solid fa-money-bill-wave', valor: (p) => p.recursos.financeiro },
 ];
 
 /**

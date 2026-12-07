@@ -1,0 +1,78 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 1rem;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--va-text-muted);
+  }
+
+  .formControl { width: auto; }
+  .busca { min-width: 220px; }
+  .total { font-size: 0.9rem; }
+}
+
+.nav-tabs .nav-link {
+  font-weight: 600;
+
+  .badge { font-size: 0.7rem; }
+}
+
+.acoes .btn { margin-left: 0.15rem; }
+
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.conta-aberta { --va-status-bg: #fef3c7; --va-status-fg: #92400e; }
+.conta-parcial { --va-status-bg: #dbeafe; --va-status-fg: #1e40af; }
+.conta-paga { --va-status-bg: #dcfce7; --va-status-fg: #166534; }
+.conta-cancelada { --va-status-bg: #fee2e2; --va-status-fg: #991b1b; }
+
+.num { text-align: right; width: 120px; }
+
+.itens .formControl { padding: 0.25rem 0.4rem; }
+.itens .num .formControl { text-align: right; }
+
+.totais {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+
+  > div, > label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+
+    span { color: var(--va-text-muted); min-width: 80px; text-align: right; }
+    .formControl { width: 120px; text-align: right; }
+  }
+
+  .total-final strong { font-size: 1.15rem; }
+}
+
+.recebimento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--va-border);
+}
+
+.despesa-aberta { --va-status-bg: #fef3c7; --va-status-fg: #92400e; }
+.despesa-vencida { --va-status-bg: #fee2e2; --va-status-fg: #991b1b; }
+.despesa-paga { --va-status-bg: #dcfce7; --va-status-fg: #166534; }

@@ -43,12 +43,14 @@
     {
       "label": "Financeiro",
       "icon": "fa-solid fa-money-bill-wave",
-      "roles": ["ADMIN_SISTEMA"],
+      "roles": ["ADMIN_SISTEMA", "ADMIN", "ATENDENTE"],
+      "recurso": "financeiro",
       "children": [
-        { "label": "Faturamento", "icon": "fa-solid fa-file-invoice-dollar", "routerLink": ["/financeiro/faturamento"], "emBreve": true },
-        { "label": "Despesas", "icon": "fa-solid fa-credit-card", "routerLink": ["/financeiro/despesas"], "emBreve": true },
-        { "label": "Comissões", "icon": "fa-solid fa-hand-holding-dollar", "routerLink": ["/financeiro/comissoes"], "emBreve": true },
-        { "label": "Relatórios", "icon": "fa-solid fa-chart-pie", "routerLink": ["/financeiro/relatorios"], "emBreve": true }
+        { "label": "Faturamento", "icon": "fa-solid fa-file-invoice-dollar", "routerLink": ["/financeiro/faturamento"] },
+        { "label": "Despesas", "icon": "fa-solid fa-credit-card", "routerLink": ["/financeiro/despesas"], "roles": ["ADMIN_SISTEMA", "ADMIN"] },
+        { "label": "Relatório de caixa", "icon": "fa-solid fa-chart-pie", "routerLink": ["/financeiro/relatorios"], "roles": ["ADMIN_SISTEMA", "ADMIN"] },
+        { "label": "Tabela de preços", "icon": "fa-solid fa-tags", "routerLink": ["/financeiro/precos"], "roles": ["ADMIN_SISTEMA", "ADMIN"] },
+        { "label": "Comissões", "icon": "fa-solid fa-hand-holding-dollar", "routerLink": ["/financeiro/comissoes"], "emBreve": true, "roles": ["ADMIN_SISTEMA"] }
       ]
     },
     {

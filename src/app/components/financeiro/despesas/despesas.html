@@ -1,0 +1,165 @@
+<section class="page">
+  <header class="page-header">
+    <div class="page-header-main">
+      <h4 class="screen-title"><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Despesas</h4>
+      <p class="page-subtitle">Contas a pagar da clínica.</p>
+    </div>
+    <div class="page-header-actions">
+      <button type="button" class="btn btn-primary" (click)="nova()"><i class="fa-solid fa-plus me-1"></i> Nova despesa</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="card-header filtros">
+      <select class="formControl" [ngModel]="situacao()" (ngModelChange)="situacao.set($event); carregar()">
+        <option value="ABERTA">A pagar</option>
+        <option value="VENCIDA">Vencidas</option>
+        <option value="PAGA">Pagas</option>
+        <option value="">Todas</option>
+      </select>
+      <input class="formControl busca" placeholder="Buscar descrição ou fornecedor" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="carregar()" />
+      <label>Vencimento de <input type="date" class="formControl" [ngModel]="de()" (ngModelChange)="de.set($event)" /></label>
+      <label>até <input type="date" class="formControl" [ngModel]="ate()" (ngModelChange)="ate.set($event)" /></label>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="carregar()"><i class="fa-solid fa-magnifying-glass me-1"></i> Buscar</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th class="text-end">Valor</th><th>Situação</th><th>Pagamento</th><th></th></tr>
+        </thead>
+        <tbody>
+          @if (carregando()) {
+            <tr><td colspan="7" class="empty-state"><span class="spinner-border spinner-border-sm"></span> Carregando...</td></tr>
+          } @else {
+            @for (d of despesas(); track d.id) {
+              <tr>
+                <td class="text-nowrap">{{ dataBR(d.vencimento) }}</td>
+                <td>{{ d.descricao }}@if (d.fornecedor) { <div class="small text-muted">{{ d.fornecedor }}</div> }</td>
+                <td>{{ d.categoria }}</td>
+                <td class="text-end text-nowrap">{{ reais(d.valor) }}</td>
+                <td><span class="status-chip despesa-{{ d.situacao?.toLowerCase() }}">{{ rotulo(d.situacao) }}</span></td>
+                <td class="small">@if (d.dataPagamento) { {{ dataBR(d.dataPagamento) }} · {{ d.formaRotulo }} }</td>
+                <td class="text-end text-nowrap acoes">
+                  @if (d.situacao === 'PAGA') {
+                    <button type="button" class="btn btn-sm" title="Desfazer pagamento" (click)="reabrir(d)"><i class="fa-solid fa-rotate-left"></i></button>
+                  } @else {
+                    <button type="button" class="btn btn-sm btn-success" (click)="abrirPagamento(d)">Pagar</button>
+                  }
+                  <button type="button" class="btn btn-sm" title="Editar" (click)="editar(d)"><i class="fa-regular fa-pen-to-square"></i></button>
+                  <button type="button" class="btn btn-sm text-danger" title="Excluir" (click)="excluir(d)"><i class="fa-solid fa-trash"></i></button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7" class="empty-state">Nenhuma despesa encontrada.</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (totalPaginas() > 1) {
+      <div class="card-footer paginacao">
+        <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="pagina() === 0" (click)="carregar(pagina() - 1)">Anterior</button>
+        <span class="small">{{ pagina() + 1 }} / {{ totalPaginas() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="pagina() + 1 >= totalPaginas()" (click)="carregar(pagina() + 1)">Próxima</button>
+      </div>
+    }
+  </div>
+
+  @if (edicao(); as e) {
+    <div class="internacao-dialog-overlay">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">{{ e.id ? 'Editar despesa' : 'Nova despesa' }}</h5>
+            <button type="button" class="btn-close" aria-label="Fechar" (click)="edicao.set(null)"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-2">
+              <div class="col-12">
+                <label class="form-label">Descrição *</label>
+                <input class="formControl" [(ngModel)]="e.descricao" maxlength="160" />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Categoria *</label>
+                <input class="formControl" [(ngModel)]="e.categoria" list="categoriasDespesa" maxlength="60" placeholder="Ex.: Aluguel, Energia, Insumos" />
+                <datalist id="categoriasDespesa">
+                  @for (c of categorias(); track c) { <option [value]="c"></option> }
+                </datalist>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Fornecedor</label>
+                <input class="formControl" [(ngModel)]="e.fornecedor" maxlength="120" />
+              </div>
+              <div class="col-6">
+                <label class="form-label">Valor *</label>
+                <input type="number" min="0.01" step="0.01" class="formControl" [(ngModel)]="e.valor" />
+              </div>
+              <div class="col-6">
+                <label class="form-label">Vencimento *</label>
+                <input type="date" class="formControl" [(ngModel)]="e.vencimento" />
+              </div>
+              <div class="col-12">
+                <div class="form-check">
+                  <input id="despesaPaga" type="checkbox" class="form-check-input" [ngModel]="e.paga" (ngModelChange)="marcarPaga(e, $event)" />
+                  <label for="despesaPaga" class="form-check-label">Já está paga</label>
+                </div>
+              </div>
+              @if (e.paga) {
+                <div class="col-6">
+                  <label class="form-label">Pago em</label>
+                  <input type="date" class="formControl" [(ngModel)]="e.dataPagamento" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Forma</label>
+                  <select class="formControl" [(ngModel)]="e.forma">
+                    @for (f of formas; track f.valor) { <option [value]="f.valor">{{ f.rotulo }}</option> }
+                  </select>
+                </div>
+              }
+              <div class="col-12">
+                <label class="form-label">Observações</label>
+                <textarea class="formControl" rows="2" [(ngModel)]="e.observacoes" maxlength="2000"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="edicao.set(null)">Cancelar</button>
+            <button type="button" class="btn btn-primary" [disabled]="salvando()" (click)="salvar()">Salvar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (pagando(); as p) {
+    <div class="internacao-dialog-overlay">
+      <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Pagar despesa</h5>
+            <button type="button" class="btn-close" aria-label="Fechar" (click)="pagando.set(null)"></button>
+          </div>
+          <div class="modal-body">
+            <p>{{ p.despesa.descricao }} · <strong>{{ reais(p.despesa.valor) }}</strong></p>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label">Pago em</label>
+                <input type="date" class="formControl" [(ngModel)]="p.data" />
+              </div>
+              <div class="col-6">
+                <label class="form-label">Forma</label>
+                <select class="formControl" [(ngModel)]="p.forma">
+                  @for (f of formas; track f.valor) { <option [value]="f.valor">{{ f.rotulo }}</option> }
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="pagando.set(null)">Cancelar</button>
+            <button type="button" class="btn btn-success" [disabled]="salvando()" (click)="confirmarPagamento()">Confirmar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>

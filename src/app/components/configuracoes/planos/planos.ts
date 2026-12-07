@@ -122,6 +122,7 @@ export class Planos implements OnInit {
       !p.recursos.exames && 'exames',
       !p.recursos.vacinas && 'vacinas',
       !p.recursos.historicoPet && 'histórico do pet',
+      !p.recursos.financeiro && 'financeiro',
     ].filter(Boolean);
     if (sem.length) linhas.push(`Sem ${sem.join(', ').replace(/, ([^,]*)$/, ' e $1')}`);
     return linhas;

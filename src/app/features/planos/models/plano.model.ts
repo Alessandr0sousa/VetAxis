@@ -1,10 +1,11 @@
 export type CodigoPlano = 'FREEMIUM' | 'AUTONOMO' | 'CLINICA_ESSENCIAL' | 'CLINICA_PROFISSIONAL';
 
-/** Telas que o plano inclui (o Freemium não tem agenda de exames e vacinas nem histórico do pet). */
+/** Telas que o plano inclui (o Freemium não tem agenda de exames e vacinas, histórico do pet nem financeiro). */
 export interface RecursosPlano {
   exames: boolean;
   vacinas: boolean;
   historicoPet: boolean;
+  financeiro: boolean;
 }
 
 /** Plano do catálogo (GET /planos). maxPets null = sem limite. */

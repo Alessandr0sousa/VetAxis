@@ -8,6 +8,22 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.8.0] - 2026-12-07
+
+Compatível com a API VetAxis 2.8.0.
+
+### Adicionado
+- Menu **Financeiro** (fora do Freemium):
+  - **Faturamento**: atendimentos a faturar com o valor da tabela, que pode ser ajustado; contas
+    a receber com itens, desconto e acréscimo; recebimentos em partes (PIX, dinheiro, cartões,
+    boleto) e estorno.
+  - **Despesas**: contas a pagar com categoria, vencimento e pagamento.
+  - **Relatório de caixa**: entradas, saídas, saldo, faturado, a receber e a pagar, com
+    distribuição por forma, por categoria e por dia.
+  - **Tabela de preços**.
+  - O atendente vê só o Faturamento, para receber.
+- Meu plano e Planos mostram o financeiro entre o que cada plano inclui.
+
 ## [2.7.0] - 2026-12-07
 
 Compatível com a API VetAxis 2.7.0.
