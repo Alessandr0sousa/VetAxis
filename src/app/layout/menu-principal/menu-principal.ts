@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 import menuData from '../../../assets/menu.json';
+import { version } from '../../../../package.json';
 import { MenuItem } from '../../components/models/menu-item';
 import { UserProfileService } from '@infrastructure/storage';
 import { LayoutService } from '../layout.service';
@@ -22,6 +23,8 @@ export class MenuPrincipal {
   private readonly el = inject(ElementRef<HTMLElement>);
   private readonly router = inject(Router);
   readonly layout = inject(LayoutService);
+  /** Versão do frontend (package.json), exibida no rodapé do menu. */
+  readonly versao = version;
 
   private readonly perfil = inject(UserProfileService);
   private readonly autonomo = this.perfil.ehAutonomo();

@@ -8,6 +8,9 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Adicionado
+- Versão da aplicação ao lado de "VetAxis" no rodapé do menu lateral (lida do `package.json`).
+
 ## [2.2.0] - 2026-12-06
 
 Compatível com a API VetAxis 2.2.0.
