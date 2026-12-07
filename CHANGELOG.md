@@ -2,8 +2,9 @@
 
 Todas as mudanças relevantes do frontend VetAxis. O formato segue o
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
-[versionamento semântico](https://semver.org/lang/pt-BR/). Enquanto a versão
-for 0.x, telas e contratos ainda podem mudar em versões *minor*.
+[versionamento semântico](https://semver.org/lang/pt-BR/): mudanças incompatíveis (como a
+exigência de uma nova versão da API) sobem a versão *major*, novos recursos a *minor* e
+correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeração.
 
 ## [Não lançado]
 
