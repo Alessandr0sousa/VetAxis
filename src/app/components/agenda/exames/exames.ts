@@ -71,8 +71,8 @@ export class Exames {
       next: () => {
         this.alertService.success(
           item.status === StatusAgendamento.AGUARDANDO_LAUDO
-            ? 'Realização registrada. O exame aguarda o laudo.'
-            : 'Laudo emitido. Exame concluído!',
+            ? 'Coleta registrada. Use "Laudar" para emitir o laudo e anexar o resultado.'
+            : 'Exame laudado e concluído!',
         );
         this.voltarParaLista();
         this.lista()?.recarregar();

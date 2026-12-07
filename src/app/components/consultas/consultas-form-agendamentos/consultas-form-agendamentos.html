@@ -269,9 +269,12 @@
             }
           }
 
-          <div class="col-12">
-            <app-anexos-upload [agendamentoId]="dto?.id" formControlName="anexos"></app-anexos-upload>
-          </div>
+          <!-- Exame: o resultado é anexado na etapa do laudo (Agenda › Exames) -->
+          @if (tipoAgendamento !== tipoAgendamentoEnum.EXAME) {
+            <div class="col-12">
+              <app-anexos-upload [agendamentoId]="dto?.id" formControlName="anexos"></app-anexos-upload>
+            </div>
+          }
         </div>
       </div>
 
