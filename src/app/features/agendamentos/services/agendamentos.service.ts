@@ -405,7 +405,6 @@ export class AgendamentosService extends ApiService {
         tipo: (exame as any)?.tipo ?? '',
         descricao: (exame as any)?.descricao ?? '',
         materialColetado: (exame as any)?.materialColetado ?? '',
-        achados: (exame as any)?.achados ?? '',
         laudo: (exame as any)?.laudo ?? '',
         statusExame: (exame as any)?.statusExame ?? 'SOLICITADO',
       };

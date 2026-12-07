@@ -114,7 +114,6 @@ export interface ExameData {
   tipo?: string;
   descricao?: string;
   materialColetado?: string;
-  achados?: string;
   laudo?: string;
   statusExame?: string;
 }

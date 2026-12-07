@@ -8,6 +8,12 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Alterado
+- Anexos mais discretos: lista compacta, com ações em ícones e botão "Anexar" pequeno.
+
+### Removido
+- Campo "Achados" do laudo do exame; fica só o laudo.
+
 ## [2.1.0] - 2026-12-06
 
 Compatível com a API VetAxis 2.1.0.

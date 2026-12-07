@@ -1,54 +1,99 @@
 .anexos-container {
-  border: 1px solid #dee2e6;
+  border: 1px dashed #cbd5e1;
   border-radius: 0.375rem;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.85rem;
+}
 
-  .card-header {
-    background-color: #f8f9fa;
-    border-bottom: 1px solid #dee2e6;
-    padding: 1rem;
+.anexos-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.anexos-titulo {
+  color: #475569;
+  font-weight: 600;
+
+  .fa-paperclip {
+    margin-right: 0.25rem;
+    color: #94a3b8;
   }
+}
 
-  .card-body {
-    padding: 0;
-  }
+.anexos-total {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  font-size: 0.72rem;
+}
 
-  .list-group-item {
-    border-left: 0;
-    border-right: 0;
-    padding: 1rem;
-    transition: background-color 0.2s;
+.btn-xs {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
 
-    &:hover {
-      background-color: #f8f9fa;
+.anexos-vazio {
+  margin: 0.25rem 0 0;
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+.anexos-lista {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.2rem 0;
+    border-top: 1px solid #f1f5f9;
+
+    &.pendente {
+      background: #fffbeb;
     }
+  }
+}
 
-    &:first-child {
-      border-top: 0;
-    }
+.anexo-icone {
+  width: 1.5rem;
+  text-align: center;
+  color: #64748b;
+}
 
-    &:last-child {
-      border-bottom: 0;
-    }
+.preview-thumbnail {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: cover;
+  border-radius: 0.2rem;
+  border: 1px solid #dee2e6;
+}
+
+.anexo-nome {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anexo-acoes .btn-link {
+  padding: 0 0.3rem;
+  font-size: 0.8rem;
+  color: #64748b;
+  text-decoration: none;
+
+  &:hover {
+    color: #1e40af;
   }
 
-  .btn-group-sm .btn {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.875rem;
-  }
-
-  input[type="file"] {
-    display: none;
-  }
-
-  .fa-folder-open {
-    opacity: 0.3;
-  }
-
-  .preview-thumbnail {
-    width: 50px;
-    height: 50px;
-    object-fit: cover;
-    border-radius: 0.25rem;
-    border: 1px solid #dee2e6;
+  &.text-danger:hover {
+    color: #b91c1c !important;
   }
 }
