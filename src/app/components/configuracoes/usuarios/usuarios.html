@@ -66,7 +66,7 @@
             <div class="form-check form-switch">
               <input id="ativo" type="checkbox" role="switch" class="form-check-input" formControlName="ativo" />
               <label for="ativo" class="form-check-label">
-                Usuário ativo <small class="text-muted">(inativos não conseguem entrar)</small>
+                Usuário ativo <small class="text-muted">(inativo não entra)</small>
               </label>
             </div>
           </div>
@@ -75,7 +75,7 @@
             <div class="col-12" formGroupName="veterinario">
               <h6 class="secao-form">Dados profissionais</h6>
               <p class="text-muted small mb-2">
-                Se o CPF e o CRMV já forem de um veterinário cadastrado, o cadastro existente é vinculado a este usuário.
+                CPF e CRMV de um veterinário já cadastrado vinculam esse cadastro ao usuário.
               </p>
               <div class="row">
                 <div class="col-12 col-md-4 form-field">
@@ -151,8 +151,7 @@
       <div class="page-header-main">
         <h4 class="screen-title">Perfis de acesso</h4>
         <p class="page-subtitle">
-          {{ totalElementos() }} usuário(s) com acesso ao sistema. Usuário além dos incluídos no plano da clínica
-          é cobrado à parte (R$ 25,00/mês).
+          {{ totalElementos() }} usuário(s) com acesso. Usuário além do plano: R$ 25,00/mês.
         </p>
       </div>
       <div class="page-header-actions">

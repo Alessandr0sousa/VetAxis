@@ -331,6 +331,17 @@ form .field {
   flex-direction: column;
   gap: 0.25rem;
   margin-bottom: 0 !important;
+  min-width: 0;
+}
+
+/* Título do campo numa linha só: campos lado a lado ficam alinhados mesmo com títulos de
+   tamanhos diferentes (o excedente vira reticências em vez de empurrar o campo para baixo). */
+.form-field > .form-label,
+form .field > .form-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .field-error {
@@ -408,6 +419,14 @@ form .field {
   gap: 0.5rem;
   padding-top: 1.6rem;
   padding-left: 0.75rem;
+
+  /* O .form-check do Bootstrap puxa a caixa para a esquerda (margem negativa) e ela
+     encostava no campo vizinho; aqui ela fica dentro da própria coluna. */
+  > .form-check-input {
+    float: none;
+    flex-shrink: 0;
+    margin: 0;
+  }
 }
 
 .swal2-container {

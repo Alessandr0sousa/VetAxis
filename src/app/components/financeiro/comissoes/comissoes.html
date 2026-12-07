@@ -3,8 +3,7 @@
     <div class="page-header-main">
       <h4 class="screen-title"><i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i> Comissões</h4>
       <p class="page-subtitle">
-        Por atendimento do período, sobre o valor cheio dos itens do atendimento (consulta, exame, serviços…). Medicamentos e produtos ficam de fora;
-        desconto e acréscimo não mudam a base. Vale a data do atendimento, mesmo que a conta ainda não tenha sido paga.
+        Sobre o valor cheio dos atendimentos do período, sem medicamentos e produtos. Vale a data do atendimento, paga ou não.
       </p>
     </div>
     @if (gestor) {
@@ -140,7 +139,7 @@
           </div>
           <div class="modal-body">
             <p class="small text-muted">
-              O padrão vale para todos os atendimentos do veterinário. Preencha um tipo só se o percentual dele for diferente. Em branco = sem comissão.
+              O padrão vale para todos os atendimentos. Preencha um tipo só se o percentual for outro. Em branco = sem comissão.
             </p>
             <div class="table-responsive">
               <table class="table table-sm align-middle regras">
@@ -190,7 +189,7 @@
               {{ f.vet.nome }} · <strong>{{ reais(f.vet.valor) }}</strong><br />
               <span class="small text-muted">{{ dataBR(de()) }} a {{ dataBR(ate()) }} · {{ f.vet.atendimentos }} atendimento(s)</span>
             </p>
-            <p class="small">Será lançada uma despesa "Comissões" a pagar. Esses atendimentos não entram de novo, e as contas deles não podem mais ser alteradas nem canceladas.</p>
+            <p class="small">Gera uma despesa "Comissões" a pagar. Esses atendimentos e suas contas ficam travados.</p>
             <label class="form-label">Vencimento</label>
             <input type="date" class="formControl" [(ngModel)]="f.vencimento" />
           </div>

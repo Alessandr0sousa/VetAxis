@@ -8,6 +8,22 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.12.0] - 2026-12-07
+
+Compatível com a API VetAxis 2.12.0.
+
+### Alterado
+- **Revisão geral do layout dos formulários:**
+  - o título de cada campo fica numa linha só, deixando os campos lado a lado alinhados;
+  - linhas desproporcionais reorganizadas no cadastro de pet (Nome/Responsável/Sexo; dados do
+    animal; Temperamento e interruptores), serviço, veterinário, funcionário, consulta e estoque;
+  - checkboxes não encostam mais no campo vizinho;
+  - textos de ajuda e subtítulos encurtados (estoque, planos, comissões, tabela de preços,
+    usuários, clínicas, vacina, internação).
+- **Tabela de preços › Vacina** passa a escolher a vacina entre as do estoque (em vez de digitar
+  o nome). Sem valor informado, sugere o preço de venda do item. Vacina que não está mais no
+  estoque aparece como "(fora do estoque)".
+
 ## [2.11.0] - 2026-12-07
 
 Compatível com a API VetAxis 2.11.0.

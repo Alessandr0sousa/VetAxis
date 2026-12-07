@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { EstoqueService, ItemEstoque } from '@features/estoque';
 import { FinanceiroService, Preco, TIPOS_PRECO, TipoPreco } from '@features/financeiro';
 import { AlertService } from '@shared/services';
 
@@ -10,8 +11,9 @@ interface Linha extends Preco {
 
 /**
  * Tabela de preços: preço padrão de cada tipo de atendimento e, se quiser, preços por item
- * (tipo de exame, nome da vacina, tipo de cirurgia). O valor vem preenchido ao faturar e pode
+ * (tipo de exame, vacina do estoque, tipo de cirurgia). O valor vem preenchido ao faturar e pode
  * ser ajustado na conta. Serviços usam o preço do catálogo (Cadastros › Serviços).
+ * As vacinas são escolhidas entre as do estoque (o preço casa pelo nome da vacina aplicada).
  */
 @Component({
   selector: 'app-financeiro-precos',
@@ -22,6 +24,7 @@ interface Linha extends Preco {
 })
 export class FinanceiroPrecos implements OnInit {
   private readonly service = inject(FinanceiroService);
+  private readonly estoque = inject(EstoqueService);
   private readonly alert = inject(AlertService);
   private seq = 0;
 
@@ -30,6 +33,8 @@ export class FinanceiroPrecos implements OnInit {
   readonly carregando = signal(true);
   readonly salvando = signal(false);
   readonly alterado = signal(false);
+  /** Vacinas do estoque (medicamentos ativos de categoria Vacina). */
+  readonly vacinas = signal<ItemEstoque[]>([]);
 
   /** Linhas de cada tipo: a padrão (sem nome) primeiro. */
   readonly porTipo = computed(() => {
@@ -40,6 +45,10 @@ export class FinanceiroPrecos implements OnInit {
   });
 
   ngOnInit(): void {
+    this.estoque.listar('medicamentos', { categoria: 'Vacina', ativo: true }, 0, 500).subscribe({
+      next: (page) => this.vacinas.set(page.content ?? []),
+      error: () => this.vacinas.set([]),
+    });
     this.service.precos().subscribe({
       next: (precos) => {
         const linhas = precos.map((p) => this.linha(p));
@@ -63,6 +72,33 @@ export class FinanceiroPrecos implements OnInit {
 
   itens(tipo: TipoPreco): Linha[] {
     return (this.porTipo().get(tipo) ?? []).filter((l) => l !== this.padrao(tipo));
+  }
+
+  /** Vacinas que ainda não têm preço em outra linha (mais a da própria linha). */
+  vacinasDisponiveis(linha: Linha): ItemEstoque[] {
+    const usadas = new Set(
+      this.itens('VACINA')
+        .filter((l) => l !== linha && l.nome)
+        .map((l) => l.nome!.toLowerCase()),
+    );
+    return this.vacinas().filter((v) => !usadas.has(v.nome.toLowerCase()));
+  }
+
+  vacinaNoEstoque(nome: string): ItemEstoque | undefined {
+    return this.vacinas().find((v) => v.nome.toLowerCase() === nome.toLowerCase());
+  }
+
+  /** Escolhe a vacina da linha; sem valor ainda, sugere o preço de venda do estoque. */
+  escolherVacina(linha: Linha, nome: string): void {
+    const vacina = this.vacinaNoEstoque(nome);
+    this.linhas.update((ls) =>
+      ls.map((l) =>
+        l === linha
+          ? { ...l, nome, valor: !(Number(l.valor) > 0) && vacina?.precoVenda ? vacina.precoVenda : l.valor }
+          : l,
+      ),
+    );
+    this.alterado.set(true);
   }
 
   adicionar(tipo: TipoPreco): void {

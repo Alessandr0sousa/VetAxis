@@ -74,7 +74,7 @@
               <div class="form-check form-switch">
                 <input id="ativo" type="checkbox" role="switch" class="form-check-input" formControlName="ativo" />
                 <label for="ativo" class="form-check-label">
-                  Clínica ativa <small class="text-muted">(os usuários de clínicas inativas não conseguem entrar)</small>
+                  Clínica ativa <small class="text-muted">(se inativa, os usuários não entram)</small>
                 </label>
               </div>
               @if (ehPropria()) {
@@ -112,7 +112,7 @@
         } @else {
           <h6 class="secao">Administrador da clínica</h6>
           <p class="text-muted small mb-3">
-            O administrador é criado junto com a clínica e opera o dia a dia dela (cadastros, agenda, escala).
+            Criado junto com a clínica; cuida de cadastros, agenda e escala.
           </p>
           <div class="row" formGroupName="admin">
             <div class="col-12 col-md-6 form-field">
