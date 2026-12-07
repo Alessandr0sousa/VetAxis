@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
@@ -6,6 +6,7 @@ import menuData from '../../../assets/menu.json';
 import { version } from '../../../../package.json';
 import { MenuItem } from '../../components/models/menu-item';
 import { UserProfileService } from '@infrastructure/storage';
+import { RecursosDoPlanoService } from '@features/planos';
 import { LayoutService } from '../layout.service';
 
 @Component({
@@ -28,11 +29,14 @@ export class MenuPrincipal {
 
   private readonly perfil = inject(UserProfileService);
   private readonly autonomo = this.perfil.ehAutonomo();
-  readonly itens: MenuItem[] = this.filtrarPorPerfil((menuData as { items: MenuItem[] }).items);
+  private readonly plano = inject(RecursosDoPlanoService);
+  /** Itens do menu para o perfil e o plano da conta (o Freemium não tem exames e vacinas). */
+  readonly itens = computed(() => this.filtrarPorPerfil((menuData as { items: MenuItem[] }).items));
   readonly expandidos = signal<Set<string>>(new Set());
   private readonly urlAtual = signal(this.router.url);
 
   constructor() {
+    this.plano.carregar().pipe(takeUntilDestroyed()).subscribe();
     this.expandirGrupoAtivo(this.router.url);
 
     this.router.events
@@ -87,17 +91,18 @@ export class MenuPrincipal {
     }
   }
 
-  /** Remove itens restritos a outros perfis (ou ocultos do autônomo) e grupos que ficaram vazios. */
+  /** Remove itens restritos a outros perfis, ocultos do autônomo ou fora do plano, e grupos que ficaram vazios. */
   private filtrarPorPerfil(itens: MenuItem[]): MenuItem[] {
     return itens
       .filter((i) => !(this.autonomo && i.ocultoAutonomo))
+      .filter((i) => !i.recurso || this.plano.recursos()[i.recurso])
       .filter((i) => !i.roles?.length || this.perfil.possuiPerfil(i.roles))
       .map((i) => (i.children ? { ...i, children: this.filtrarPorPerfil(i.children) } : i))
       .filter((i) => !i.children || i.children.length > 0);
   }
 
   private expandirGrupoAtivo(url: string): void {
-    const grupo = this.itens.find((i) => i.children?.some((c) => c.routerLink && url.startsWith(c.routerLink.join('/'))));
+    const grupo = this.itens().find((i) => i.children?.some((c) => c.routerLink && url.startsWith(c.routerLink.join('/'))));
     if (grupo && !this.expandidos().has(grupo.label)) {
       this.expandidos.update((s) => new Set(s).add(grupo.label));
     }

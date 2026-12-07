@@ -25,6 +25,9 @@
           @if (p.usuarioExtra !== null) { incluídos (+{{ reais(p.usuarioExtra) }} cada extra) }
         </span>
         <span><i class="fa-solid fa-paw"></i> {{ p.maxPets === null ? 'Pets sem limite' : 'Até ' + p.maxPets + ' pets' }}</span>
+        @for (r of restricoes(p); track r) {
+          <span class="restricao"><i class="fa-solid fa-circle-minus"></i> {{ r }}</span>
+        }
       </div>
     }
   </div>

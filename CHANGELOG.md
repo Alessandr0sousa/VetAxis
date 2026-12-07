@@ -8,6 +8,23 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.7.0] - 2026-12-07
+
+Compatível com a API VetAxis 2.7.0.
+
+### Adicionado
+- Tela **Meu plano** (menu e botão "Mudar de plano" no aviso do Dashboard), para o veterinário
+  autônomo e o ADMIN da clínica. Ela compara o plano atual com os outros: preço, limites e telas
+  incluídas. O cliente muda de plano pagando a fatura no Asaas (PIX, boleto ou cartão), e o plano
+  passa a valer quando o pagamento é confirmado. O autônomo pode voltar ao Freemium cancelando a assinatura.
+
+### Alterado
+- Plano Freemium: some do menu e da Visão do dia a agenda de Exames e Vacinas, e somem os links
+  do histórico do pet. Quem abre esses endereços volta para o Dashboard.
+- Aviso do plano no Dashboard: mostra o uso de clientes, serviços, medicamentos, produtos,
+  agendamentos do mês e dias de escala quando o plano os limita, e avisa perto do limite.
+- Configurações › Planos: os cards do catálogo listam os limites e as telas fora de cada plano.
+
 ## [2.6.0] - 2026-12-07
 
 Compatível com a API VetAxis 2.6.0.

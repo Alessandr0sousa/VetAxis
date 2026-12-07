@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Pet } from '@core/models';
+import { RecursosDoPlanoService } from '@features/planos';
 
 /** Cabeçalho de atendimento com os dados do pet e do tutor. */
 @Component({
@@ -17,13 +18,13 @@ import type { Pet } from '@core/models';
             <h4 class="screen-title mb-0">{{ titulo() }} {{ p.sexo === 'Fêmea' ? 'da' : 'do' }} {{ p.nome }}</h4>
             <span class="text-muted small">{{ p.especie || 'Espécie não informada' }}{{ p.raca ? ' · ' + p.raca : '' }}</span>
           </div>
-          @if (linkHistorico() && p.id) {
+          @if (comHistorico() && p.id) {
             <a class="btn btn-sm btn-outline-secondary ms-auto" [routerLink]="['/pets', p.id, 'historico']" target="_blank"
               title="Abre o histórico do pet em uma nova aba">
               <i class="fa-solid fa-clock-rotate-left me-1"></i> Ver histórico
             </a>
           }
-          <span class="status-chip" [class.ms-auto]="!linkHistorico() || !p.id" [class]="p.status ? 'status-confirmado' : 'status-cancelado'">
+          <span class="status-chip" [class.ms-auto]="!comHistorico() || !p.id" [class]="p.status ? 'status-confirmado' : 'status-cancelado'">
             {{ p.status ? 'Ativo' : 'Inativo' }}
           </span>
         </div>
@@ -67,6 +68,9 @@ export class PetResumo {
   readonly titulo = input<string>('Atendimento');
   /** Mostra o link "Ver histórico" (desligado na própria tela de histórico). */
   readonly linkHistorico = input(true);
+  private readonly plano = inject(RecursosDoPlanoService);
+  /** O link só aparece se o plano da conta inclui o histórico (o Freemium não inclui). */
+  readonly comHistorico = computed(() => this.linkHistorico() && this.plano.recursos().historicoPet);
 
   readonly endereco = computed(() => {
     const e = this.pet().cliente?.endereco;

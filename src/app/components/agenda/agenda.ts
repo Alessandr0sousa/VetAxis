@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AgendamentoCompleto, StatusAgendamento, TipoAgendamento } from '@core/models';
 import { AgendamentosService } from '@features/agendamentos';
+import { RecursosDoPlanoService } from '@features/planos';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
 import { classeStatus, formatarDataBR, normalizarAgendamentos, rotuloStatus } from '@shared/utils';
@@ -36,10 +37,16 @@ export class Agenda {
   private readonly swa = inject(AlertService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** O veterinário autônomo não agenda cirurgias. */
-  readonly secoes = inject(UserProfileService).ehAutonomo()
-    ? SECOES.filter((s) => s.tipo !== TipoAgendamento.CIRURGIA)
-    : SECOES;
+  private readonly autonomo = inject(UserProfileService).ehAutonomo();
+  private readonly plano = inject(RecursosDoPlanoService);
+  /** O veterinário autônomo não agenda cirurgias; o Freemium não tem exames e vacinas. */
+  readonly secoes = computed(() => {
+    const recursos = this.plano.recursos();
+    return SECOES.filter((s) =>
+      !(this.autonomo && s.tipo === TipoAgendamento.CIRURGIA)
+      && !(s.tipo === TipoAgendamento.EXAME && !recursos.exames)
+      && !(s.tipo === TipoAgendamento.VACINA && !recursos.vacinas));
+  });
   readonly diaSelected = signal(this.hoje());
   readonly diaFormatado = computed(() =>
     this.diaSelected().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }),
@@ -66,6 +73,7 @@ export class Agenda {
   readonly rotuloStatus = rotuloStatus;
 
   constructor() {
+    this.plano.carregar().pipe(takeUntilDestroyed()).subscribe();
     // Atalho vindo da lista de pets: abre o agendamento de consulta com o pet pré-selecionado.
     const pet = inject(Router).currentNavigation()?.extras.state?.['pet'] as Pet | undefined;
     if (pet) {

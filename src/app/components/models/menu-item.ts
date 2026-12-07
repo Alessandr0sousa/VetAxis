@@ -9,4 +9,6 @@ export interface MenuItem {
   roles?: string[];
   /** Esconde o item do veterinário autônomo. */
   ocultoAutonomo?: boolean;
+  /** Tela que depende do plano da conta (some quando o plano não a inclui, ex.: Freemium). */
+  recurso?: 'exames' | 'vacinas' | 'historicoPet';
 }

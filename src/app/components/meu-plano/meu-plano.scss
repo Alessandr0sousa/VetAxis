@@ -1,0 +1,75 @@
+.situacao {
+  margin-bottom: 1rem;
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+}
+
+.aguardando {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--va-radius-md);
+  background: color-mix(in srgb, var(--va-surface) 88%, #f59e0b);
+  color: #92400e;
+
+  .acoes {
+    display: inline-flex;
+    gap: 0.4rem;
+    margin-left: auto;
+  }
+}
+
+.documento {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 260px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.comparacao {
+  overflow-x: auto;
+
+  table {
+    min-width: 560px;
+    background: var(--va-surface);
+  }
+
+  thead th, td { text-align: center; }
+
+  tbody th, tfoot th {
+    font-weight: 500;
+    color: var(--va-text-muted);
+    white-space: nowrap;
+
+    i { width: 1.2rem; }
+  }
+
+  .plano {
+    vertical-align: top;
+
+    .nome { display: block; font-size: 1rem; }
+    .preco { display: block; font-size: 1.15rem; font-weight: 700; color: var(--va-primary, #0d6efd); }
+    .detalhe { display: block; font-size: 0.75rem; font-weight: 400; color: var(--va-text-muted); }
+  }
+
+  .atual { background: color-mix(in srgb, var(--va-surface) 90%, #0d9488); }
+
+  .badge-atual {
+    display: inline-block;
+    margin-top: 0.3rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: #0d9488;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+}

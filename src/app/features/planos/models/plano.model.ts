@@ -1,5 +1,12 @@
 export type CodigoPlano = 'FREEMIUM' | 'AUTONOMO' | 'CLINICA_ESSENCIAL' | 'CLINICA_PROFISSIONAL';
 
+/** Telas que o plano inclui (o Freemium não tem agenda de exames e vacinas nem histórico do pet). */
+export interface RecursosPlano {
+  exames: boolean;
+  vacinas: boolean;
+  historicoPet: boolean;
+}
+
 /** Plano do catálogo (GET /planos). maxPets null = sem limite. */
 export interface PlanoCatalogo {
   codigo: CodigoPlano;
@@ -8,6 +15,18 @@ export interface PlanoCatalogo {
   /** Usuários incluídos (no autônomo é o limite; na clínica, além disso é cobrado à parte). */
   maxUsuarios: number;
   maxPets: number | null;
+  maxClientes: number | null;
+  /** Serviços no catálogo (Cadastros › Serviços). */
+  maxServicos: number | null;
+  /** Medicamentos e produtos no estoque (limite de cada tipo). */
+  maxItensEstoque: number | null;
+  /** Agendamentos por mês, consultas e serviços somados. */
+  maxAgendamentosMes: number | null;
+  /** Escala só nos próximos N dias... */
+  janelaEscalaDias: number | null;
+  /** ...com no máximo N dias com escala. */
+  maxDiasEscala: number | null;
+  recursos: RecursosPlano;
   /** Mensalidade (R$). */
   preco: number;
   /** Valor mensal de cada usuário extra (R$); null = o plano não aceita usuário extra. */
@@ -27,8 +46,48 @@ export interface PlanoConta {
   vencido: boolean;
   planoEfetivo: CodigoPlano;
   planoEfetivoRotulo: string;
-  limites: { usuarios: number; pets: number | null };
-  uso: { usuarios: number; pets: number };
+  /** null = sem limite. */
+  limites: {
+    usuarios: number;
+    pets: number | null;
+    clientes: number | null;
+    servicos: number | null;
+    medicamentos: number | null;
+    produtos: number | null;
+    agendamentosMes: number | null;
+    janelaEscalaDias: number | null;
+    diasEscala: number | null;
+  };
+  /** agendamentosMes: consultas e serviços do mês atual; diasEscala só vem quando há janela de escala. */
+  uso: {
+    usuarios: number;
+    pets: number;
+    clientes: number;
+    servicos: number;
+    medicamentos: number;
+    produtos: number;
+    agendamentosMes: number;
+    diasEscala?: number;
+  };
+  /** Telas incluídas no plano contratado. */
+  recursos: RecursosPlano;
   /** Cobrança mensal do plano contratado (R$): mensalidade + usuários extras. */
   cobranca: { plano: number; usuariosExtras: number; valorUsuariosExtras: number; total: number };
+}
+
+/** Assinatura da conta logada, cobrada pelo Asaas (GET/POST/DELETE /assinatura). */
+export interface AssinaturaConta {
+  conta: PlanoConta;
+  /** Planos do tipo da conta, para comparar; valorMensal já inclui os usuários extras da clínica. */
+  planos: (PlanoCatalogo & { atual: boolean; valorMensal: number })[];
+  assinatura: {
+    ativa: boolean;
+    /** Plano escolhido que aguarda o pagamento (só vira o plano da conta quando o Asaas confirma). */
+    planoSolicitado: CodigoPlano | null;
+    planoSolicitadoRotulo: string | null;
+    /** Fatura do Asaas em aberto (PIX, boleto ou cartão). */
+    faturaUrl: string | null;
+  };
+  /** A conta não tem CPF/CNPJ cadastrado: pedir para a cobrança. */
+  precisaDocumento: boolean;
 }
