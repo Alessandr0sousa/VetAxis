@@ -39,7 +39,7 @@ describe('Internacao Form Factory', () => {
       especie: 'CANINO',
       suspeitaClinica: 'Gastroenterite',
       quantidadeGramas: 150,
-      forma: 'ESPONTANEA',
+      forma: 'Espontânea',
       estadoGeral: 'ATIVO',
       solicitacaoExames: 'NAO',
       trCelsius: 38.5,
@@ -49,14 +49,20 @@ describe('Internacao Form Factory', () => {
       urina: 'PRESENTE',
       fezes: 'PRESENTE',
       houveVisita: 'NAO',
-      prognostico: 'BOM',
+      prognostico: 'Bom',
       indicacaoAlta: 'NAO',
     });
 
-    // Tipo de alimentação é múltipla escolha obrigatória
+    // Tipo de alimentação é obrigatório
     expect(form.valid).toBeFalse();
-    form.patchValue({ tipoAlimentacao: ['SECA'] });
+    form.patchValue({ tipoAlimentacao: 'Úmida' });
     expect(form.valid).toBeTrue();
+
+    // Listas de sugestões só aceitam opções da ficha
+    form.patchValue({ tipoAlimentacao: 'Ração caseira' });
+    expect(form.get('tipoAlimentacao')?.hasError('opcao')).toBeTrue();
+    form.patchValue({ tipoAlimentacao: 'umida' });
+    expect(form.get('tipoAlimentacao')?.valid).toBeTrue();
 
     form.patchValue({ paMmHg: '120/80' });
     expect(form.valid).toBeTrue();

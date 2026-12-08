@@ -18,6 +18,8 @@ import {
   OrigemTipo,
   StatusInternacao,
   especieDaFicha,
+  codigoFicha,
+  FICHA,
 } from '@features/internacoes';
 import { AlertService } from '@shared/services';
 import { InternacaoSidebarFilters } from './internacao-sidebar-filters/internacao-sidebar-filters';
@@ -301,7 +303,7 @@ export class Internacao {
       nomePaciente: this.selected()?.petNome ?? '',
       especie: especieDaFicha(petSelecionado?.especie),
       suspeitaClinica: '',
-      tipoAlimentacao: [],
+      tipoAlimentacao: '',
       quantidadeGramas: null,
       forma: '',
       estadoGeral: '',
@@ -318,7 +320,7 @@ export class Internacao {
       urina: '',
       aspectoUrina: '',
       fezes: '',
-      aspectoFezes: [],
+      aspectoFezes: '',
       houveVisita: '',
       conversaResponsavel: '',
       prognostico: '',
@@ -392,7 +394,8 @@ export class Internacao {
       }
     }
 
-    // Exames, testes e PCR só com solicitação = Sim; aspecto só com urina/fezes presentes
+    // Exames, testes e PCR só com solicitação = Sim; aspecto só com urina/fezes presentes;
+    // conversa com o responsável só com visita = Sim. Campos de lista vão como código da ficha.
     const comExames = value.solicitacaoExames === 'SIM';
     const texto = (v: string) => v.trim() || null;
     const payload: InternacaoEvolucaoRequestDTO = {
@@ -401,9 +404,9 @@ export class Internacao {
       nomePaciente: value.nomePaciente.trim(),
       especie: value.especie,
       suspeitaClinica: value.suspeitaClinica.trim(),
-      tipoAlimentacao: value.tipoAlimentacao,
+      tipoAlimentacao: [codigoFicha(FICHA.alimentacao, value.tipoAlimentacao) ?? ''],
       quantidadeGramas: value.quantidadeGramas,
-      forma: value.forma,
+      forma: codigoFicha(FICHA.formaAlimentacao, value.forma) ?? '',
       estadoGeral: value.estadoGeral,
       solicitacaoExames: value.solicitacaoExames,
       exames: comExames ? value.exames : [],
@@ -416,12 +419,12 @@ export class Internacao {
       paMmHg: texto(value.paMmHg),
       mucosa: value.mucosa.trim(),
       urina: value.urina,
-      aspectoUrina: value.urina === 'PRESENTE' ? value.aspectoUrina || null : null,
+      aspectoUrina: value.urina === 'PRESENTE' ? codigoFicha(FICHA.aspectoUrina, value.aspectoUrina) : null,
       fezes: value.fezes,
-      aspectoFezes: value.fezes === 'PRESENTE' ? value.aspectoFezes : [],
+      aspectoFezes: value.fezes === 'PRESENTE' && value.aspectoFezes ? [codigoFicha(FICHA.aspectoFezes, value.aspectoFezes) ?? ''] : [],
       houveVisita: value.houveVisita === 'SIM',
-      conversaResponsavel: texto(value.conversaResponsavel),
-      prognostico: value.prognostico,
+      conversaResponsavel: value.houveVisita === 'SIM' ? texto(value.conversaResponsavel) : null,
+      prognostico: codigoFicha(FICHA.prognostico, value.prognostico) ?? '',
       indicacaoAlta: value.indicacaoAlta,
       conduta: value.conduta.trim() || undefined,
       proximaReavaliacao: value.proximaReavaliacao || undefined,
