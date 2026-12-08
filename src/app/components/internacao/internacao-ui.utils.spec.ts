@@ -36,3 +36,15 @@ describe('veterinarioDePlantao', () => {
     expect(veterinarioDePlantao(turnos, agora, 9)).toBe(1);
   });
 });
+
+describe('codigoFicha', () => {
+  it('converte o rótulo escolhido no código da ficha, sem diferenciar acento e caixa', async () => {
+    const { codigoFicha, FICHA } = await import('@features/internacoes');
+    expect(codigoFicha(FICHA.alimentacao, 'Úmida')).toBe('UMIDA');
+    expect(codigoFicha(FICHA.formaAlimentacao, 'via sonda')).toBe('VIA_SONDA');
+    expect(codigoFicha(FICHA.aspectoFezes, 'Com sangue')).toBe('COM_SANGUE');
+    expect(codigoFicha(FICHA.prognostico, 'RESERVADO')).toBe('RESERVADO');
+    expect(codigoFicha(FICHA.prognostico, 'ótimo')).toBeNull();
+    expect(codigoFicha(FICHA.prognostico, '')).toBeNull();
+  });
+});

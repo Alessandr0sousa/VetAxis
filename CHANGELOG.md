@@ -8,6 +8,22 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.13.1] - 2026-12-07
+
+Compatível com a API VetAxis 2.13.0.
+
+### Alterado
+- **Relatório de internamento:** campos no formato pedido pela clínica.
+  - Listas de sugestões (datalist): veterinário, tipo de alimentação, forma, mucosa, aspecto da
+    urina, aspecto das fezes e prognóstico. Só aceitam as opções da lista (sem diferenciar acento
+    e maiúsculas); o texto escolhido é convertido no código da ficha antes do envio.
+  - Radio buttons: espécie, estado geral, solicitação de exames, urina, fezes, houve visita e
+    indicação de alta.
+  - "Exames solicitados / coletados / realizados" só aparece com solicitação de exames = Sim.
+  - "Conversa com o responsável" só aparece com visita = Sim.
+  - Layout em blocos numerados (Identificação, Alimentação e estado geral, Exames, Parâmetros
+    fisiológicos, Visita, Prognóstico), com urina e fezes lado a lado junto do aspecto.
+
 ## [2.13.0] - 2026-12-07
 
 Compatível com a API VetAxis 2.13.0.

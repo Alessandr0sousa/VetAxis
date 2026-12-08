@@ -1,24 +1,84 @@
+/* Corpo rolável entre cabeçalho e rodapé fixos */
+.ficha-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .ficha {
-  .secao {
-    margin: 1.25rem 0 0.75rem;
-    padding-bottom: 0.35rem;
-    border-bottom: 1px solid var(--va-border, #e2e8f0);
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--va-primary, #0f766e);
+  display: grid;
+  gap: 1rem;
+  background: #f8fafc;
+}
+
+/* Cada seção da ficha num cartão numerado */
+.bloco {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1rem 1.1rem 1.1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.bloco-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid #eef2f7;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0f172a;
+
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 999px;
+    background: var(--va-primary, #0f766e);
+    color: #ffffff;
+    font-size: 0.78rem;
+    letter-spacing: 0;
   }
 }
 
-/* Opções do formulário como botões de escolha */
-.opcoes {
+/* Radio buttons / checkboxes em linha, na altura de um campo */
+.radios {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  align-items: center;
+  column-gap: 1.25rem;
+  row-gap: 0.25rem;
+  min-height: calc(1.5em + 0.75rem + 2px);
 
-  .btn {
-    font-weight: 500;
+  .form-check-inline {
+    margin: 0;
+  }
+
+  .form-check-input,
+  .form-check-label {
+    cursor: pointer;
+  }
+}
+
+/* Exames: aparece dentro do bloco quando há solicitação */
+.sub-bloco {
+  margin-top: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border-left: 3px solid var(--va-primary, #0f766e);
+
+  .sub-titulo {
+    margin: 0 0 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #334155;
   }
 }
 
@@ -26,20 +86,58 @@
   display: grid;
   grid-template-columns: 11rem minmax(0, 1fr);
   gap: 0.5rem;
-  align-items: start;
-  padding: 0.5rem 0;
-  border-bottom: 1px dashed var(--va-border, #e2e8f0);
+  align-items: center;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed #cbd5e1;
 
   &:last-child {
     border-bottom: 0;
   }
 
   .grupo-rotulo {
-    padding-top: 0.3rem;
     font-size: 0.82rem;
     font-weight: 600;
     color: #334155;
   }
+
+  .pcr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+
+    .formControl {
+      flex: 1 1 16rem;
+      max-width: 28rem;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Urina e fezes lado a lado, cada uma com o seu aspecto */
+.eliminacoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+
+  @media (max-width: 767.98px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.eliminacao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fbfdff;
 
   @media (max-width: 575.98px) {
     grid-template-columns: 1fr;

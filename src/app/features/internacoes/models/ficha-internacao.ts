@@ -220,3 +220,18 @@ export function especieDaFicha(especie: string | null | undefined): string {
   if (/^(gat|felin|cat)/.test(e)) return 'FELINO';
   return 'OUTRA';
 }
+
+const normalizarTexto = (v: unknown) =>
+  String(v ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .trim();
+
+/** Texto digitado/escolhido numa lista de sugestões (rótulo ou código) → código da ficha. */
+export function codigoFicha(opcoes: readonly Opcao[], texto: unknown): string | null {
+  const alvo = normalizarTexto(texto);
+  if (!alvo) return null;
+  return opcoes.find((o) => normalizarTexto(o.rotulo) === alvo || normalizarTexto(o.valor) === alvo)?.valor ?? null;
+}

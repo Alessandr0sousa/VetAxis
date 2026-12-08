@@ -1,5 +1,5 @@
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { OrigemTipo, StatusInternacao } from '@features/internacoes';
+import { FICHA, Opcao, OrigemTipo, StatusInternacao, codigoFicha } from '@features/internacoes';
 
 export type AdmissaoForm = FormGroup<{
   nome: FormControl<string>;
@@ -20,7 +20,7 @@ export type EvolucaoForm = FormGroup<{
   nomePaciente: FormControl<string>;
   especie: FormControl<string>;
   suspeitaClinica: FormControl<string>;
-  tipoAlimentacao: FormControl<string[]>;
+  tipoAlimentacao: FormControl<string>;
   quantidadeGramas: FormControl<number | null>;
   forma: FormControl<string>;
   estadoGeral: FormControl<string>;
@@ -37,7 +37,7 @@ export type EvolucaoForm = FormGroup<{
   urina: FormControl<string>;
   aspectoUrina: FormControl<string>;
   fezes: FormControl<string>;
-  aspectoFezes: FormControl<string[]>;
+  aspectoFezes: FormControl<string>;
   houveVisita: FormControl<string>;
   conversaResponsavel: FormControl<string>;
   prognostico: FormControl<string>;
@@ -74,8 +74,9 @@ export function createAdmissaoForm(fb: FormBuilder, agora: string): AdmissaoForm
   });
 }
 
-/** Lista de múltipla escolha com ao menos um item marcado. */
-const algumMarcado = (c: AbstractControl) => (Array.isArray(c.value) && c.value.length > 0 ? null : { required: true });
+/** Campo com lista de sugestões: vazio (o `required` cuida) ou uma das opções da ficha. */
+const daLista = (opcoes: readonly Opcao[]) => (c: AbstractControl) =>
+  !c.value || codigoFicha(opcoes, c.value) ? null : { opcao: true };
 
 export function createEvolucaoForm(fb: FormBuilder, agora: string): EvolucaoForm {
   const obrig = Validators.required;
@@ -85,9 +86,9 @@ export function createEvolucaoForm(fb: FormBuilder, agora: string): EvolucaoForm
     nomePaciente: fb.nonNullable.control('', obrig),
     especie: fb.nonNullable.control('', obrig),
     suspeitaClinica: fb.nonNullable.control('', obrig),
-    tipoAlimentacao: fb.nonNullable.control<string[]>([], algumMarcado),
+    tipoAlimentacao: fb.nonNullable.control('', [obrig, daLista(FICHA.alimentacao)]),
     quantidadeGramas: fb.control<number | null>(null, [obrig, Validators.min(0)]),
-    forma: fb.nonNullable.control('', obrig),
+    forma: fb.nonNullable.control('', [obrig, daLista(FICHA.formaAlimentacao)]),
     estadoGeral: fb.nonNullable.control('', obrig),
     solicitacaoExames: fb.nonNullable.control('', obrig),
     exames: fb.nonNullable.control<string[]>([]),
@@ -100,12 +101,12 @@ export function createEvolucaoForm(fb: FormBuilder, agora: string): EvolucaoForm
     paMmHg: fb.nonNullable.control('', Validators.pattern(/^\d{1,3}(\/\d{1,3})?$/)),
     mucosa: fb.nonNullable.control('', obrig),
     urina: fb.nonNullable.control('', obrig),
-    aspectoUrina: fb.nonNullable.control(''),
+    aspectoUrina: fb.nonNullable.control('', daLista(FICHA.aspectoUrina)),
     fezes: fb.nonNullable.control('', obrig),
-    aspectoFezes: fb.nonNullable.control<string[]>([]),
+    aspectoFezes: fb.nonNullable.control('', daLista(FICHA.aspectoFezes)),
     houveVisita: fb.nonNullable.control('', obrig),
     conversaResponsavel: fb.nonNullable.control(''),
-    prognostico: fb.nonNullable.control('', obrig),
+    prognostico: fb.nonNullable.control('', [obrig, daLista(FICHA.prognostico)]),
     indicacaoAlta: fb.nonNullable.control('', obrig),
     conduta: fb.nonNullable.control(''),
     proximaReavaliacao: fb.nonNullable.control(''),
