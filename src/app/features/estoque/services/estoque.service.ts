@@ -15,6 +15,7 @@ import {
   ResumoEstoque,
   TipoEstoque,
 } from '../models/estoque.model';
+import { ImportacaoNotaPayload, LeituraNotaFiscal, ResultadoImportacaoNota } from '../models/nota-fiscal.model';
 
 /** Medicamentos e produtos têm o mesmo contrato; muda só o segmento da rota. */
 @Injectable({ providedIn: 'root' })
@@ -24,6 +25,15 @@ export class EstoqueService {
 
   private url(tipo: TipoEstoque): string {
     return `${this.base}/${tipo}`;
+  }
+
+  // ---- Importação de NF-e (XML)
+  lerNotaFiscal(xml: string): Observable<LeituraNotaFiscal> {
+    return this.http.post<LeituraNotaFiscal>(`${this.base}/notas-fiscais/leitura`, { xml });
+  }
+
+  importarNotaFiscal(payload: ImportacaoNotaPayload): Observable<ResultadoImportacaoNota> {
+    return this.http.post<ResultadoImportacaoNota>(`${this.base}/notas-fiscais`, payload);
   }
 
   listar(tipo: TipoEstoque, filtro: FiltroEstoque, page: number, size: number, sort = 'nome,asc'): Observable<Page<ItemEstoque>> {

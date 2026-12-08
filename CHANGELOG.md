@@ -8,6 +8,19 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.15.0] - 2026-12-07
+
+Compatível com a API VetAxis 2.15.0.
+
+### Adicionado
+- **Importar NF-e** no estoque (ADMIN e autônomo): escolha o XML da nota e confira cada produto.
+  - Cada produto pode ser ligado a um item existente (com sugestão automática), virar um item novo
+    ou ser ignorado. A conversão de unidade é ajustável (ex.: 1 CX = 10 FR) e a tela mostra quanto
+    entra no estoque.
+  - Mostra fornecedor, número, emissão, total, lotes, validades e parcelas, e avisa quando a nota
+    já foi importada.
+  - Opção de gerar a despesa no financeiro, uma por parcela, com a categoria editável.
+
 ## [2.14.0] - 2026-12-07
 
 Compatível com a API VetAxis 2.14.0.

@@ -220,6 +220,9 @@
           <i class="fa-solid fa-chart-column me-1"></i> Saídas e perdas
         </button>
         @if (podeGerenciar) {
+          <button type="button" class="btn btn-outline-primary" (click)="importandoNota.set(true)">
+            <i class="fa-solid fa-file-invoice me-1"></i> Importar NF-e
+          </button>
           <button type="button" class="btn btn-primary" (click)="novo()">
             <i class="fa-solid fa-plus me-1"></i> Novo {{ singular() }}
           </button>
@@ -604,3 +607,7 @@
     </div>
   }
 </section>
+
+@if (importandoNota()) {
+  <app-importar-nota (fechar)="importandoNota.set(false)" (importado)="carregar(0)"></app-importar-nota>
+}

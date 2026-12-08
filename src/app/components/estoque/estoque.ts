@@ -36,6 +36,7 @@ import {
 } from '@features/estoque';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
+import { ImportarNota } from './importar-nota/importar-nota';
 
 type Situacao = '' | 'estoqueBaixo' | 'vencidos' | 'vencendo' | 'inativos';
 
@@ -89,7 +90,7 @@ const textoOuNull = (v: unknown): string | null =>
 @Component({
   selector: 'app-estoque',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, UpperCasePipe],
+  imports: [ReactiveFormsModule, UpperCasePipe, ImportarNota],
   templateUrl: './estoque.html',
   styleUrls: ['../configuracoes/usuarios/usuarios.scss', './estoque.scss'],
 })
@@ -112,6 +113,8 @@ export class Estoque {
   readonly singular = computed(() => (this.ehMedicamento() ? 'medicamento' : 'produto'));
 
   readonly podeGerenciar = this.perfil.podeGerenciarEstoque();
+  /** Janela de importação de NF-e (XML). */
+  readonly importandoNota = signal(false);
   readonly unidades = UNIDADES_ESTOQUE;
   readonly rotuloMov = ROTULO_MOV;
   readonly motivoLabels = MOTIVO_LABELS;
