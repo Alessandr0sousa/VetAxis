@@ -1,0 +1,47 @@
+.ficha {
+  .secao {
+    margin: 1.25rem 0 0.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--va-border, #e2e8f0);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--va-primary, #0f766e);
+  }
+}
+
+/* Opções do formulário como botões de escolha */
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+
+  .btn {
+    font-weight: 500;
+  }
+}
+
+.grupo-exames {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: start;
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed var(--va-border, #e2e8f0);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  .grupo-rotulo {
+    padding-top: 0.3rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  @media (max-width: 575.98px) {
+    grid-template-columns: 1fr;
+  }
+}

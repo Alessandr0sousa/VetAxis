@@ -1,0 +1,38 @@
+import { TurnoEscala, veterinarioDePlantao } from './internacao-ui.utils';
+
+describe('veterinarioDePlantao', () => {
+  const turno = (veterinarioId: number, dia: number, horaInicio: string, horaFim: string): TurnoEscala => ({
+    veterinarioId,
+    ano: 2026,
+    mes: 12,
+    dia,
+    horaInicio,
+    horaFim,
+  });
+
+  it('retorna quem está no turno do horário', () => {
+    const turnos = [turno(1, 8, '08:00', '14:00'), turno(2, 8, '14:00', '20:00')];
+    expect(veterinarioDePlantao(turnos, new Date(2026, 11, 8, 9, 30))).toBe(1);
+    expect(veterinarioDePlantao(turnos, new Date(2026, 11, 8, 14, 0))).toBe(2);
+  });
+
+  it('retorna null fora da escala', () => {
+    const turnos = [turno(1, 8, '08:00', '14:00')];
+    expect(veterinarioDePlantao(turnos, new Date(2026, 11, 8, 22, 0))).toBeNull();
+    expect(veterinarioDePlantao(turnos, new Date(2026, 11, 9, 9, 0))).toBeNull();
+  });
+
+  it('considera o plantão noturno que vira o dia', () => {
+    const turnos = [turno(3, 7, '20:00', '08:00')];
+    expect(veterinarioDePlantao(turnos, new Date(2026, 11, 8, 2, 0))).toBe(3);
+    expect(veterinarioDePlantao(turnos, new Date(2026, 11, 8, 8, 0))).toBeNull();
+  });
+
+  it('prefere o responsável pela internação quando há mais de um de plantão', () => {
+    const turnos = [turno(1, 8, '08:00', '18:00'), turno(2, 8, '10:00', '18:00')];
+    const agora = new Date(2026, 11, 8, 11, 0);
+    expect(veterinarioDePlantao(turnos, agora)).toBe(1);
+    expect(veterinarioDePlantao(turnos, agora, 2)).toBe(2);
+    expect(veterinarioDePlantao(turnos, agora, 9)).toBe(1);
+  });
+});

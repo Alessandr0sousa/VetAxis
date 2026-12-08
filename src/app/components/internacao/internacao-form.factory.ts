@@ -1,4 +1,4 @@
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { OrigemTipo, StatusInternacao } from '@features/internacoes';
 
 export type AdmissaoForm = FormGroup<{
@@ -13,37 +13,35 @@ export type AdmissaoForm = FormGroup<{
   pesoAtual: FormControl<number | null>;
 }>;
 
+/** Relatório de internamento (evolução), no formato do formulário de monitoramento. */
 export type EvolucaoForm = FormGroup<{
   veterinarioId: FormControl<number | null>;
   dataHora: FormControl<string>;
   nomePaciente: FormControl<string>;
   especie: FormControl<string>;
   suspeitaClinica: FormControl<string>;
-  tipoAlimentacao: FormControl<string>;
-  quantidadeAlimentacao: FormControl<string>;
-  formaAlimentacao: FormControl<string>;
+  tipoAlimentacao: FormControl<string[]>;
+  quantidadeGramas: FormControl<number | null>;
+  forma: FormControl<string>;
   estadoGeral: FormControl<string>;
-  exameSangue: FormControl<boolean>;
-  exameFezesParasitologico: FormControl<boolean>;
-  exameUrina: FormControl<boolean>;
-  exameImagem: FormControl<boolean>;
-  exameCardiologicos: FormControl<boolean>;
-  trCelsius: FormControl<string>;
-  fcBpm: FormControl<string>;
-  frMpm: FormControl<string>;
-  paMmhg: FormControl<string>;
+  solicitacaoExames: FormControl<string>;
+  exames: FormControl<string[]>;
+  testesRapidos: FormControl<string[]>;
+  pcr: FormControl<string>;
+  qualPcrRealizado: FormControl<string>;
+  trCelsius: FormControl<number | null>;
+  fcBpm: FormControl<number | null>;
+  frMpm: FormControl<number | null>;
+  paMmHg: FormControl<string>;
   mucosa: FormControl<string>;
   urina: FormControl<string>;
   aspectoUrina: FormControl<string>;
   fezes: FormControl<string>;
-  aspectoFezes: FormControl<string>;
+  aspectoFezes: FormControl<string[]>;
   houveVisita: FormControl<string>;
-  conversadoResponsavel: FormControl<string>;
+  conversaResponsavel: FormControl<string>;
   prognostico: FormControl<string>;
   indicacaoAlta: FormControl<string>;
-  pcr: FormControl<string>;
-  testesRapidos: FormControl<string>;
-  qualPcrRealizado: FormControl<string>;
   conduta: FormControl<string>;
   proximaReavaliacao: FormControl<string>;
 }>;
@@ -76,38 +74,39 @@ export function createAdmissaoForm(fb: FormBuilder, agora: string): AdmissaoForm
   });
 }
 
+/** Lista de múltipla escolha com ao menos um item marcado. */
+const algumMarcado = (c: AbstractControl) => (Array.isArray(c.value) && c.value.length > 0 ? null : { required: true });
+
 export function createEvolucaoForm(fb: FormBuilder, agora: string): EvolucaoForm {
+  const obrig = Validators.required;
   return fb.group({
-    veterinarioId: fb.control<number | null>(null, Validators.required),
-    dataHora: fb.nonNullable.control(agora, Validators.required),
-    nomePaciente: fb.nonNullable.control(''),
-    especie: fb.nonNullable.control(''),
-    suspeitaClinica: fb.nonNullable.control(''),
-    tipoAlimentacao: fb.nonNullable.control(''),
-    quantidadeAlimentacao: fb.nonNullable.control(''),
-    formaAlimentacao: fb.nonNullable.control(''),
-    estadoGeral: fb.nonNullable.control(''),
-    exameSangue: fb.nonNullable.control(false),
-    exameFezesParasitologico: fb.nonNullable.control(false),
-    exameUrina: fb.nonNullable.control(false),
-    exameImagem: fb.nonNullable.control(false),
-    exameCardiologicos: fb.nonNullable.control(false),
-    trCelsius: fb.nonNullable.control(''),
-    fcBpm: fb.nonNullable.control(''),
-    frMpm: fb.nonNullable.control(''),
-    paMmhg: fb.nonNullable.control(''),
-    mucosa: fb.nonNullable.control(''),
-    urina: fb.nonNullable.control(''),
-    aspectoUrina: fb.nonNullable.control(''),
-    fezes: fb.nonNullable.control(''),
-    aspectoFezes: fb.nonNullable.control(''),
-    houveVisita: fb.nonNullable.control(''),
-    conversadoResponsavel: fb.nonNullable.control(''),
-    prognostico: fb.nonNullable.control(''),
-    indicacaoAlta: fb.nonNullable.control(''),
+    veterinarioId: fb.control<number | null>(null, obrig),
+    dataHora: fb.nonNullable.control(agora, obrig),
+    nomePaciente: fb.nonNullable.control('', obrig),
+    especie: fb.nonNullable.control('', obrig),
+    suspeitaClinica: fb.nonNullable.control('', obrig),
+    tipoAlimentacao: fb.nonNullable.control<string[]>([], algumMarcado),
+    quantidadeGramas: fb.control<number | null>(null, [obrig, Validators.min(0)]),
+    forma: fb.nonNullable.control('', obrig),
+    estadoGeral: fb.nonNullable.control('', obrig),
+    solicitacaoExames: fb.nonNullable.control('', obrig),
+    exames: fb.nonNullable.control<string[]>([]),
+    testesRapidos: fb.nonNullable.control<string[]>([]),
     pcr: fb.nonNullable.control(''),
-    testesRapidos: fb.nonNullable.control(''),
     qualPcrRealizado: fb.nonNullable.control(''),
+    trCelsius: fb.control<number | null>(null, [obrig, Validators.min(20), Validators.max(50)]),
+    fcBpm: fb.control<number | null>(null, [obrig, Validators.min(0), Validators.max(1000)]),
+    frMpm: fb.control<number | null>(null, [obrig, Validators.min(0), Validators.max(500)]),
+    paMmHg: fb.nonNullable.control('', Validators.pattern(/^\d{1,3}(\/\d{1,3})?$/)),
+    mucosa: fb.nonNullable.control('', obrig),
+    urina: fb.nonNullable.control('', obrig),
+    aspectoUrina: fb.nonNullable.control(''),
+    fezes: fb.nonNullable.control('', obrig),
+    aspectoFezes: fb.nonNullable.control<string[]>([]),
+    houveVisita: fb.nonNullable.control('', obrig),
+    conversaResponsavel: fb.nonNullable.control(''),
+    prognostico: fb.nonNullable.control('', obrig),
+    indicacaoAlta: fb.nonNullable.control('', obrig),
     conduta: fb.nonNullable.control(''),
     proximaReavaliacao: fb.nonNullable.control(''),
   });

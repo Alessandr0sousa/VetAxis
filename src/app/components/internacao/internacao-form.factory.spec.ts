@@ -35,10 +35,33 @@ describe('Internacao Form Factory', () => {
 
     form.patchValue({
       veterinarioId: 2,
-      estadoGeral: 'Paciente estável e aceitando alimentação normalmente',
+      nomePaciente: 'Rex',
+      especie: 'CANINO',
+      suspeitaClinica: 'Gastroenterite',
+      quantidadeGramas: 150,
+      forma: 'ESPONTANEA',
+      estadoGeral: 'ATIVO',
+      solicitacaoExames: 'NAO',
+      trCelsius: 38.5,
+      fcBpm: 110,
+      frMpm: 28,
+      mucosa: 'Normocorada',
+      urina: 'PRESENTE',
+      fezes: 'PRESENTE',
+      houveVisita: 'NAO',
+      prognostico: 'BOM',
+      indicacaoAlta: 'NAO',
     });
 
+    // Tipo de alimentação é múltipla escolha obrigatória
+    expect(form.valid).toBeFalse();
+    form.patchValue({ tipoAlimentacao: ['SECA'] });
     expect(form.valid).toBeTrue();
+
+    form.patchValue({ paMmHg: '120/80' });
+    expect(form.valid).toBeTrue();
+    form.patchValue({ paMmHg: '12x8' });
+    expect(form.get('paMmHg')?.valid).toBeFalse();
   });
 
   it('should create status form requiring novoStatus', () => {

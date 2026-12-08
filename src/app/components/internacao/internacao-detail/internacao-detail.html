@@ -73,7 +73,10 @@
           [disabled]="selectedIsFinalizado()"
           (click)="onAbrirEvolucao()"
         >
-          Nova Evolução
+          Novo relatório
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="onAbrirRelatorio()">
+          Imprimir relatório
         </button>
       </div>
 
@@ -93,7 +96,8 @@
               <span class="timeline-dot" aria-hidden="true"></span>
               <header>
                 <div class="timeline-main">
-                  <strong>{{ evolucao.veterinarioNome }}</strong>
+                  <strong>{{ formatarData(evolucao.dataHora) }}</strong>
+                  <span>{{ evolucao.veterinarioNome }}@if (resumoDaFicha(evolucao); as resumo) { · {{ resumo }} }</span>
                 </div>
                 @if (hasProximaReavaliacaoPendente(evolucao)) {
                   <span class="timeline-badge-pendente">Reavaliação pendente</span>
@@ -162,7 +166,7 @@
       <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Detalhes da Evolução</h5>
+            <h5 class="modal-title">Relatório de internamento</h5>
             <button type="button" class="btn-close" (click)="fecharDetalhesEvolucao()"></button>
           </div>
 
@@ -179,18 +183,25 @@
             </div>
 
             <div class="evolucao-qa-sections">
-              @for (section of getEvolucaoQASections(evolucaoModal); track section.title) {
+              @for (section of secoesDaFicha(evolucaoModal); track section.titulo) {
                 <section class="evolucao-qa-card">
-                  <h6>{{ section.title }}</h6>
+                  <h6>{{ section.titulo }}</h6>
                   <div class="qa-grid">
-                    @for (item of section.items; track item.question) {
-                      <div class="qa-item">
-                        <label>{{ item.question }}</label>
-                        <p>{{ item.answer }}</p>
+                    @for (item of section.itens; track item.rotulo) {
+                      <div class="qa-item" [style.grid-column]="item.largo ? '1 / -1' : null">
+                        <label>{{ item.rotulo }}</label>
+                        <p>{{ item.valor }}</p>
                       </div>
                     }
                   </div>
                 </section>
+              } @empty {
+                @if (evolucaoModal.descricao) {
+                  <p>{{ evolucaoModal.descricao }}</p>
+                }
+              }
+              @if (evolucaoModal.proximaReavaliacao) {
+                <p class="mb-0"><strong>Próxima reavaliação:</strong> {{ formatarData(evolucaoModal.proximaReavaliacao) }}</p>
               }
             </div>
           </div>
