@@ -1,109 +1,122 @@
 <div class="nota-overlay" role="dialog" aria-modal="true" aria-labelledby="nota-titulo">
-  <div class="modal-dialog modal-xl modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header">
-        <div>
-          <h5 class="modal-title" id="nota-titulo"><i class="fa-solid fa-file-invoice me-2"></i>Importar nota fiscal (NF-e)</h5>
-          <small class="text-muted">Envie o XML da nota que o fornecedor mandou. Os produtos entram no estoque como compra.</small>
-        </div>
+  <div class="nota-janela">
+    @let n = nota();
+    @let somenteLeitura = !!n?.jaImportada;
+
+    <!-- Cabeçalho -->
+    <header class="nota-cabecalho">
+      <div class="min-w-0">
+        <span class="rotulo">{{ somenteLeitura ? 'Consulta de importação' : 'Importação de NF-e' }}</span>
+        <h2 id="nota-titulo">{{ n ? 'Nota fiscal ' + n.numero : 'Importar nota fiscal' }}</h2>
+        <p>
+          @if (!n) {
+            Envie o XML da nota que o fornecedor mandou. Os produtos entram no estoque como compra.
+          } @else if (somenteLeitura) {
+            Importada em {{ dataHoraBR(n.importadaEm) }}. Não é possível importar esta nota novamente.
+          } @else {
+            Confira os produtos e a despesa antes de importar.
+          }
+        </p>
+      </div>
+      <div class="acoes-topo">
+        @if (n) {
+          <span class="selo" [class.ok]="somenteLeitura">
+            <i class="ponto"></i>{{ somenteLeitura ? 'Nota já importada' : 'Pronta para importar' }}
+          </span>
+        }
         <button type="button" class="btn-close" aria-label="Fechar" (click)="onFechar()"></button>
       </div>
+    </header>
 
-      <div class="modal-body">
-        @if (resultado(); as r) {
-          <!-- Resultado -->
-          <div class="alert alert-success d-flex align-items-start gap-2">
-            <i class="fa-solid fa-circle-check mt-1"></i>
-            <div>NF-e {{ r.numero }} importada. {{ r.entradas.length }} item(ns) entraram no estoque.</div>
+    <div class="nota-corpo">
+      @if (resultado(); as r) {
+        <div class="alert alert-success d-flex gap-2 mb-0">
+          <i class="fa-solid fa-circle-check mt-1"></i>
+          <div>
+            Importação concluída: {{ r.entradas.length }} item(ns) entraram no estoque
+            @if (r.despesas.length) { e {{ r.despesas.length }} despesa(s) foram geradas no financeiro }.
           </div>
-          <h6 class="sub">Entradas no estoque</h6>
-          <table class="table table-sm align-middle">
-            <thead><tr><th>Produto da nota</th><th>Item do estoque</th><th class="text-end">Entrada</th><th class="text-end">Saldo</th></tr></thead>
-            <tbody>
-              @for (e of r.entradas; track e.itemId + e.produto) {
-                <tr>
-                  <td>{{ e.produto }}</td>
-                  <td>{{ e.item }}</td>
-                  <td class="text-end">+{{ numero(e.quantidade) }} {{ e.unidade }}</td>
-                  <td class="text-end">{{ numero(e.saldo) }} {{ e.unidade }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-          @if (r.despesas.length) {
-            <h6 class="sub">Despesas geradas (Financeiro › Despesas)</h6>
-            <ul class="list-unstyled mb-0">
-              @for (d of r.despesas; track d.id) {
-                <li>{{ d.descricao }}: <strong>{{ reais(d.valor) }}</strong>, vence em {{ dataBR(d.vencimento) }}</li>
-              }
-            </ul>
+        </div>
+      }
+
+      <!-- Arquivo -->
+      @if (!somenteLeitura || !n) {
+        <label class="arquivo" [class.compacto]="!!n">
+          <input type="file" accept=".xml,text/xml,application/xml" (change)="escolherArquivo($event)" hidden />
+          @if (lendo()) {
+            <span class="spinner-border spinner-border-sm me-2"></span> Lendo a nota...
+          } @else if (nomeArquivo()) {
+            <i class="fa-solid fa-file-code me-2"></i> {{ nomeArquivo() }} <span class="text-muted ms-2">(clique para trocar)</span>
+          } @else {
+            <i class="fa-solid fa-upload me-2"></i> Escolher o arquivo XML da NF-e
           }
-        } @else {
-          <!-- Arquivo -->
-          <label class="arquivo" [class.carregado]="!!nota()">
-            <input type="file" accept=".xml,text/xml,application/xml" (change)="escolherArquivo($event)" hidden />
-            @if (lendo()) {
-              <span class="spinner-border spinner-border-sm me-2"></span> Lendo a nota...
-            } @else if (nomeArquivo()) {
-              <i class="fa-solid fa-file-code me-2"></i> {{ nomeArquivo() }} <span class="text-muted ms-2">(clique para trocar)</span>
-            } @else {
-              <i class="fa-solid fa-upload me-2"></i> Escolher o arquivo XML da NF-e
-            }
-          </label>
+        </label>
+      }
 
-          @if (nota(); as n) {
-            <!-- Cabeçalho da nota -->
-            <div class="cabecalho">
-              <div><span>Fornecedor</span><strong>{{ n.emitente.nome }}</strong>@if (n.emitente.documento) {<small>{{ n.emitente.documento }}</small>}</div>
-              <div><span>Nota</span><strong>{{ n.numero }}@if (n.serie) { / série {{ n.serie }} }</strong></div>
-              <div><span>Emissão</span><strong>{{ dataBR(n.dataEmissao) }}</strong></div>
-              <div><span>Total</span><strong>{{ reais(n.valorTotal) }}</strong></div>
-            </div>
+      @if (n) {
+        <!-- Faixa da nota -->
+        <section class="faixa">
+          <div class="fornecedor">
+            <span>Fornecedor</span>
+            <strong>{{ n.emitente.nome }}</strong>
+            @if (n.emitente.documento) { <small>{{ n.emitente.documento }}</small> }
+          </div>
+          <div><span>Série</span><strong>{{ n.serie || '-' }}</strong></div>
+          <div><span>Emissão</span><strong>{{ dataBR(n.dataEmissao) }}</strong></div>
+          <div class="total"><span>Total da nota</span><strong>{{ reais(n.valorTotal) }}</strong></div>
+        </section>
 
-            @if (n.jaImportada) {
-              <div class="alert alert-warning">
-                <i class="fa-solid fa-triangle-exclamation me-1"></i>
-                Esta nota já foi importada em {{ n.importadaEm }}. Não é possível importar de novo.
-              </div>
-            }
+        <div class="colunas">
+          <!-- Produtos -->
+          <section class="cartao produtos">
+            <header>
+              <h3>Produtos</h3>
+              <span class="contador">{{ n.produtos.length }} {{ n.produtos.length === 1 ? 'item' : 'itens' }}</span>
+            </header>
 
-            <!-- Produtos -->
-            <h6 class="sub">Produtos ({{ n.produtos.length }})</h6>
             @for (l of linhas(); track l.produto.indice) {
-              <section class="produto" [class.ignorado]="l.acao === 'IGNORAR'">
-                <header>
+              <article class="produto" [class.ignorado]="l.acao === 'IGNORAR'">
+                <div class="produto-topo">
                   <div class="min-w-0">
-                    <strong>{{ l.produto.descricao }}</strong>
-                    <small class="d-block text-muted">
-                      Cód. {{ l.produto.codigo }}@if (l.produto.ean) { · EAN {{ l.produto.ean }} }
-                      @for (lote of l.produto.lotes; track lote.lote) { · Lote {{ lote.lote }}@if (lote.validade) { (val. {{ dataBR(lote.validade) }}) } }
-                    </small>
+                    <strong class="nome">{{ l.produto.descricao }}</strong>
+                    <small>Cód. {{ l.produto.codigo }}@if (l.produto.ean) { · EAN {{ l.produto.ean }} }</small>
+                    @for (lote of l.produto.lotes; track lote.lote) {
+                      <small>Lote {{ lote.lote }}@if (lote.validade) { · Validade {{ dataBR(lote.validade) }} }</small>
+                    }
                   </div>
                   <div class="valores">
                     <strong>{{ numero(l.produto.quantidade) }} {{ l.produto.unidade }}</strong>
                     <small>{{ reais(l.produto.valorTotal) }}</small>
                   </div>
-                </header>
-
-                <div class="acoes" role="radiogroup" [attr.aria-label]="'O que fazer com ' + l.produto.descricao">
-                  @for (a of [['VINCULAR', 'Ligar a um item do estoque'], ['CRIAR', 'Cadastrar item novo'], ['IGNORAR', 'Não dar entrada']]; track a[0]) {
-                    <div class="form-check form-check-inline">
-                      <input class="form-check-input" type="radio" [id]="'ac-' + l.produto.indice + a[0]" [name]="'ac-' + l.produto.indice"
-                        [checked]="l.acao === a[0]" (change)="alterar(l, { acao: $any(a[0]) })" [disabled]="n.jaImportada" />
-                      <label class="form-check-label" [for]="'ac-' + l.produto.indice + a[0]">{{ a[1] }}</label>
-                    </div>
-                  }
-                  @if (l.acao === 'VINCULAR' && l.produto.sugestao.origem && l.itemId === l.produto.sugestao.itemId) {
-                    <span class="badge text-bg-light origem"><i class="fa-solid fa-link me-1"></i>{{ rotuloOrigem[l.produto.sugestao.origem] }}</span>
-                  }
                 </div>
 
-                @if (l.acao === 'VINCULAR') {
-                  <div class="row g-2 align-items-end">
-                    <div class="col-md-7 form-field">
-                      <label class="form-label" [for]="'it-' + l.produto.indice">Item do estoque *</label>
-                      <select class="form-select" [id]="'it-' + l.produto.indice" (change)="escolherItem(l, $any($event.target).value)" [disabled]="n.jaImportada">
-                        <option value="" [selected]="!l.itemId">Selecione o item</option>
+                <!-- Item do estoque -->
+                <div class="item-estoque" [class.novo]="l.acao === 'CRIAR'" [class.sem-entrada]="l.acao === 'IGNORAR'">
+                  <span class="rotulo">{{ tituloItem(l) }}</span>
+
+                  @if (somenteLeitura) {
+                    @if (l.acao !== 'IGNORAR') { <strong>{{ nomeItem(l) }}</strong> }
+                    <p>{{ explicacao(l) }}</p>
+                    @if (l.acao !== 'IGNORAR') {
+                      <p class="conversao-linha">
+                        1 {{ l.produto.unidade }} da nota = {{ numero(l.fator) }} {{ unidadeDestino(l) }} no estoque ·
+                        <strong>Entrada: {{ numero(quantidadeDestino(l)) }} {{ unidadeDestino(l) }}</strong>
+                      </p>
+                    }
+                  } @else {
+                    <div class="escolha" role="radiogroup" [attr.aria-label]="'O que fazer com ' + l.produto.descricao">
+                      @for (a of [['VINCULAR', 'Vincular a um item'], ['CRIAR', 'Cadastrar item novo'], ['IGNORAR', 'Não dar entrada']]; track a[0]) {
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" type="radio" [id]="'ac-' + l.produto.indice + a[0]" [name]="'ac-' + l.produto.indice"
+                            [checked]="l.acao === a[0]" (change)="alterar(l, { acao: $any(a[0]) })" />
+                          <label class="form-check-label" [for]="'ac-' + l.produto.indice + a[0]">{{ a[1] }}</label>
+                        </div>
+                      }
+                    </div>
+
+                    @if (l.acao === 'VINCULAR') {
+                      <select class="form-select" [attr.aria-label]="'Item do estoque para ' + l.produto.descricao" (change)="escolherItem(l, $any($event.target).value)">
+                        <option value="" [selected]="!l.itemId">Selecione o item do estoque</option>
                         <optgroup label="Medicamentos">
                           @for (i of medicamentos(); track i.id) { <option [value]="i.id" [selected]="i.id === l.itemId">{{ i.nome }} ({{ i.unidade }})</option> }
                         </optgroup>
@@ -111,104 +124,116 @@
                           @for (i of produtos(); track i.id) { <option [value]="i.id" [selected]="i.id === l.itemId">{{ i.nome }} ({{ i.unidade }})</option> }
                         </optgroup>
                       </select>
-                    </div>
-                    <div class="col-md-5 form-field">
-                      <label class="form-label" [for]="'fa-' + l.produto.indice">Conversão</label>
-                      <div class="conversao">
-                        <span>1 {{ l.produto.unidade }} =</span>
-                        <input type="number" min="0.001" step="any" class="formControl" [id]="'fa-' + l.produto.indice" [ngModel]="l.fator" (ngModelChange)="alterar(l, { fator: $event })" [disabled]="n.jaImportada" />
-                        <span>{{ unidadeDestino(l) || '—' }}</span>
+                      @if (l.itemId) { <p>{{ explicacao(l) }}</p> }
+                    } @else if (l.acao === 'CRIAR') {
+                      <div class="novo-item">
+                        <select class="form-select" aria-label="Tipo do item" [ngModel]="l.novoItem.tipo" (ngModelChange)="alterarNovo(l, { tipo: $event })">
+                          <option value="MEDICAMENTO">Medicamento</option>
+                          <option value="PRODUTO">Produto</option>
+                        </select>
+                        <input class="formControl" maxlength="120" placeholder="Nome do item *" aria-label="Nome do item" [ngModel]="l.novoItem.nome" (ngModelChange)="alterarNovo(l, { nome: $event })" />
+                        <input class="formControl" maxlength="60" placeholder="Categoria" aria-label="Categoria" [ngModel]="l.novoItem.categoria" (ngModelChange)="alterarNovo(l, { categoria: $event || null })" />
                       </div>
-                    </div>
-                  </div>
-                } @else if (l.acao === 'CRIAR') {
-                  <div class="row g-2 align-items-end">
-                    <div class="col-md-2 form-field">
-                      <label class="form-label" [for]="'tp-' + l.produto.indice">Tipo</label>
-                      <select class="form-select" [id]="'tp-' + l.produto.indice" [ngModel]="l.novoItem.tipo" (ngModelChange)="alterarNovo(l, { tipo: $event })" [disabled]="n.jaImportada">
-                        <option value="MEDICAMENTO">Medicamento</option>
-                        <option value="PRODUTO">Produto</option>
-                      </select>
-                    </div>
-                    <div class="col-md-4 form-field">
-                      <label class="form-label" [for]="'nm-' + l.produto.indice">Nome *</label>
-                      <input class="formControl" maxlength="120" [id]="'nm-' + l.produto.indice" [ngModel]="l.novoItem.nome" (ngModelChange)="alterarNovo(l, { nome: $event })" [disabled]="n.jaImportada" />
-                    </div>
-                    <div class="col-md-2 form-field">
-                      <label class="form-label" [for]="'ct-' + l.produto.indice">Categoria</label>
-                      <input class="formControl" maxlength="60" [id]="'ct-' + l.produto.indice" [ngModel]="l.novoItem.categoria" (ngModelChange)="alterarNovo(l, { categoria: $event || null })" [disabled]="n.jaImportada" />
-                    </div>
-                    <div class="col-md-4 form-field">
-                      <label class="form-label" [for]="'fn-' + l.produto.indice">Conversão para a unidade de uso</label>
-                      <div class="conversao">
-                        <span>1 {{ l.produto.unidade }} =</span>
-                        <input type="number" min="0.001" step="any" class="formControl" [id]="'fn-' + l.produto.indice" [ngModel]="l.fator" (ngModelChange)="alterar(l, { fator: $event })" [disabled]="n.jaImportada" />
-                        <input class="formControl unidade" list="unidades-nota" maxlength="20" aria-label="Unidade de uso" [ngModel]="l.novoItem.unidade" (ngModelChange)="alterarNovo(l, { unidade: $event })" [disabled]="n.jaImportada" />
-                      </div>
-                    </div>
-                  </div>
-                }
+                    }
 
-                @if (l.acao !== 'IGNORAR' && quantidadeDestino(l) > 0) {
-                  <p class="entra">Entram <strong>{{ numero(quantidadeDestino(l)) }} {{ unidadeDestino(l) }}</strong> no estoque.</p>
-                }
-              </section>
+                    @if (l.acao !== 'IGNORAR') {
+                      <div class="conversao">
+                        <span>1 {{ l.produto.unidade }} da nota =</span>
+                        <input type="number" min="0.001" step="any" class="formControl fator" aria-label="Quantidade da unidade de uso" [ngModel]="l.fator" (ngModelChange)="alterar(l, { fator: $event })" />
+                        @if (l.acao === 'CRIAR') {
+                          <input class="formControl unidade" list="unidades-nota" maxlength="20" aria-label="Unidade de uso" [ngModel]="l.novoItem.unidade" (ngModelChange)="alterarNovo(l, { unidade: $event })" />
+                        } @else {
+                          <span>{{ unidadeDestino(l) || '—' }}</span>
+                        }
+                        <span>no estoque</span>
+                        @if (quantidadeDestino(l) > 0 && unidadeDestino(l)) {
+                          <strong class="entrada">· Entrada: {{ numero(quantidadeDestino(l)) }} {{ unidadeDestino(l) }}</strong>
+                        }
+                      </div>
+                    }
+                  }
+                </div>
+              </article>
             }
             <datalist id="unidades-nota">
               @for (u of unidades; track u) { <option [value]="u"></option> }
             </datalist>
+          </section>
 
-            <!-- Despesa -->
-            <h6 class="sub">Despesa</h6>
-            @if (n.financeiroDisponivel) {
-              <div class="despesa">
-                <div class="form-check">
-                  <input class="form-check-input" type="checkbox" id="gerar-despesa" [ngModel]="gerarDespesa()" (ngModelChange)="gerarDespesa.set($event)" [disabled]="n.jaImportada" />
-                  <label class="form-check-label" for="gerar-despesa">Gerar a despesa da nota no financeiro</label>
-                </div>
-                @if (gerarDespesa()) {
-                  <div class="row g-2 mt-1">
-                    <div class="col-md-4 form-field">
-                      <label class="form-label" for="cat-despesa">Categoria</label>
-                      <input id="cat-despesa" class="formControl" maxlength="60" [ngModel]="categoriaDespesa()" (ngModelChange)="categoriaDespesa.set($event)" [disabled]="n.jaImportada" />
-                    </div>
-                    <div class="col-md-8">
-                      <span class="form-label d-block">{{ n.parcelas.length > 1 ? n.parcelas.length + ' parcelas' : 'Vencimento' }}</span>
-                      <ul class="parcelas">
-                        @for (p of n.parcelas; track $index) {
-                          <li>{{ dataBR(p.vencimento) }}: <strong>{{ reais(p.valor) }}</strong></li>
-                        } @empty {
-                          <li>{{ dataBR(n.dataEmissao) }}: <strong>{{ reais(n.valorTotal) }}</strong> (a nota não traz parcelas)</li>
-                        }
-                      </ul>
-                    </div>
+          <!-- Despesa -->
+          <aside class="cartao despesa">
+            <header><h3>Despesa</h3></header>
+
+            @if (!n.financeiroDisponivel && !somenteLeitura) {
+              <p class="nota-rodape">O plano atual não inclui o financeiro: a nota entra só no estoque.</p>
+            } @else {
+              <div class="campo">
+                <span class="rotulo">Gerar despesa no financeiro</span>
+                @if (somenteLeitura) {
+                  <strong>{{ gerarDespesa() ? 'Sim' : 'Não' }}</strong>
+                } @else {
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="gerar-despesa" [ngModel]="gerarDespesa()" (ngModelChange)="gerarDespesa.set($event)" />
+                    <label class="form-check-label" for="gerar-despesa">{{ gerarDespesa() ? 'Sim' : 'Não' }}</label>
                   </div>
                 }
               </div>
-            } @else {
-              <p class="text-muted small mb-0">O plano atual não inclui o financeiro: a nota entra só no estoque.</p>
-            }
-          }
-        }
-      </div>
 
-      <div class="modal-footer">
-        @if (resultado()) {
-          <button type="button" class="btn btn-primary" (click)="onFechar()">Concluir</button>
-        } @else {
-          @if (nota(); as n) {
-            <span class="me-auto small text-muted">
-              {{ paraImportar() }} de {{ n.produtos.length }} produto(s) para o estoque
-              @if (pendencias()) { · <span class="text-danger">{{ pendencias() }} a conferir</span> }
-            </span>
-          }
-          <button type="button" class="btn btn-outline-secondary" (click)="onFechar()">Cancelar</button>
-          <button type="button" class="btn btn-primary" [disabled]="!nota() || nota()!.jaImportada || importando()" (click)="importar()">
-            @if (importando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
-            <i class="fa-solid fa-file-import me-1"></i> Importar
-          </button>
-        }
-      </div>
+              @if (gerarDespesa()) {
+                <div class="campo">
+                  <label class="rotulo" for="cat-despesa">Categoria</label>
+                  @if (somenteLeitura) {
+                    <strong>{{ categoriaDespesa() }}</strong>
+                  } @else {
+                    <input id="cat-despesa" class="formControl" maxlength="60" [ngModel]="categoriaDespesa()" (ngModelChange)="categoriaDespesa.set($event)" />
+                  }
+                </div>
+
+                <div class="vencimentos">
+                  <span class="rotulo">Vencimento</span>
+                  <span class="rotulo text-end">Valor</span>
+                  @for (v of vencimentos(); track $index) {
+                    <strong>{{ dataBR(v.vencimento) }}</strong>
+                    <strong class="text-end">{{ reais(v.valor) }}</strong>
+                  }
+                </div>
+              }
+
+              <p class="nota-rodape">
+                @if (n.parcelas.length > 1) {
+                  A nota traz {{ n.parcelas.length }} parcelas: uma despesa por parcela.
+                } @else if (n.parcelas.length === 1) {
+                  A nota traz 1 parcela.
+                } @else {
+                  A nota não traz parcelas.
+                }
+              </p>
+            }
+          </aside>
+        </div>
+      }
     </div>
+
+    <!-- Rodapé -->
+    <footer class="nota-rodape-acoes">
+      @if (somenteLeitura) {
+        <button type="button" class="btn btn-outline-secondary me-auto" (click)="outraNota()">
+          <i class="fa-solid fa-file-circle-plus me-1"></i> Importar outra nota
+        </button>
+        <button type="button" class="btn btn-primary" (click)="onFechar()">Fechar</button>
+      } @else {
+        @if (n) {
+          <span class="me-auto small text-muted">
+            {{ paraImportar() }} de {{ n.produtos.length }} produto(s) para o estoque
+            @if (pendencias()) { · <span class="text-danger">{{ pendencias() }} a conferir</span> }
+          </span>
+        }
+        <button type="button" class="btn btn-outline-secondary" (click)="onFechar()">Cancelar</button>
+        <button type="button" class="btn btn-primary" [disabled]="!n || importando()" (click)="importar()">
+          @if (importando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+          <i class="fa-solid fa-file-import me-1"></i> Importar
+        </button>
+      }
+    </footer>
   </div>
 </div>

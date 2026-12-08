@@ -212,6 +212,12 @@ export class ConsultasFormAgendamentos implements OnInit {
     return this.dto?.id ? `Editar agendamento de ${tipo}` : `Agendamento de ${tipo}`;
   }
 
+  /** "Dados da consulta", "Dados do exame"... */
+  get tituloDados(): string {
+    const masculino = this.tipoAgendamento === TipoAgendamento.EXAME || this.tipoAgendamento === TipoAgendamento.SERVICO;
+    return `Dados ${masculino ? 'do' : 'da'} ${this.tipoAgendamentoLabels[this.tipoAgendamento].toLowerCase()}`;
+  }
+
   ngOnInit(): void {
     this.form = this.criarForm();
     this.aplicarValidadoresPorTipo();

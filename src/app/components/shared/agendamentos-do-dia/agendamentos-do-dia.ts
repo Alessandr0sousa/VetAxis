@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AgendamentoCompleto, TipoAgendamento } from '@core/models';
+import { AgendamentoCompleto, TipoAgendamento, TipoAgendamentoLabels } from '@core/models';
 import { AgendamentosService } from '@features/agendamentos';
 import {
   classeStatus,
@@ -43,9 +43,13 @@ export class AgendamentosDoDia {
   readonly erro = signal(false);
   readonly itens = signal<AgendamentoCompleto[]>([]);
 
-  readonly diaLabel = computed(() =>
-    this.dia().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }),
-  );
+  /** "Terça-feira, 08 de dezembro de 2026". */
+  readonly diaLabel = computed(() => {
+    const texto = this.dia().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  });
+  /** "consulta", "exame"... (contador e botão do cartão). */
+  readonly nomeItem = computed(() => TipoAgendamentoLabels[this.tipo()].toLowerCase());
   /** Pendentes que não são do dia exibido (os do dia já aparecem na lista abaixo). */
   readonly pendentesDeOutrosDias = computed(() => {
     const dia = formatarDataBR(this.dia());

@@ -18,7 +18,7 @@ interface Edicao {
   selector: 'app-planos',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './planos.html',
-  styleUrl: './planos.scss',
+  styleUrls: ['../configuracoes.scss', './planos.scss'],
 })
 export class Planos implements OnInit {
   private readonly service = inject(PlanoService);
@@ -35,6 +35,9 @@ export class Planos implements OnInit {
   readonly totalGeral = computed(() =>
     this.contas().filter((c) => c.ativo).reduce((soma, c) => soma + c.cobranca.total, 0),
   );
+
+  /** Contas com plano ou vencimento alterado e ainda não salvo. */
+  readonly pendentes = computed(() => this.contas().filter((c) => this.alterado(c)).length);
 
   readonly visiveis = computed(() => {
     const termo = this.termo();

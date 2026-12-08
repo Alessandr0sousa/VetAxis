@@ -1,6 +1,6 @@
 <div class="card">
-  <div class="card-header">
-    <strong>Agenda de {{ diaSelected() }}</strong>
+  <div class="agenda-topo">
+    <h5>Agenda de {{ diaSelected() }}</h5>
   </div>
   <div class="tabs" role="tablist">
     @for (aba of abas; track aba.tipo) {
@@ -27,7 +27,7 @@
         <span class="status-chip" [class]="classeStatus(item.status)">{{ rotuloStatus(item.status) }}</span>
       </li>
     } @empty {
-      <li class="empty-state py-3">Nenhum agendamento.</li>
+      <li class="agenda-vazia"><i class="fa-regular fa-calendar"></i> Nenhum agendamento.</li>
     }
   </ul>
 </div>

@@ -1,16 +1,26 @@
-<div class="card form-card">
-  <div class="card-header form-card-header">
-    <h4 class="screen-title mb-0">{{ dto ? 'Editar' : 'Cadastrar' }} Funcionário</h4>
-    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelarForm()">
-      <i class="fa-solid fa-arrow-left me-1"></i> Voltar
-    </button>
-  </div>
-<div class="card-body">
-    <form [formGroup]="form" (ngSubmit)="salvarForm()" class="p-3" novalidate>
-      <div class="container-fluid">
-        <div class="row g-1">
-          <!-- Nome -->
-          <div class="mb-3 col-12 col-md-6 form-field">
+<form [formGroup]="form" (ngSubmit)="salvarForm()" novalidate>
+  <div class="agenda-painel">
+    <header class="page-banner">
+      <div class="min-w-0">
+        <span class="rotulo">Cadastros</span>
+        <h4 class="titulo">{{ dto ? 'Editar funcionário' : 'Cadastrar funcionário' }}</h4>
+        <p class="subtitulo">Preencha os dados do funcionário, de contato e de endereço.</p>
+      </div>
+      <div class="acoes">
+        <button type="button" class="btn btn-claro" (click)="cancelarForm()">
+          <i class="fa-solid fa-arrow-left me-1"></i> Voltar
+        </button>
+      </div>
+    </header>
+
+    <div class="agenda-conteudo painel-form-grid">
+      <section class="painel-card">
+        <header>
+          <h5>Dados do funcionário</h5>
+          <small>Identificação, informações de contato e cargo.</small>
+        </header>
+        <div class="row g-3">
+          <div class="col-12 form-field">
             <label for="nome" class="form-label">Nome</label>
             <input
               id="nome"
@@ -23,9 +33,7 @@
             <div class="field-error">Nome é obrigatório.</div>
             }
           </div>
-
-          <!-- CPF -->
-          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field">
+          <div class="col-12 col-sm-6 form-field">
             <label for="cpf" class="form-label">CPF</label>
             <input
               id="cpf"
@@ -40,9 +48,7 @@
             <div class="field-error">CPF é obrigatório.</div>
             }
           </div>
-
-          <!-- Telefone -->
-          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field">
+          <div class="col-12 col-sm-6 form-field">
             <label for="telefone" class="form-label">Telefone</label>
             <input
               id="telefone"
@@ -57,44 +63,49 @@
             <div class="field-error">Telefone é obrigatório.</div>
             }
           </div>
-
-          <!-- Email -->
-          <div class="mb-3 col-12 col-md-6 form-field">
-            <label for="email" class="form-label">Email</label>
+          <div class="col-12 col-sm-6 form-field">
+            <label for="email" class="form-label">E-mail</label>
             <input
               id="email"
               type="email"
               class="formControl"
               formControlName="email"
-              placeholder="Digite o email"
+              placeholder="Digite o e-mail"
             />
             @if (form.get('email')?.invalid && form.get('email')?.touched) {
-            <div class="field-error">Email inválido.</div>
+            <div class="field-error">E-mail inválido.</div>
             }
           </div>
-
-          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field">
+          <div class="col-12 col-sm-6 form-field">
             <label for="cargo" class="form-label">Cargo</label>
             <input
               formControlName="cargo"
               id="cargo"
               type="text"
               class="formControl"
-              placeholder="Digite a cargo"
+              placeholder="Digite o cargo"
             />
             @if (form.get('cargo')?.invalid && form.get('cargo')?.touched) {
             <div class="field-error">Cargo é obrigatório.</div>
             }
           </div>
+        </div>
+      </section>
 
-          <div class="mb-3 col-6 col-md-2 form-field" formGroupName="endereco">
+      <section class="painel-card">
+        <header>
+          <h5>Endereço</h5>
+          <small>Localização e dados do imóvel.</small>
+        </header>
+        <div class="row g-3">
+          <div class="col-6 col-md-3 form-field" formGroupName="endereco">
             <label for="cep" class="form-label">CEP</label>
             <input
               id="cep"
               type="text"
               class="formControl"
               formControlName="cep"
-              placeholder="Digite o cep"
+              placeholder="Digite o CEP"
               (keyup)="formatarCampo($event)"
               (blur)="buscarEnderecoPorCep()"
               maxlength="9"
@@ -103,16 +114,7 @@
             <div class="field-error">CEP inválido.</div>
             }
           </div>
-
-          <div class="mb-3 col-6 col-md-1 form-field" formGroupName="endereco">
-            <label for="uf" class="form-label">UF</label>
-            <input formControlName="uf" id="uf" type="text" class="formControl" placeholder="UF" />
-            @if (form.get('endereco.uf')?.invalid && form.get('endereco.uf')?.touched) {
-            <div class="field-error">UF é obrigatória.</div>
-            }
-          </div>
-
-          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field" formGroupName="endereco">
+          <div class="col-6 col-md-7 form-field" formGroupName="endereco">
             <label for="cidade" class="form-label">Município</label>
             <input
               formControlName="cidade"
@@ -125,8 +127,14 @@
             <div class="field-error">Município é obrigatório.</div>
             }
           </div>
-
-          <div class="mb-3 col-12 col-sm-8 col-md-4 form-field" formGroupName="endereco">
+          <div class="col-12 col-md-2 form-field" formGroupName="endereco">
+            <label for="uf" class="form-label">UF</label>
+            <input formControlName="uf" id="uf" type="text" class="formControl" placeholder="UF" />
+            @if (form.get('endereco.uf')?.invalid && form.get('endereco.uf')?.touched) {
+            <div class="field-error">UF é obrigatória.</div>
+            }
+          </div>
+          <div class="col-12 form-field" formGroupName="endereco">
             <label for="logradouro" class="form-label">Logradouro</label>
             <input
               id="logradouro"
@@ -139,8 +147,7 @@
             <div class="field-error">Logradouro é obrigatório.</div>
             }
           </div>
-
-          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field" formGroupName="endereco">
+          <div class="col-8 col-md-8 form-field" formGroupName="endereco">
             <label for="bairro" class="form-label">Bairro</label>
             <input
               id="bairro"
@@ -153,38 +160,30 @@
             <div class="field-error">Bairro é obrigatório.</div>
             }
           </div>
-
-          <div class="mb-3 col-6 col-sm-4 col-md-2 form-field" formGroupName="endereco">
+          <div class="col-4 col-md-4 form-field" formGroupName="endereco">
             <label for="numero" class="form-label">Nº</label>
             <input
               id="numero"
               type="text"
               class="formControl"
               formControlName="numero"
-              placeholder="Digite o numero"
+              placeholder="Digite o número"
             />
             @if (form.get('endereco.numero')?.invalid && form.get('endereco.numero')?.touched) {
             <div class="field-error">Número é obrigatório.</div>
             }
           </div>
-          <div class="form-check form-switch mb-3 col-12 col-sm-6 col-md-3 check">
-            <label class="form-label" for="status">Ativo</label>
-            <input
-              class="form-check-input formControl"
-              type="checkbox"
-              role="switch"
-              id="status"
-              formControlName="status"
-            />
-          </div>
-          <div class="col-12 form-actions justify-content-end">
-            <button type="button" class="btn btn-outline-secondary" (click)="cancelarForm()">Cancelar</button>
-            <button type="submit" class="btn btn-primary">
-              <i class="fa-solid fa-floppy-disk me-1"></i> {{ dto ? 'Salvar alterações' : 'Cadastrar' }}
-            </button>
-          </div>
         </div>
+      </section>
+    </div>
+
+    <footer class="painel-rodape">
+      <div class="form-check form-switch situacao-switch me-auto">
+        <input class="form-check-input" type="checkbox" role="switch" id="status" formControlName="status" />
+        <label class="form-check-label" for="status">Ativo</label>
       </div>
-    </form>
+      <button type="button" class="btn btn-outline-secondary" (click)="cancelarForm()">Cancelar</button>
+      <button type="submit" class="btn btn-primary">{{ dto ? 'Salvar alterações' : 'Cadastrar' }}</button>
+    </footer>
   </div>
-</div>
+</form>

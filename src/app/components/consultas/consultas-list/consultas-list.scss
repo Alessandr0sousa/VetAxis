@@ -1,9 +1,18 @@
+.agenda-topo {
+  padding: 1rem 1rem 0.25rem;
+
+  h5 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+}
+
 .tabs {
   display: flex;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid var(--va-border);
-  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem 0.75rem;
 }
 
 .tab {
@@ -12,11 +21,14 @@
   color: var(--va-text-muted);
   font-size: 0.8rem;
   font-weight: 600;
-  padding: 0.3rem 0.55rem;
-  border-radius: 999px;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--va-border);
+  border-radius: 6px;
+  background: var(--va-surface-soft);
   white-space: nowrap;
 
   &.active {
+    border-color: var(--va-primary-soft);
     background: var(--va-primary-soft);
     color: var(--va-primary-strong);
   }
@@ -24,10 +36,8 @@
   .count {
     display: inline-block;
     min-width: 1.2rem;
-    padding: 0 0.3rem;
-    border-radius: 999px;
-    background: var(--va-surface-soft);
-    font-size: 0.72rem;
+    margin-left: 0.15rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -63,4 +73,17 @@ ul {
   small {
     color: var(--va-text-muted);
   }
+}
+
+.agenda-vazia {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 1rem 1rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-radius-sm);
+  background: var(--va-surface-soft);
+  color: var(--va-text-muted);
+  font-size: 0.85rem;
 }

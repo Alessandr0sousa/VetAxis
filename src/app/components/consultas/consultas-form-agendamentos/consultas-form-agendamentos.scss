@@ -14,7 +14,9 @@
 }
 
 .card-footer {
-  background: var(--va-surface-soft);
+  background: var(--va-surface);
+  border-top: 1px solid var(--va-border);
+  gap: 0.5rem;
   justify-content: flex-end;
   padding: 0.75rem 1rem;
   margin-top: 0 !important;
@@ -116,4 +118,59 @@
   background: var(--va-surface-muted, #f1f5f9);
   font-size: 0.85rem;
   color: var(--va-text-muted, #475569);
+}
+
+.form-topo,
+.aside-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem 0.25rem;
+
+  h5 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  small {
+    font-size: 0.75rem;
+    color: var(--va-text-muted);
+  }
+}
+
+.campo-icone {
+  position: relative;
+
+  i {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--va-text-muted);
+  }
+
+  input { padding-left: 2.1rem; }
+}
+
+.horario-dica {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #cde7df;
+  border-radius: var(--va-radius-sm);
+  background: #eef7f3;
+  color: #1f5f4f;
+  font-size: 0.85rem;
+
+  &.aviso { border-color: #fed7aa; background: #fff7ed; color: #9a3412; }
+}
+
+.divisoria {
+  margin: 0.25rem 0 1rem;
+  border-color: var(--va-border);
+  opacity: 1;
 }

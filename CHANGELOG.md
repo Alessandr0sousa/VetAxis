@@ -8,6 +8,132 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.16.0] - 2026-12-08
+
+Compatível com a API VetAxis 2.16.0.
+
+### Alterado
+- **Campos de valor (R$):** preenchidos da direita para a esquerda, sem digitar a vírgula
+  (1 → 0,01 · 1250 → 12,50), com separador de milhar e alinhados à direita. Vale para preço de custo e
+  de venda do estoque, preço do serviço, valor da despesa, valor unitário, desconto, acréscimo e
+  recebimento no faturamento e a tabela de preços.
+- **Configurações (Clínicas, Planos e Perfis de acesso):** novo layout no padrão painel.
+  - Faixa escura no topo ("Configurações") com o título, o resumo e a ação principal (Nova clínica, Novo usuário, Atualizar).
+  - Listas num card com título, busca e tabela com cabeçalhos em caixa alta; ações em botões quadrados e paginação com Anterior/Próxima.
+  - Perfis de acesso: login abaixo do nome e filtros de clínica, perfil e situação numa faixa própria.
+  - Formulários em cards lado a lado (dados e endereço da clínica; acesso e senha do usuário), com dados profissionais, administrador ou logo em card próprio.
+  - Interruptor "Ativo" e botões Cancelar/Salvar no rodapé do formulário.
+  - Planos: cards do catálogo com o preço em destaque e os recursos de cada plano; total mensal em destaque, contagem de alterações não salvas e aviso de usuários extras na conta.
+- **Importação de NF-e:** novo layout da janela.
+  - Cabeçalho "Nota fiscal N" com a situação ("Pronta para importar" ou "Nota já importada").
+  - Faixa com fornecedor, série, emissão e total.
+  - Produtos à esquerda, cada um com o bloco do item do estoque (vínculo, conversão e entrada).
+  - Card da despesa à direita, com categoria, vencimentos e valores.
+  - A nota já importada abre em modo consulta, com a data da importação e as despesas geradas.
+  - Depois de importar, a janela mostra a nota no modo consulta e permite importar outra.
+- **Estoque (medicamentos e produtos):** novo layout da listagem.
+  - Faixa escura no topo ("Gestão de estoque") com Saídas e perdas, Importar NF-e e Novo item.
+  - Indicadores com o número em destaque; "Com estoque baixo" fica em laranja quando há itens.
+  - Card "Lista de medicamentos/produtos" com a contagem, filtros e tabela com cabeçalhos em caixa alta.
+  - Saldo em laranja quando o estoque está baixo.
+  - A primeira coluna da tabela mostra "Medicamento" ou "Produto".
+- **Agendamento (consulta, cirurgia, exame, vacina e serviço):** novo layout do cadastro.
+  - Faixa escura no topo ("Agenda clínica") com o título, a orientação e o botão Voltar.
+  - Card "Dados da consulta" (ou do exame, da cirurgia...) com a indicação de campos obrigatórios.
+  - Dia (com ícone de calendário) ao lado do horário; a orientação dos horários aparece num quadro verde.
+  - Peso e retorno abaixo de uma divisória; anexos num quadro próprio.
+  - Card do calendário com título; mês centralizado, setas redondas e dia escolhido em verde.
+  - Veterinário e Pet com seta de lista; rodapé branco com Descartar e Agendar à direita.
+  - Agenda do dia com título, abas em pílula e "Nenhum agendamento" num quadro.
+- **Anexos:** quadro cinza com título e orientação à esquerda e o botão "Anexar" à direita
+  (também nos formulários de consulta e de laudo de exame).
+- **Escala de veterinários:** novo layout.
+  - Faixa escura no topo; filtros de veterinário, ano e mês num card.
+  - Calendário com título do mês, legenda "Plantão registrado", fins de semana em cinza e semanas completas.
+  - Plantões em etiquetas verdes (nome e horário); o dia escolhido fica destacado como "Em edição".
+  - Painel "Editar horários" à direita: dia por extenso, início/fim de cada horário,
+    "Remover horário" e "Adicionar horário". A tela abre com o dia de hoje em edição.
+  - Horários deixados em branco são ignorados ao salvar; um horário com só o início ou só o fim avisa.
+  - Botão "Salvar escala" logo abaixo do painel de edição.
+- **Agenda do dia (Consultas, Cirurgias, Exames, Vacinas e Serviços):** novo layout.
+  - Faixa escura com o título, o dia por extenso, a navegação (‹ Hoje ›) e o botão "Agendar".
+  - Seção "Consultas do dia" (ou Cirurgias, Exames...) com a contagem.
+  - Cartões com o horário em destaque no topo, o status, o pet, a espécie e o tutor, o veterinário
+    e o botão "Iniciar consulta" (ou "Continuar", "Laudar") no rodapé.
+  - Faixa e lista num único painel, com a área da lista em cinza-claro.
+- **Agenda › Visão do dia:** novo layout no mesmo painel.
+  - Faixa escura com "Agenda", o dia por extenso e a navegação (‹ Hoje ›).
+  - À esquerda, um card por tipo ("Consultas do dia" com ícone e contagem); cada agendamento tem o
+    horário num quadro, o pet, o veterinário, o status e as ações Confirmar, Editar e Cancelar.
+  - À direita, o card "Novo agendamento" com a lista de tipos (ícone, quantos no dia e "+").
+- **Dashboard:** novo layout.
+  - Faixa escura ("Gestão da clínica") com o quadro do plano (nome, usuários e pets); os alertas de
+    vencimento e de limite aparecem no próprio quadro, que leva a "Meu plano" para quem pode mudar.
+  - Indicadores com o número ao lado do ícone e o rótulo embaixo.
+  - Agendamentos do dia e veterinários disponíveis lado a lado, com contagem em pílula e linhas em
+    quadros cinza; os horários do veterinário ficam empilhados à direita.
+  - Vacinas a vencer embaixo, na largura toda, com botões de configuração e atualização em quadro.
+  - Sai o botão "Atualizar" do topo (os dados carregam ao abrir a tela).
+- **Internações:** novo layout no painel com faixa escura ("Gestão clínica") e "+ Nova internação".
+  - À esquerda, um card "Pacientes internados" com busca, status, contagem, pacientes (o escolhido
+    em verde) e paginação no rodapé.
+  - À direita, um card com o pet, a internação, o veterinário e o status; abas Resumo, Evolução e
+    Alta; "Dados da internação" com valores em destaque e o motivo num quadro.
+  - Peso sem valor aparece como "Não informado"; rodapé com "Remover" à esquerda e
+    "Alterar status" à direita.
+  - Aba Evolução: título "Relatórios de evolução" com "Imprimir relatório" e "+ Novo relatório";
+    cada relatório num quadro com a data, o veterinário, o resumo e o aviso de reavaliação pendente.
+  - Aba Alta: título "Alta médica" com o botão "Dar alta", resumo (admissão, situação ou data de
+    encerramento, diárias e valor) e um quadro explicando o efeito da alta (ou que a internação já
+    foi encerrada).
+- **Cadastro de cliente:** novo layout no painel com faixa escura ("Cadastros", "Cadastrar cliente"
+  ou "Editar cliente") e o botão Voltar.
+  - Card "Dados do cliente" (nome, CPF, telefone e e-mail) e card "Endereço" (CEP, município, UF,
+    logradouro, bairro e número) lado a lado.
+  - Rodapé com Cancelar e Cadastrar (ou Salvar alterações).
+- **Cadastro de pet:** novo layout no painel com faixa escura ("Cadastrar pet" ou "Editar pet") e Voltar.
+  - Card único: nome, responsável e sexo; nascimento, espécie, raça e pelagem; temperamento e o
+    quadro "Opções do cadastro" (esterilizado, microchip e ativo). Campos de lista com seta.
+  - Rodapé com Cancelar e Cadastrar (ou Salvar alterações).
+- **Cadastros de veterinário e de funcionário:** novo layout no painel com faixa escura e Voltar.
+  - Card "Dados do veterinário" (nome, CPF, telefone, e-mail, CRMV e especialidade) ou "Dados do
+    funcionário" (nome, CPF, telefone, e-mail e cargo), ao lado do card "Endereço".
+  - Rodapé com o interruptor "Ativo" à esquerda e Cancelar/Cadastrar à direita.
+- **Cadastro de serviço:** card "Dados do serviço" (nome, categoria, preço e descrição) e card
+  "Itens do estoque" (itens em quadro, "Adicionar item do estoque" e o resumo de custo, preço e
+  margem); "Ativo" no rodapé.
+- **Financeiro (Faturamento, Despesas e Relatório de caixa):** novo layout no painel com faixa escura.
+  - Faturamento: abas em pílula (A faturar com a contagem / Contas), filtros num card, "Previsto"
+    em destaque, tabela com cabeçalho em caixa alta, status em etiqueta e valor sem preço em laranja.
+  - Diálogos "Nova conta" e "Nova despesa" com cabeçalho escuro; a conta mostra "Itens da conta"
+    com "+ Adicionar item", observações ao lado do quadro de totais (total em destaque).
+  - Despesas: botão "Pagar" em destaque e editar/excluir em botões quadrados; "Já está paga" em quadro.
+  - Relatório de caixa: período num card com "Gerar" à direita e o saldo do período destacado.
+  - Comissões: faixa escura com "Percentuais"; período com "Apurar" à direita; "Em aberto no período"
+    com o total em verde, veterinário em caixa alta, "Detalhar/Ocultar" e "Fechar"; detalhe dos
+    atendimentos num quadro; diálogos com cabeçalho escuro.
+  - Tabela de preços: faixa escura com "Salvar"; cada tipo num card com o preço padrão em destaque
+    (R$ à esquerda, valor grande à direita, "/dia" na internação) e "+ Preço por item" em botão.
+- **Estoque (Medicamentos e Produtos):**
+  - Cadastro do item com faixa escura ("Cadastros", "Novo medicamento" ou "Novo produto") e Voltar;
+    seções com título em verde e rodapé com Cancelar e Cadastrar.
+  - Diálogo "Saídas e perdas" com cabeçalho escuro; totais por motivo em card verde com o número
+    num quadrado; tabela com cabeçalho em caixa alta num quadro.
+- **Listas de cadastro (Clientes, Pets, Veterinários, Funcionários e Serviços):** novo layout no painel.
+  - Faixa escura ("Cadastros") com o título, a contagem ("1 cliente cadastrado") e "+ Novo cliente".
+  - Card "Lista de clientes" com o filtro à direita, cabeçalhos em caixa alta e o nome em negrito.
+  - Ação "Editar" com texto; as demais em botões quadrados (excluir/remover em vermelho ao passar o mouse).
+- Novos estilos globais para formulários em painel: `painel-form-grid`, `painel-card` e `painel-rodape`.
+- Cabeçalho escuro (`page-banner`), painel da agenda (`agenda-painel`) e seta de lista (`campo-select`) agora são estilos globais.
+
+### Corrigido
+- **Escala:** ao trocar o mês ou o ano, os dias em edição do mês anterior são descartados
+  (antes eram salvos no mês novo).
+- **Estoque:** o diálogo "Saídas e perdas" abria só depois de o resumo carregar; agora abre sempre.
+- **Campos de seleção:** a seta dos selects (`.form-select`) voltou a aparecer em todas as telas.
+- **Configurações:** espaço entre as linhas dos formulários igual ao das outras telas; botão "Enviar logo"
+  na cor da marca; no celular as tabelas rolam na horizontal e os botões do rodapé e da paginação não quebram.
+
 ## [2.15.0] - 2026-12-07
 
 Compatível com a API VetAxis 2.15.0.

@@ -3,16 +3,16 @@
     <header class="card-header panel-header">
       <h2><i class="fa-solid fa-syringe"></i> Vacinas a vencer</h2>
       <div class="cabecalho-acoes">
-        <span>
-          {{ alertas().length }} pet(s) · próximos {{ dias() }} dias
+        <span class="contador">
+          {{ alertas().length }} {{ alertas().length === 1 ? 'pet' : 'pets' }} · próximos {{ dias() }} dias
           @if (atrasadas()) { · <strong class="atrasada">{{ atrasadas() }} atrasada(s)</strong> }
         </span>
         @if (gestor) {
-          <button type="button" class="btn btn-sm btn-link p-0" title="Antecedência dos alertas" (click)="configurando.set(dias())">
+          <button type="button" class="btn btn-sm btn-quadro" title="Antecedência dos alertas" (click)="configurando.set(dias())">
             <i class="fa-solid fa-gear"></i>
           </button>
         }
-        <button type="button" class="btn btn-sm btn-link p-0" title="Atualizar" [disabled]="carregando()" (click)="carregar()">
+        <button type="button" class="btn btn-sm btn-quadro" title="Atualizar" [disabled]="carregando()" (click)="carregar()">
           <i class="fa-solid fa-rotate" [class.fa-spin]="carregando()"></i>
         </button>
       </div>
@@ -29,7 +29,7 @@
       }
 
       @if (alertas().length === 0) {
-        <div class="empty-state"><i class="fa-regular fa-circle-check"></i> Nenhuma vacina vencendo nos próximos {{ dias() }} dias.</div>
+        <div class="sem-vacinas"><i class="fa-regular fa-circle-check"></i> Nenhuma vacina vencendo nos próximos {{ dias() }} dias.</div>
       } @else {
         <ul class="list-unstyled info-list">
           @for (a of alertas(); track a.vacinaId) {

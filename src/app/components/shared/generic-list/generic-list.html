@@ -2,22 +2,26 @@
   @if (formVisible()) {
     <ng-container #formContainer></ng-container>
   } @else {
-    <header class="page-header">
-      <div class="page-header-main">
-        <h4 class="screen-title">{{ title }}</h4>
-        <p class="page-subtitle">{{ totalElements() }} registro(s) cadastrado(s)</p>
+   <div class="agenda-painel">
+    <header class="page-banner">
+      <div class="min-w-0">
+        <span class="rotulo">Cadastros</span>
+        <h4 class="titulo">{{ title }}</h4>
+        <p class="subtitulo">{{ totalElements() }} {{ totalElements() === 1 ? itemLabel + ' cadastrado' : itemLabel + 's cadastrados' }}</p>
       </div>
       @if (podeCriar) {
-        <div class="page-header-actions">
-          <button type="button" class="btn btn-primary" (click)="abrirForm()">
-            <i [class]="iconAdd + ' me-1'"></i> Novo {{ itemLabel }}
+        <div class="acoes">
+          <button type="button" class="btn btn-destaque" (click)="abrirForm()">
+            <i class="fa-solid fa-plus me-1"></i> Novo {{ itemLabel }}
           </button>
         </div>
       }
     </header>
 
-    <div class="card">
-      <div class="card-header list-toolbar">
+    <div class="agenda-conteudo">
+    <div class="card lista-card">
+      <div class="list-toolbar">
+        <h5>Lista de {{ title.toLowerCase() }}</h5>
         <div class="search">
           <i class="fa-solid fa-magnifying-glass"></i>
           <input
@@ -36,7 +40,7 @@
           <thead>
             <tr>
               @for (col of columns; track col.header) {
-                <th [class.text-end]="!!col.actions">{{ col.header }}</th>
+                <th [class.text-end]="!!col.actions">{{ col.actions ? 'Ações' : col.header }}</th>
               }
             </tr>
           </thead>
@@ -55,19 +59,23 @@
                     @if (col.actions) {
                       <td class="text-end text-nowrap">
                         @for (acao of acoesVisiveis(col.actions); track acao.title) {
+                          @let principal = acao.title === 'Editar';
                           <button
                             type="button"
-                            class="btn btn-sm btn-icon"
+                            class="btn btn-sm btn-acao"
+                            [class.com-texto]="principal"
+                            [class.perigo]="acao.title.startsWith('Excluir') || acao.title.startsWith('Remover')"
                             [title]="acao.title"
                             [attr.aria-label]="acao.title"
                             (click)="executarAcao(acao, row)"
                           >
-                            <i [class]="acao.icon"></i>
+                            <i [class]="principal ? 'fa-solid fa-pen' : acao.icon"></i>
+                            @if (principal) { <span>Editar</span> }
                           </button>
                         }
                       </td>
                     } @else {
-                      <td class="cell">{{ valorCelula(row, col) ?? '—' }}</td>
+                      <td class="cell" [class.primeira]="$first">{{ valorCelula(row, col) ?? '—' }}</td>
                     }
                   }
                 </tr>
@@ -104,5 +112,7 @@
         </footer>
       }
     </div>
+    </div>
+   </div>
   }
 </section>

@@ -6,7 +6,8 @@ import {
 } from '@features/financeiro';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
-import { rotuloStatus } from '@shared/utils';
+import { CampoMoedaDirective } from '@shared/directives';
+import { classeStatus, rotuloStatus } from '@shared/utils';
 
 type Aba = 'aFaturar' | 'contas';
 
@@ -48,7 +49,7 @@ const ROTULO_TIPO: Record<string, string> = {
 @Component({
   selector: 'app-financeiro-faturamento',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, CampoMoedaDirective],
   templateUrl: './faturamento.html',
   styleUrl: './faturamento.scss',
 })
@@ -62,6 +63,7 @@ export class FinanceiroFaturamento implements OnInit {
   readonly reais = reais;
   readonly dataBR = dataBR;
   readonly rotuloStatusAtendimento = rotuloStatus;
+  readonly classeStatus = classeStatus;
 
   readonly aba = signal<Aba>(this.gestor ? 'aFaturar' : 'contas');
 

@@ -38,8 +38,7 @@ const senhasIguais: ValidatorFn = (g: AbstractControl): ValidationErrors | null 
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule],
   templateUrl: './clinicas.html',
-  // Reaproveita os estilos de lista/tabela da tela de Usuários.
-  styleUrls: ['../usuarios/usuarios.scss', './clinicas.scss'],
+  styleUrls: ['../configuracoes.scss', './clinicas.scss'],
 })
 export class Clinicas {
   private readonly service = inject(ClinicaService);

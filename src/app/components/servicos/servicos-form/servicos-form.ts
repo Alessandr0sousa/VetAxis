@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs';
 import { EstoqueService, ItemEstoque } from '@features/estoque';
 import { ServicoModel, ServicoService } from '@features/servicos';
 import { AlertService, Customservice, ViaCepService } from '@shared/services';
+import { CampoMoedaDirective } from '@shared/directives';
 import { BaseForm } from '../../shared/base-form/base-form';
 
 interface LinhaItem {
@@ -22,7 +23,7 @@ interface ItemAnterior {
 
 @Component({
   selector: 'app-servicos-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, CampoMoedaDirective],
   templateUrl: './servicos-form.html',
   styleUrl: './servicos-form.scss',
 })

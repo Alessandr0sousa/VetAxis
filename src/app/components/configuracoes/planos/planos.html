@@ -1,144 +1,191 @@
 <section class="page">
-  <header class="page-header">
-    <div class="page-header-main">
-      <h4 class="screen-title"><i class="fa-solid fa-tags" aria-hidden="true"></i> Planos</h4>
-      <p class="page-subtitle">
-        Plano e vencimento de cada conta. Vencido, volta aos limites do Freemium. Usuário extra na clínica: R$ 25,00/mês.
-      </p>
-    </div>
-    <div class="page-header-actions">
-      <button type="button" class="btn btn-outline-secondary" (click)="carregar()" [disabled]="carregando()">
-        <i class="fa-solid fa-rotate" [class.fa-spin]="carregando()"></i> Atualizar
-      </button>
-    </div>
-  </header>
+  <div class="agenda-painel">
+    <header class="page-banner">
+      <div class="min-w-0">
+        <span class="rotulo">Configurações</span>
+        <h4 class="titulo">Planos</h4>
+        <p class="subtitulo">
+          Plano e vencimento de cada conta. Vencido, a conta volta aos limites do Freemium.
+          Usuário extra na clínica: R$ 25,00/mês.
+        </p>
+      </div>
+      <div class="acoes">
+        <button type="button" class="btn btn-claro" (click)="carregar()" [disabled]="carregando()">
+          <i class="fa-solid fa-rotate me-1" [class.fa-spin]="carregando()"></i> Atualizar
+        </button>
+      </div>
+    </header>
 
-  <div class="catalogo">
-    @for (p of catalogo(); track p.codigo) {
-      <div class="plano-card">
-        <strong>{{ p.rotulo }}</strong>
-        <span>{{ p.tipo === 'AUTONOMO' ? 'Veterinário autônomo' : 'Clínica' }}</span>
-        <span class="preco">{{ p.preco === 0 ? 'Grátis' : reais(p.preco) + '/mês' }}</span>
-        <span>
-          <i class="fa-solid fa-users"></i> {{ p.maxUsuarios }} usuário{{ p.maxUsuarios > 1 ? 's' : '' }}
-          @if (p.usuarioExtra !== null) { incluídos (+{{ reais(p.usuarioExtra) }} cada extra) }
-        </span>
-        <span><i class="fa-solid fa-paw"></i> {{ p.maxPets === null ? 'Pets sem limite' : 'Até ' + p.maxPets + ' pets' }}</span>
-        @for (r of restricoes(p); track r) {
-          <span class="restricao"><i class="fa-solid fa-circle-minus"></i> {{ r }}</span>
+    <div class="agenda-conteudo">
+      <div class="catalogo">
+        @for (p of catalogo(); track p.codigo) {
+          <article class="plano-card">
+            <header>
+              <div class="topo">
+                <h5>{{ p.rotulo }}</h5>
+                <span class="tipo" [class.clinica]="p.tipo !== 'AUTONOMO'">
+                  {{ p.tipo === 'AUTONOMO' ? 'Autônomo' : 'Clínica' }}
+                </span>
+              </div>
+              <div class="preco">
+                @if (p.preco === 0) {
+                  Grátis
+                } @else {
+                  {{ reais(p.preco) }} <small>/mês</small>
+                }
+              </div>
+            </header>
+            <ul class="itens">
+              <li>
+                <i class="fa-solid fa-users"></i>
+                <span>
+                  {{ p.maxUsuarios }} usuário{{ p.maxUsuarios > 1 ? 's' : '' }}
+                  @if (p.usuarioExtra !== null) { incluídos (+{{ reais(p.usuarioExtra) }} cada extra) }
+                </span>
+              </li>
+              <li>
+                <i class="fa-solid fa-paw"></i>
+                <span>{{ p.maxPets === null ? 'Pets sem limite' : 'Até ' + p.maxPets + ' pets' }}</span>
+              </li>
+              @for (r of restricoes(p); track r) {
+                <li class="restricao"><i class="fa-solid fa-circle-minus"></i><span>{{ r }}</span></li>
+              } @empty {
+                <li><i class="fa-solid fa-check"></i><span>Todos os recursos: exames, vacinas, histórico e financeiro</span></li>
+              }
+            </ul>
+          </article>
         }
       </div>
-    }
-  </div>
 
-  <div class="card">
-    <div class="card-header filtros">
-      <span class="total-geral">
-        Total mensal das contas ativas: <strong>{{ reais(totalGeral()) }}</strong>
-      </span>
-      <div class="search">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input
-          type="search"
-          class="formControl"
-          placeholder="Buscar conta..."
-          aria-label="Buscar conta"
-          [value]="termo()"
-          (input)="termo.set($any($event.target).value)"
-        />
-      </div>
-    </div>
-
-    <div class="table-responsive">
-      <table class="table table-hover mb-0">
-        <thead>
-          <tr>
-            <th>Conta</th>
-            <th>Plano</th>
-            <th>Vencimento</th>
-            <th>Uso</th>
-            <th class="text-end">Cobrança mensal</th>
-            <th class="text-end">Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          @if (carregando()) {
-            <tr>
-              <td colspan="6" class="empty-state">
-                <div class="spinner-border spinner-border-sm text-secondary" role="status"></div> Carregando...
-              </td>
-            </tr>
-          } @else {
-            @for (c of visiveis(); track c.clinicaId) {
-              <tr [class.alterado]="alterado(c)">
-                <td>
-                  {{ c.nome }}
-                  <div class="small text-muted">
-                    {{ c.tipo === 'AUTONOMO' ? 'Veterinário autônomo' : 'Clínica' }}
-                    @if (!c.ativo) { · inativa }
-                  </div>
-                </td>
-                <td>
-                  <select
-                    class="formControl"
-                    [attr.aria-label]="'Plano de ' + c.nome"
-                    [value]="edicao(c).plano"
-                    (change)="alterar(c, 'plano', $any($event.target).value)"
-                  >
-                    @for (p of planosDoTipo(c); track p.codigo) {
-                      <option [value]="p.codigo" [selected]="p.codigo === edicao(c).plano">{{ p.rotulo }}</option>
-                    }
-                  </select>
-                  @if (c.vencido) {
-                    <span class="status-chip status-cancelado mt-1">Vencido · valendo {{ c.planoEfetivoRotulo }}</span>
-                  }
-                </td>
-                <td>
-                  <input
-                    type="date"
-                    class="formControl"
-                    [attr.aria-label]="'Vencimento de ' + c.nome"
-                    [value]="edicao(c).vencimento"
-                    [disabled]="edicao(c).plano === 'FREEMIUM'"
-                    (change)="alterar(c, 'vencimento', $any($event.target).value)"
-                  />
-                  <div class="small text-muted">
-                    {{ edicao(c).plano === 'FREEMIUM' ? 'Grátis, não vence' : edicao(c).vencimento ? '' : 'Sem vencimento' }}
-                  </div>
-                </td>
-                <td class="text-nowrap uso">
-                  <span [class.limite]="alerta(c.uso.usuarios, c.limites.usuarios)">
-                    <i class="fa-solid fa-users"></i> {{ c.uso.usuarios }}/{{ c.limites.usuarios }}
-                  </span>
-                  <span [class.limite]="alerta(c.uso.pets, c.limites.pets)">
-                    <i class="fa-solid fa-paw"></i> {{ c.uso.pets }}{{ c.limites.pets === null ? '' : '/' + c.limites.pets }}
-                  </span>
-                </td>
-                <td class="text-end text-nowrap cobranca">
-                  <strong>{{ reais(c.cobranca.total) }}</strong>
-                  @if (c.cobranca.usuariosExtras > 0) {
-                    <div class="small text-muted">
-                      {{ reais(c.cobranca.plano) }} + {{ c.cobranca.usuariosExtras }} extra{{ c.cobranca.usuariosExtras > 1 ? 's' : '' }}
-                      ({{ reais(c.cobranca.valorUsuariosExtras) }})
-                    </div>
-                  }
-                </td>
-                <td class="text-end text-nowrap">
-                  @if (alterado(c)) {
-                    <button type="button" class="btn btn-sm btn-outline-secondary me-1" (click)="descartar(c)">Desfazer</button>
-                    <button type="button" class="btn btn-sm btn-primary" [disabled]="salvando() === c.clinicaId" (click)="salvar(c)">
-                      @if (salvando() === c.clinicaId) { <span class="spinner-border spinner-border-sm me-1"></span> }
-                      Salvar
-                    </button>
-                  }
-                </td>
-              </tr>
-            } @empty {
-              <tr><td colspan="6" class="empty-state">Nenhuma conta encontrada.</td></tr>
+      <div class="card lista-card">
+        <div class="list-toolbar">
+          <div>
+            <h5>Contas</h5>
+            @if (pendentes() > 0) {
+              <small class="pendentes">
+                {{ pendentes() }} alteraç{{ pendentes() > 1 ? 'ões' : 'ão' }} não salva{{ pendentes() > 1 ? 's' : '' }}
+              </small>
             }
-          }
-        </tbody>
-      </table>
+          </div>
+          <div class="ferramentas">
+            <span class="total-pilula">
+              Total mensal das contas ativas <strong>{{ reais(totalGeral()) }}</strong>
+            </span>
+            <div class="search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input
+                type="search"
+                class="formControl"
+                placeholder="Buscar conta..."
+                aria-label="Buscar conta"
+                [value]="termo()"
+                (input)="termo.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 tabela-painel">
+            <thead>
+              <tr>
+                <th>Conta</th>
+                <th>Plano</th>
+                <th>Vencimento</th>
+                <th>Uso</th>
+                <th class="text-end">Cobrança mensal</th>
+                <th class="text-end">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (carregando()) {
+                <tr>
+                  <td colspan="6" class="empty-state">
+                    <div class="spinner-border spinner-border-sm text-secondary" role="status"></div> Carregando...
+                  </td>
+                </tr>
+              } @else {
+                @for (c of visiveis(); track c.clinicaId) {
+                  <tr [class.alterado]="alterado(c)">
+                    <td>
+                      <span class="nome">{{ c.nome }}</span>
+                      <div class="sub">
+                        {{ c.tipo === 'AUTONOMO' ? 'Veterinário autônomo' : 'Clínica' }}
+                        @if (!c.ativo) { · inativa }
+                      </div>
+                    </td>
+                    <td>
+                      <select
+                        class="form-select"
+                        [attr.aria-label]="'Plano de ' + c.nome"
+                        [value]="edicao(c).plano"
+                        (change)="alterar(c, 'plano', $any($event.target).value)"
+                      >
+                        @for (p of planosDoTipo(c); track p.codigo) {
+                          <option [value]="p.codigo" [selected]="p.codigo === edicao(c).plano">{{ p.rotulo }}</option>
+                        }
+                      </select>
+                      @if (c.vencido) {
+                        <span class="status-chip status-cancelado mt-1">Vencido · valendo {{ c.planoEfetivoRotulo }}</span>
+                      }
+                    </td>
+                    <td>
+                      <input
+                        type="date"
+                        class="formControl"
+                        [attr.aria-label]="'Vencimento de ' + c.nome"
+                        [value]="edicao(c).vencimento"
+                        [disabled]="edicao(c).plano === 'FREEMIUM'"
+                        (change)="alterar(c, 'vencimento', $any($event.target).value)"
+                      />
+                      @if (edicao(c).plano === 'FREEMIUM') {
+                        <div class="sub">Plano grátis, não vence</div>
+                      } @else if (!edicao(c).vencimento) {
+                        <div class="sub">Sem vencimento</div>
+                      }
+                    </td>
+                    <td class="text-nowrap uso">
+                      <span [class.limite]="alerta(c.uso.usuarios, c.limites.usuarios)">
+                        <i class="fa-solid fa-users"></i> {{ c.uso.usuarios }}/{{ c.limites.usuarios }}
+                      </span>
+                      <span [class.limite]="alerta(c.uso.pets, c.limites.pets)">
+                        <i class="fa-solid fa-paw"></i> {{ c.uso.pets }}{{ c.limites.pets === null ? '' : '/' + c.limites.pets }}
+                      </span>
+                      @if (c.cobranca.usuariosExtras > 0) {
+                        <span class="extra">{{ c.cobranca.usuariosExtras }} usuário{{ c.cobranca.usuariosExtras > 1 ? 's' : '' }} extra</span>
+                      }
+                    </td>
+                    <td class="text-end text-nowrap">
+                      <strong>{{ reais(c.cobranca.total) }}</strong>
+                      @if (c.cobranca.usuariosExtras > 0) {
+                        <div class="sub">
+                          {{ reais(c.cobranca.plano) }} + {{ c.cobranca.usuariosExtras }} extra{{ c.cobranca.usuariosExtras > 1 ? 's' : '' }}
+                          ({{ reais(c.cobranca.valorUsuariosExtras) }})
+                        </div>
+                      }
+                    </td>
+                    <td class="text-end text-nowrap">
+                      @if (alterado(c)) {
+                        <button type="button" class="btn btn-sm btn-outline-secondary me-1" (click)="descartar(c)">Desfazer</button>
+                        <button type="button" class="btn btn-sm btn-primary" [disabled]="salvando() === c.clinicaId" (click)="salvar(c)">
+                          @if (salvando() === c.clinicaId) {
+                            <span class="spinner-border spinner-border-sm me-1"></span>
+                          } @else {
+                            <i class="fa-solid fa-floppy-disk me-1"></i>
+                          }
+                          Salvar
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="6" class="empty-state">Nenhuma conta encontrada.</td></tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </section>

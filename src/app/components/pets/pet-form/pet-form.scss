@@ -1,0 +1,13 @@
+.opcoes-cadastro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  min-height: 38px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-radius-sm);
+  background: var(--va-surface-soft);
+
+  .form-check { flex: 1; margin: 0; }
+}

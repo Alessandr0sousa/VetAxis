@@ -68,6 +68,8 @@ export interface LeituraNotaFiscal {
   parcelas: ParcelaNota[];
   jaImportada: boolean;
   importadaEm: string | null;
+  /** Nota já importada: despesas que ela gerou (vazio = importada sem despesa). */
+  despesasGeradas: { id: number; descricao: string; categoria: string; valor: number; vencimento: string }[];
   financeiroDisponivel: boolean;
   categoriaDespesa: string;
   produtos: ProdutoNota[];

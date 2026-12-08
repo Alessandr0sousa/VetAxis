@@ -4,12 +4,13 @@ import {
   Despesa, FORMAS_PAGAMENTO, FinanceiroService, FormaPagamento, ROTULO_SITUACAO_DESPESA, SituacaoDespesa, dataBR, hojeISO, reais,
 } from '@features/financeiro';
 import { AlertService } from '@shared/services';
+import { CampoMoedaDirective } from '@shared/directives';
 
 /** Despesas (contas a pagar) da clínica: cadastro, pagamento e filtros por situação e vencimento. */
 @Component({
   selector: 'app-financeiro-despesas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, CampoMoedaDirective],
   templateUrl: './despesas.html',
   styleUrl: '../faturamento/faturamento.scss',
 })

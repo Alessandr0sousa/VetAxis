@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { EstoqueService, ItemEstoque } from '@features/estoque';
 import { FinanceiroService, Preco, TIPOS_PRECO, TipoPreco } from '@features/financeiro';
 import { AlertService } from '@shared/services';
+import { CampoMoedaDirective } from '@shared/directives';
 
 /** Linha editável da tabela (chave local para o @for). */
 interface Linha extends Preco {
@@ -18,7 +19,7 @@ interface Linha extends Preco {
 @Component({
   selector: 'app-financeiro-precos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, CampoMoedaDirective],
   templateUrl: './precos.html',
   styleUrl: './precos.scss',
 })

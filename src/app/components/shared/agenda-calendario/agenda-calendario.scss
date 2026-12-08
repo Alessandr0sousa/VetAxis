@@ -1,50 +1,94 @@
+/* Calendário da agenda: mês centralizado, setas redondas e dia escolhido em verde. */
 .agenda-calendario {
   display: flex;
-  justify-content: center; /* centraliza */
-  margin-top: 0.5rem;
+  justify-content: center;
 
   .custom-datepicker {
-    width: 100%; /* ocupa toda largura */
-    max-width: 20rem; /* limite */
-    padding: 0.8rem; /* espaçamento interno */
+    width: 100%;
+    max-width: 22rem;
   }
 
-  ::ng-deep .p-datepicker {
-    border-radius: 0.5rem; /* cantos arredondados */
-    box-shadow: 0 2px 8px #0000002e;
+  ::ng-deep .p-datepicker,
+  ::ng-deep .p-datepicker-panel {
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
   }
 
-  ::ng-deep .p-datepicker td {
-    padding: .05rem 0.2rem;
+  ::ng-deep .p-datepicker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 0 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--va-text);
+  }
+
+  ::ng-deep .p-datepicker-title {
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  ::ng-deep .p-datepicker-select-month,
+  ::ng-deep .p-datepicker-select-year {
+    padding: 0 0.15rem;
+    font-weight: 700;
+    color: var(--va-text);
+  }
+
+  ::ng-deep .p-datepicker-prev-button,
+  ::ng-deep .p-datepicker-next-button {
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 1px solid var(--va-border);
+    border-radius: 50%;
+    background: var(--va-surface);
+    color: var(--va-text-muted);
+  }
+
+  ::ng-deep .p-datepicker-day-view {
+    width: 100%;
+    font-size: 0.82rem;
+  }
+
+  ::ng-deep .p-datepicker-weekday {
+    padding: 0.35rem 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--va-text-muted);
+  }
+
+  ::ng-deep .p-datepicker-day-cell {
+    padding: 0.15rem;
     text-align: center;
   }
 
-  ::ng-deep .p-datepicker .p-datepicker-header {
-    // background-color: #b8b8b8;
-    color: #000;
-    padding: 0.5rem;
+  ::ng-deep .p-datepicker-day {
+    width: 2rem;
+    height: 2rem;
+    margin: 0 auto;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--va-text);
   }
 
-  ::ng-deep .p-datepicker-select-month {
-    padding-right: 1rem;
+  ::ng-deep .p-datepicker-other-month .p-datepicker-day,
+  ::ng-deep .p-datepicker-day.p-disabled {
+    color: #94a3b8;
+    opacity: 1;
   }
 
-  ::ng-deep .p-disabled {
-    opacity: 75%;
-    color: #721c24; /* cor do texto */
-
-  }
-
-  ::ng-deep .p-datepicker-today {
-    border-radius: 50%;
-    font-weight: bolder;
-    color: #0d6efd;
+  ::ng-deep .p-datepicker-today > .p-datepicker-day {
+    font-weight: 700;
+    color: var(--va-primary);
   }
 
   ::ng-deep .p-datepicker-day-selected {
-    color: #198754;
-    font-weight: bolder;
-    border-radius: 50%;
+    border-color: #86c5ad;
+    background: #e3f3ec;
+    color: #1f5f4f;
+    font-weight: 700;
   }
-
 }

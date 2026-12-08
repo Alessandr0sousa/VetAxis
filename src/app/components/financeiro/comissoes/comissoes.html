@@ -1,25 +1,29 @@
 <section class="page">
-  <header class="page-header">
-    <div class="page-header-main">
-      <h4 class="screen-title"><i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i> Comissões</h4>
-      <p class="page-subtitle">
+ <div class="agenda-painel">
+  <header class="page-banner">
+    <div class="min-w-0">
+      <span class="rotulo">Financeiro</span>
+      <h4 class="titulo">Comissões</h4>
+      <p class="subtitulo">
         Sobre o valor cheio dos atendimentos do período, sem medicamentos e produtos. Vale a data do atendimento, paga ou não.
       </p>
     </div>
     @if (gestor) {
-      <div class="page-header-actions">
-        <button type="button" class="btn btn-outline-primary" (click)="abrirRegras()"><i class="fa-solid fa-percent me-1"></i> Percentuais</button>
+      <div class="acoes">
+        <button type="button" class="btn btn-destaque" (click)="abrirRegras()"><i class="fa-solid fa-percent me-1"></i> Percentuais</button>
       </div>
     }
   </header>
 
+  <div class="agenda-conteudo">
   <div class="card mb-3">
-    <div class="card-body periodo">
-      <button type="button" class="btn btn-sm btn-outline-secondary" title="Mês anterior" (click)="periodo(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="card-body filtros-painel">
+      <strong class="me-1">Período</strong>
+      <button type="button" class="btn btn-sm btn-quadrado" title="Mês anterior" (click)="periodo(-1)"><i class="fa-solid fa-chevron-left"></i></button>
       <label>De <input type="date" class="formControl" [ngModel]="de()" (ngModelChange)="de.set($event)" /></label>
       <label>Até <input type="date" class="formControl" [ngModel]="ate()" (ngModelChange)="ate.set($event)" /></label>
-      <button type="button" class="btn btn-sm btn-outline-secondary" title="Próximo mês" (click)="periodo(1)"><i class="fa-solid fa-chevron-right"></i></button>
-      <button type="button" class="btn btn-sm btn-primary" (click)="carregar()">Apurar</button>
+      <button type="button" class="btn btn-sm btn-quadrado" title="Próximo mês" (click)="periodo(1)"><i class="fa-solid fa-chevron-right"></i></button>
+      <button type="button" class="btn btn-sm btn-primary ms-auto" (click)="carregar()">Apurar</button>
     </div>
   </div>
 
@@ -29,35 +33,36 @@
 
   @if (apuracao(); as a) {
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
+      <div class="card-header cabecalho-card d-flex justify-content-between align-items-center">
         <strong>Em aberto no período</strong>
-        <span>Total: <strong>{{ reais(a.total) }}</strong></span>
+        <span class="total-pilula total-verde">Total <strong>{{ reais(a.total) }}</strong></span>
       </div>
       <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0">
+        <table class="table align-middle mb-0 tabela-painel">
           <thead>
-            <tr><th>Veterinário</th><th class="num">Atendimentos</th><th class="num">Base</th><th class="num">Comissão</th><th></th></tr>
+            <tr><th>Veterinário</th><th class="num">Atendimentos</th><th class="num">Base</th><th class="num">Comissão</th><th class="text-end">Ações</th></tr>
           </thead>
           <tbody>
             @for (v of a.veterinarios; track v.veterinarioId) {
               <tr [class.aberto]="detalheDe() === v.veterinarioId">
-                <td>{{ v.nome }}</td>
+                <td class="caixa-alta fw-bold">{{ v.nome }}</td>
                 <td class="num">{{ v.atendimentos }}</td>
                 <td class="num">{{ reais(v.base) }}</td>
-                <td class="num"><strong>{{ reais(v.valor) }}</strong></td>
+                <td class="num"><strong class="valor-comissao">{{ reais(v.valor) }}</strong></td>
                 <td class="acoes">
-                  <button type="button" class="btn btn-sm btn-link" [disabled]="!v.atendimentos" (click)="detalhar(v.veterinarioId)">
+                  <button type="button" class="btn btn-sm btn-filtro" [disabled]="!v.atendimentos" (click)="detalhar(v.veterinarioId)">
                     {{ detalheDe() === v.veterinarioId ? 'Ocultar' : 'Detalhar' }}
                   </button>
                   @if (gestor) {
-                    <button type="button" class="btn btn-sm btn-success" [disabled]="v.valor <= 0" (click)="abrirFechamento(v)">Fechar</button>
+                    <button type="button" class="btn btn-sm btn-primary" [disabled]="v.valor <= 0" (click)="abrirFechamento(v)">Fechar</button>
                   }
                 </td>
               </tr>
               @if (detalheDe() === v.veterinarioId) {
                 <tr class="detalhe">
                   <td colspan="5">
-                    <table class="table table-sm mb-0">
+                    <div class="detalhe-caixa">
+                    <table class="table table-sm mb-0 tabela-painel">
                       <thead>
                         <tr>
                           <th>Atendimento</th><th>Conta</th><th>Tipo</th><th>Itens na base</th><th class="num">Base</th>
@@ -68,12 +73,12 @@
                         @for (l of linhas(); track l.contaId) {
                           <tr [class.text-muted]="l.fechamentoId !== null">
                             <td>{{ dataBR(l.data) }}</td>
-                            <td>{{ l.conta }}@if (l.pet) { <span class="text-muted"> · {{ l.pet }}</span> }</td>
+                            <td>{{ l.conta }}@if (l.pet) { <span> · {{ l.pet }}</span> }</td>
                             <td>{{ rotuloTipo(l.tipo) }}</td>
-                            <td class="small">{{ l.itens.join(', ') || '—' }}</td>
+                            <td class="small text-muted">{{ l.itens.join(', ') || '—' }}</td>
                             <td class="num">{{ reais(l.base) }}</td>
                             <td class="num">{{ l.percentual }}%</td>
-                            <td class="num">{{ reais(l.comissao) }}</td>
+                            <td class="num fw-bold">{{ reais(l.comissao) }}</td>
                             <td><span class="status-chip conta-{{ l.statusConta.toLowerCase() }}">{{ rotuloStatus(l.statusConta) }}</span></td>
                             <td>@if (l.fechamentoId !== null) { <span class="status-chip">Fechada</span> }</td>
                           </tr>
@@ -82,6 +87,7 @@
                         }
                       </tbody>
                     </table>
+                    </div>
                   </td>
                 </tr>
               }
@@ -94,16 +100,16 @@
     </div>
 
     <div class="card mt-3">
-      <div class="card-header"><strong>Fechamentos do período</strong></div>
+      <div class="card-header cabecalho-card"><strong>Fechamentos do período</strong></div>
       <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0">
+        <table class="table align-middle mb-0 tabela-painel">
           <thead>
             <tr><th>Veterinário</th><th>Período</th><th class="num">Atendimentos</th><th class="num">Valor</th><th>Despesa</th><th></th></tr>
           </thead>
           <tbody>
             @for (f of a.fechamentos; track f.id) {
               <tr>
-                <td>{{ f.veterinario }}</td>
+                <td class="caixa-alta fw-bold">{{ f.veterinario }}</td>
                 <td>{{ dataBR(f.de) }} a {{ dataBR(f.ate) }}</td>
                 <td class="num">{{ f.atendimentos }}</td>
                 <td class="num">{{ reais(f.valor) }}</td>
@@ -128,21 +134,26 @@
       </div>
     </div>
   }
+  </div>
+ </div>
 
   @if (regras(); as rs) {
     <div class="internacao-dialog-overlay">
       <div class="modal-dialog modal-xl">
         <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Percentuais de comissão</h5>
-            <button type="button" class="btn-close" aria-label="Fechar" (click)="regras.set(null)"></button>
+          <div class="modal-header modal-escuro">
+            <div>
+              <span class="rotulo">Comissões</span>
+              <h5 class="modal-title">Percentuais de comissão</h5>
+            </div>
+            <button type="button" class="btn-fechar" aria-label="Fechar" (click)="regras.set(null)"><i class="fa-solid fa-xmark"></i></button>
           </div>
           <div class="modal-body">
             <p class="small text-muted">
               O padrão vale para todos os atendimentos. Preencha um tipo só se o percentual for outro. Em branco = sem comissão.
             </p>
             <div class="table-responsive">
-              <table class="table table-sm align-middle regras">
+              <table class="table table-sm align-middle regras tabela-painel">
                 <thead>
                   <tr>
                     <th>Veterinário</th><th class="num">Padrão (%)</th>
@@ -180,9 +191,12 @@
     <div class="internacao-dialog-overlay">
       <div class="modal-dialog modal-sm">
         <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Fechar comissão</h5>
-            <button type="button" class="btn-close" aria-label="Fechar" (click)="fechando.set(null)"></button>
+          <div class="modal-header modal-escuro">
+            <div>
+              <span class="rotulo">Comissões</span>
+              <h5 class="modal-title">Fechar comissão</h5>
+            </div>
+            <button type="button" class="btn-fechar" aria-label="Fechar" (click)="fechando.set(null)"><i class="fa-solid fa-xmark"></i></button>
           </div>
           <div class="modal-body">
             <p>
@@ -195,7 +209,7 @@
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-secondary" (click)="fechando.set(null)">Cancelar</button>
-            <button type="button" class="btn btn-success" [disabled]="salvando()" (click)="confirmarFechamento()">Fechar</button>
+            <button type="button" class="btn btn-primary" [disabled]="salvando()" (click)="confirmarFechamento()">Fechar</button>
           </div>
         </div>
       </div>

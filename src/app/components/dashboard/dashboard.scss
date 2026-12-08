@@ -8,41 +8,38 @@
 .kpi-card {
   display: grid;
   grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
-  column-gap: 0.75rem;
+  column-gap: 0.7rem;
+  row-gap: 0.35rem;
   align-items: center;
-  padding: 1rem;
+  padding: 0.9rem 1rem;
   background: var(--va-surface);
   border: 1px solid var(--va-border);
   border-radius: var(--va-radius-md);
   box-shadow: var(--va-shadow-sm);
   color: inherit;
   text-decoration: none;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition: box-shadow 0.2s ease;
 
-  &:hover {
-    box-shadow: var(--va-shadow-md);
-    transform: translateY(-2px);
-  }
+  &:hover { box-shadow: var(--va-shadow-md); }
 
   .kpi-icon {
-    grid-row: span 2;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
     display: grid;
     place-items: center;
-    font-size: 1.1rem;
-  }
-
-  .kpi-label {
-    color: var(--va-text-muted);
-    font-size: 0.8rem;
+    font-size: 0.95rem;
   }
 
   .kpi-value {
     font-size: 1.6rem;
-    line-height: 1.1;
+    line-height: 1;
+  }
+
+  .kpi-label {
+    grid-column: 1 / -1;
+    color: var(--va-text-muted);
+    font-size: 0.8rem;
   }
 }
 
@@ -74,11 +71,16 @@
       margin-right: 0.35rem;
     }
   }
+}
 
-  span {
-    font-size: 0.8rem;
-    color: var(--va-text-muted);
-  }
+.contador {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--va-border);
+  border-radius: 999px;
+  background: var(--va-surface-soft);
+  color: var(--va-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .info-list {
@@ -92,11 +94,10 @@
   li {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    border: 1px solid var(--va-border);
-    border-left: 4px solid var(--va-status-color, var(--va-border));
+    gap: 0.9rem;
     border-radius: var(--va-radius-sm);
-    padding: 0.55rem 0.75rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--va-surface-soft);
   }
 
   .flex-grow-1 {
@@ -108,13 +109,25 @@
 
 .hora {
   font-weight: 700;
+  font-size: 1rem;
   min-width: 3rem;
+  color: #1f3b3a;
+}
+
+.horarios {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1f5f4f;
+  white-space: nowrap;
 }
 
 .vet-avatar {
   width: 34px;
   height: 34px;
-  border-radius: 50%;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   background: var(--va-primary-soft);
@@ -123,9 +136,11 @@
 }
 
 .title {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.92rem;
 }
+
+li:has(.vet-avatar) .title { text-transform: uppercase; }
 
 .detail {
   color: var(--va-text-muted);

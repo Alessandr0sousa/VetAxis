@@ -1,4 +1,15 @@
 @if (plano(); as p) {
+  @if (compacto()) {
+    <a class="plano-compacto" [class.alerta]="!!mensagem()" [routerLink]="podeMudar ? '/meu-plano' : null" [title]="podeMudar ? 'Ver planos' : ''">
+      <strong>Plano {{ p.planoRotulo }}</strong>
+      <span>
+        {{ p.uso.usuarios }}/{{ p.limites.usuarios }} usuário{{ p.limites.usuarios > 1 ? 's' : '' }}
+        <i class="sep">·</i>
+        {{ p.uso.pets }}{{ p.limites.pets === null ? '' : '/' + p.limites.pets }} pets
+      </span>
+      @if (mensagem()) { <small><i class="fa-solid fa-triangle-exclamation"></i> {{ mensagem() }}</small> }
+    </a>
+  } @else {
   <aside class="plano-aviso" [class.destaque]="!!mensagem()" aria-label="Plano da conta">
     <div class="plano-nome">
       <i class="fa-solid fa-tags"></i>
@@ -31,4 +42,5 @@
       </p>
     }
   </aside>
+  }
 }

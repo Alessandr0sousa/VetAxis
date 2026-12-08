@@ -1,0 +1,193 @@
+/* Telas de Configurações (Clínicas, Planos e Perfis de acesso) no padrão painel.
+   Banner, cards, rodapé, filtros e tabela vêm das classes globais de styles.scss
+   (agenda-painel, page-banner, painel-card, painel-rodape, filtros-painel, tabela-painel). */
+
+.lista-card {
+  border-radius: var(--va-radius-md);
+}
+
+.list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+
+  h5 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+
+  .ferramentas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.6rem;
+
+    .search { flex: 0 0 260px; }
+  }
+}
+
+/* Nos cards do formulário o espaço entre linhas vem só do g-3
+   (o row-gap global de `form .row` somava e dobrava o espaço). */
+.painel-card .row { row-gap: 0; }
+
+/* .btn-outline-primary do Bootstrap é azul: aqui segue a cor da marca. */
+.btn-outline-primary {
+  --bs-btn-color: var(--va-primary);
+  --bs-btn-border-color: var(--va-primary);
+  --bs-btn-hover-color: var(--va-primary-strong);
+  --bs-btn-hover-bg: var(--va-primary-soft);
+  --bs-btn-hover-border-color: var(--va-primary);
+  --bs-btn-active-color: var(--va-primary-strong);
+  --bs-btn-active-bg: var(--va-primary-soft);
+  --bs-btn-active-border-color: var(--va-primary-strong);
+  background: var(--va-surface);
+}
+
+.search {
+  position: relative;
+  flex: 0 1 300px;
+  min-width: 220px;
+
+  i {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--va-text-muted);
+    font-size: 0.85rem;
+  }
+
+  input { padding-left: 2.1rem; }
+}
+
+.filtros-painel {
+  border-top: 1px solid var(--va-border);
+  border-bottom: 1px solid var(--va-border);
+  background: var(--va-surface-soft);
+  padding: 0.7rem 1.25rem;
+
+  .form-select { width: auto; min-width: 150px; }
+}
+
+.tabela-painel {
+  /* No celular a tabela rola na horizontal em vez de espremer as colunas. */
+  min-width: 760px;
+
+  td {
+    vertical-align: middle;
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+  }
+}
+
+.painel-rodape {
+  flex-wrap: wrap;
+
+  .btn { white-space: nowrap; }
+}
+
+@media (max-width: 576px) {
+  .list-toolbar .ferramentas,
+  .list-toolbar .ferramentas .search,
+  .list-toolbar .search {
+    flex: 1 1 100%;
+  }
+
+  .rodape-esquerda { width: 100%; }
+}
+
+.nome { font-weight: 700; }
+
+.sub {
+  font-size: 0.8rem;
+  color: var(--va-text-muted);
+}
+
+/* Pílula ao lado do nome ("sua clínica", "você") */
+.marcador {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: var(--va-primary-soft);
+  color: var(--va-primary-strong);
+}
+
+.badge-pendente {
+  display: inline-block;
+  margin-top: 0.2rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.role-admin_sistema { background: #fce7f3; color: #9d174d; }
+.role-admin { background: #ede9fe; color: #5b21b6; }
+.role-veterinario { background: #ccfbf1; color: #0f766e; }
+.role-atendente { background: #dbeafe; color: #1e40af; }
+.role-cliente { background: #fef3c7; color: #92400e; }
+
+.acoes-linha {
+  display: inline-flex;
+  gap: 0.35rem;
+
+  .btn-quadrado:disabled { opacity: 0.35; }
+}
+
+.paginacao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border-top: 1px solid var(--va-border);
+  background: var(--va-surface-soft);
+
+  .btn { white-space: nowrap; }
+}
+
+/* Avisos dentro do formulário */
+.aviso {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--va-radius-sm);
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 0.85rem;
+
+  &.alerta { background: #fff7ed; color: #9a3412; }
+}
+
+/* Lado esquerdo do rodapé: interruptor "Ativo" e observações */
+.rodape-esquerda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-right: auto;
+
+  .situacao-switch { margin: 0; }
+}
+
+.obrigatorios {
+  font-size: 0.8rem;
+  color: var(--va-text-muted);
+}
