@@ -18,6 +18,7 @@ import {
   OrigemTipo,
   StatusInternacao,
   especieDaFicha,
+  PlanoInternacao,
   codigoFicha,
   FICHA,
 } from '@features/internacoes';
@@ -70,6 +71,8 @@ export class Internacao {
 
   readonly pets = signal<Pet[]>([]);
   readonly veterinarios = signal<VeterinarioModel[]>([]);
+  /** Diária padrão e planos de internação da tabela de preços. */
+  readonly planos = signal<PlanoInternacao[]>([]);
 
   readonly listLoading = this.facade.listLoading;
   readonly detailLoading = this.facade.detailLoading;
@@ -185,6 +188,7 @@ export class Internacao {
       internamento: true,
       pesoEntrada: null,
       pesoAtual: null,
+      planoInternacao: '',
     });
     this.modalNovaInternacao.set(true);
   }
@@ -212,6 +216,7 @@ export class Internacao {
       internamento: true as const,
       pesoEntrada: this.parseNumero(value.pesoEntrada),
       pesoAtual: this.parseNumero(value.pesoAtual),
+      planoInternacao: value.planoInternacao || null,
     };
 
     this.internacaoService.admitir(payload).subscribe({
@@ -596,6 +601,10 @@ export class Internacao {
       error: () => this.alertService.warning('Não foi possível carregar os pets'),
     });
 
+    this.internacaoService.planos().subscribe({
+      next: (planos) => this.planos.set(planos ?? []),
+      error: () => this.planos.set([]),
+    });
     this.veterinarioService.listar(0, 200).subscribe({
       next: (res) => this.veterinarios.set(res.content ?? []),
       error: () => this.alertService.warning('Não foi possível carregar os veterinários'),

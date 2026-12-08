@@ -41,7 +41,7 @@
             @if (carregandoAF()) {
               <tr><td colspan="7" class="empty-state"><span class="spinner-border spinner-border-sm"></span> Carregando...</td></tr>
             } @else {
-              @for (a of aFaturar(); track a.agendamentoId) {
+              @for (a of aFaturar(); track (a.internacaoId ? 'i' + a.internacaoId : 'a' + a.agendamentoId)) {
                 <tr>
                   <td class="text-nowrap">{{ dataBR(a.dia) }} {{ a.horario }}</td>
                   <td>{{ rotuloTipo(a.tipo) }}<div class="small text-muted">{{ a.nome }}</div></td>
@@ -134,7 +134,7 @@
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">{{ e.id ? 'Editar conta' : e.agendamentoId ? 'Faturar atendimento' : 'Nova conta' }}</h5>
+            <h5 class="modal-title">{{ e.id ? 'Editar conta' : e.internacaoId ? 'Faturar internação' : e.agendamentoId ? 'Faturar atendimento' : 'Nova conta' }}</h5>
             <button type="button" class="btn-close" aria-label="Fechar" (click)="edicao.set(null)"></button>
           </div>
           <div class="modal-body">

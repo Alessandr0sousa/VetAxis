@@ -31,6 +31,11 @@ export class FinanceiroService {
     return this.http.get<PreviaConta>(`${this.url}/a-faturar/${agendamentoId}`);
   }
 
+  /** Prévia da conta de uma internação com alta (diárias × valor do plano). */
+  previaInternacao(internacaoId: number): Observable<PreviaConta> {
+    return this.http.get<PreviaConta>(`${this.url}/a-faturar/internacoes/${internacaoId}`);
+  }
+
   contas(filtros: { status?: string; de?: string; ate?: string; busca?: string }, page = 0, size = 20): Observable<Pagina<ContaResumo>> {
     return this.http.get<Pagina<ContaResumo>>(`${this.url}/contas`, { params: this.params({ ...filtros, page, size }) });
   }

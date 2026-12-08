@@ -14,6 +14,7 @@ type Aba = 'aFaturar' | 'contas';
 interface Edicao {
   id: number | null;
   agendamentoId: number | null;
+  internacaoId: number | null;
   clienteId: number | null;
   petId: number | null;
   descricao: string;
@@ -37,6 +38,7 @@ interface Recebendo {
 
 const ROTULO_TIPO: Record<string, string> = {
   CONSULTA: 'Consulta', EXAME: 'Exame', VACINA: 'Vacina', CIRURGIA: 'Cirurgia', SERVICO: 'Serviço',
+  INTERNACAO: 'Internação',
 };
 
 /**
@@ -121,9 +123,12 @@ export class FinanceiroFaturamento implements OnInit {
   }
 
   faturar(a: AtendimentoAFaturar): void {
-    this.service.previa(a.agendamentoId).subscribe({
+    const previa = a.internacaoId
+      ? this.service.previaInternacao(a.internacaoId)
+      : this.service.previa(a.agendamentoId!);
+    previa.subscribe({
       next: (p) => this.edicao.set({
-        id: null, agendamentoId: p.agendamentoId, clienteId: p.clienteId, petId: p.petId,
+        id: null, agendamentoId: p.agendamentoId ?? null, internacaoId: p.internacaoId ?? null, clienteId: p.clienteId, petId: p.petId,
         descricao: p.descricao, data: p.data, observacoes: '', desconto: 0, acrescimo: 0,
         itens: p.itens.map((i) => ({ ...i, comissionavel: i.comissionavel ?? true })), recebido: 0, semPreco: p.semPreco,
       }),
@@ -151,7 +156,7 @@ export class FinanceiroFaturamento implements OnInit {
 
   novaConta(): void {
     this.edicao.set({
-      id: null, agendamentoId: null, clienteId: null, petId: null, descricao: '', data: hojeISO(), observacoes: '',
+      id: null, agendamentoId: null, internacaoId: null, clienteId: null, petId: null, descricao: '', data: hojeISO(), observacoes: '',
       desconto: 0, acrescimo: 0, itens: [{ descricao: '', quantidade: 1, valorUnitario: 0, comissionavel: true }], recebido: 0, semPreco: false,
     });
   }
@@ -161,7 +166,7 @@ export class FinanceiroFaturamento implements OnInit {
       next: (conta) => {
         this.detalhe.set(null);
         this.edicao.set({
-          id: conta.id, agendamentoId: conta.agendamentoId, clienteId: conta.clienteId, petId: conta.petId,
+          id: conta.id, agendamentoId: conta.agendamentoId, internacaoId: conta.internacaoId ?? null, clienteId: conta.clienteId, petId: conta.petId,
           descricao: conta.descricao, data: conta.data, observacoes: conta.observacoes ?? '',
           desconto: conta.desconto, acrescimo: conta.acrescimo,
           itens: conta.itens.map((i) => ({ descricao: i.descricao, quantidade: i.quantidade, valorUnitario: i.valorUnitario, comissionavel: i.comissionavel ?? true })),
@@ -236,7 +241,7 @@ export class FinanceiroFaturamento implements OnInit {
       return;
     }
     const payload: ContaPayload = {
-      agendamentoId: e.agendamentoId, clienteId: e.clienteId, petId: e.petId,
+      agendamentoId: e.agendamentoId, internacaoId: e.internacaoId, clienteId: e.clienteId, petId: e.petId,
       descricao: e.descricao.trim(), data: e.data, observacoes: e.observacoes || null,
       desconto: Number(e.desconto) || 0, acrescimo: Number(e.acrescimo) || 0,
       itens: e.itens.map((i) => ({ descricao: i.descricao.trim(), quantidade: Number(i.quantidade), valorUnitario: Number(i.valorUnitario) || 0, comissionavel: i.comissionavel !== false })),

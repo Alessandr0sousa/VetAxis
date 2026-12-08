@@ -8,6 +8,19 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.14.0] - 2026-12-07
+
+Compatível com a API VetAxis 2.14.0.
+
+### Adicionado
+- **Internação na tabela de preços:** card "Internação (diária)" com a diária padrão e os planos de
+  internação (ex.: Semi-intensiva, UTI), com valores por dia.
+- Na admissão, escolha do plano de internação, que mostra o valor da diária.
+- No resumo da internação: plano, valor da diária, diárias contadas (até a alta ou até agora) e
+  valor estimado.
+- **Faturamento:** depois da alta, as internações aparecem em "A faturar" com diárias × valor da
+  diária. Cada 24h iniciadas contam uma diária.
+
 ## [2.13.1] - 2026-12-07
 
 Compatível com a API VetAxis 2.13.0.

@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import {
   InternacaoEvolucaoResponseDTO,
   InternacaoResponseDTO,
+  PlanoInternacao,
   resumoDaFicha,
   secoesDaFicha,
 } from '@features/internacoes';
-import { formatarData, getStatusClass, getStatusLabel } from '../internacao-ui.utils';
+import { diariasInternacao, formatarData, getStatusClass, getStatusLabel } from '../internacao-ui.utils';
 
 @Component({
   selector: 'app-internacao-detail',
@@ -25,6 +26,24 @@ export class InternacaoDetail {
   readonly evolucoes = input.required<InternacaoEvolucaoResponseDTO[]>();
   readonly evolucoesPage = input.required<number>();
   readonly evolucoesTotalPages = input.required<number>();
+  readonly planos = input<PlanoInternacao[]>([]);
+
+  /** Diárias até a alta (ou até agora) e valor estimado pelo plano da internação. */
+  readonly cobranca = computed(() => {
+    const i = this.selected();
+    if (!i) return null;
+    const diarias = diariasInternacao(i.dataHoraAdmissao, i.dataHoraAlta);
+    const plano = i.planoInternacao ?? null;
+    const valor =
+      this.planos().find((p) => (p.nome ?? '').toLowerCase() === (plano ?? '').toLowerCase())?.valor ??
+      this.planos().find((p) => !p.nome)?.valor ??
+      null;
+    return { plano: plano || 'Diária padrão', diarias, valor, total: valor === null ? null : valor * diarias };
+  });
+
+  reais(valor: number | null | undefined): string {
+    return valor === null || valor === undefined ? '-' : valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
 
   readonly tabChange = output<'resumo' | 'evolucao' | 'alta'>();
   readonly abrirEvolucao = output<void>();

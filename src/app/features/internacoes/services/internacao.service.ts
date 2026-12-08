@@ -11,6 +11,7 @@ import {
   InternacaoRequestDTO,
   InternacaoResponseDTO,
   InternacaoStatusRequestDTO,
+  PlanoInternacao,
 } from '../models/internacao.dto';
 
 @Injectable({ providedIn: 'root' })
@@ -23,6 +24,11 @@ export class InternacaoService extends ApiService {
 
   admitir(dto: InternacaoRequestDTO): Observable<InternacaoResponseDTO> {
     return this.post<InternacaoResponseDTO>(this.endpoint, dto);
+  }
+
+  /** Diária padrão e planos de internação da tabela de preços. */
+  planos(): Observable<PlanoInternacao[]> {
+    return this.get<PlanoInternacao[]>(`${this.endpoint}/planos`);
   }
 
   listar(page = 0, size = 20, sort = 'dataHoraAdmissao,desc'): Observable<InternacaoPageResponse> {

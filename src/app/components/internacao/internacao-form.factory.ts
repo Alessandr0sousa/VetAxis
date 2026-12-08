@@ -11,6 +11,8 @@ export type AdmissaoForm = FormGroup<{
   internamento: FormControl<boolean>;
   pesoEntrada: FormControl<number | null>;
   pesoAtual: FormControl<number | null>;
+  /** '' = diária padrão. */
+  planoInternacao: FormControl<string>;
 }>;
 
 /** Relatório de internamento (evolução), no formato do formulário de monitoramento. */
@@ -71,6 +73,7 @@ export function createAdmissaoForm(fb: FormBuilder, agora: string): AdmissaoForm
     internamento: fb.nonNullable.control(true, Validators.requiredTrue),
     pesoEntrada: fb.control<number | null>(null),
     pesoAtual: fb.control<number | null>(null),
+    planoInternacao: fb.nonNullable.control(''),
   });
 }
 

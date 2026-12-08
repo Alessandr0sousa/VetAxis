@@ -48,3 +48,14 @@ describe('codigoFicha', () => {
     expect(codigoFicha(FICHA.prognostico, '')).toBeNull();
   });
 });
+
+describe('diariasInternacao', () => {
+  it('conta cada período de 24h iniciado, com mínimo de 1', async () => {
+    const { diariasInternacao } = await import('./internacao-ui.utils');
+    expect(diariasInternacao('2026-03-10T08:00:00', '2026-03-10T09:00:00')).toBe(1);
+    expect(diariasInternacao('2026-03-10T08:00:00', '2026-03-11T08:00:00')).toBe(1);
+    expect(diariasInternacao('2026-03-10T08:00:00', '2026-03-11T08:01:00')).toBe(2);
+    expect(diariasInternacao('2026-03-10T08:00:00', '2026-03-12T09:00:00')).toBe(3);
+    expect(diariasInternacao('2026-03-10T08:00:00', null, new Date('2026-03-10T20:00:00'))).toBe(1);
+  });
+});
