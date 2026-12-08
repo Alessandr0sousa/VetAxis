@@ -1,153 +1,162 @@
-<div class="card form-card">
-  <div class="card-header form-card-header">
-    <h4 class="screen-title mb-0">{{ dto ? 'Editar' : 'Cadastrar' }} Pet</h4>
-    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelarPet()">
-      <i class="fa-solid fa-arrow-left me-1"></i> Voltar
-    </button>
-  </div>
-<div class="card-body">
-    <form [formGroup]="petForm" (ngSubmit)="salvarPet()" novalidate>
-      <div class="container-fluid">
-        <div class="g-2 row">
-          <!-- Nome -->
-          <div class="mb-3 col-12 col-sm-6 col-md-5 form-field">
-            <label class="form-label" for="nome">Nome</label>
-            <input id="nome" type="text" class="formControl" formControlName="nome" placeholder="Nome do animal" />
-            @if (petForm.get('nome')?.invalid && petForm.get('nome')?.touched) {
-              <div class="field-error">Nome é obrigatório.</div>
-            }
-          </div>
+<form [formGroup]="petForm" (ngSubmit)="salvarPet()" novalidate>
+  <div class="agenda-painel">
+    <header class="page-banner">
+      <div class="min-w-0">
+        <span class="rotulo">Cadastros</span>
+        <h4 class="titulo">{{ dto ? 'Editar pet' : 'Cadastrar pet' }}</h4>
+      </div>
+      <div class="acoes">
+        <button type="button" class="btn btn-claro" (click)="cancelarPet()">
+          <i class="fa-solid fa-arrow-left me-1"></i> Voltar
+        </button>
+      </div>
+    </header>
 
-          <!-- Cliente Responsável -->
-          <div class="mb-3 col-12 col-sm-6 col-md-4 form-field">
-            <label class="form-label" for="responsavel">Responsável</label>
-            <input
-              id="responsavel"
-              class="formControl"
-              type="text"
-              list="responsavelOptions"
-              formControlName="clienteNome"
-              placeholder="Selecione o tutor"
-              (change)="onClienteSelecionado($event)"
-            />
-            <datalist id="responsavelOptions">
-              @for (c of clientes(); track c.id) {
-              <option [value]="c.nome"></option>
-              }
-            </datalist>
-            @if (petForm.get('clienteNome')?.invalid && petForm.get('clienteNome')?.touched) {
-              <div class="field-error">Responsável é obrigatório.</div>
-            }
-          </div>
-
-          <!-- Sexo -->
-          <div class="mb-3 col-6 col-md-3 form-field">
-            <label class="form-label" for="sexo">Sexo</label>
-            <input id="sexo" class="formControl" list="sexoOptions" formControlName="sexo" placeholder="Selecione" />
-            <datalist id="sexoOptions">
-              <option value="Macho"></option>
-              <option value="Fêmea"></option>
-            </datalist>
-            @if (petForm.get('sexo')?.invalid && petForm.get('sexo')?.touched) {
-              <div class="field-error">Sexo é obrigatório.</div>
-            }
-          </div>
-
-          <!-- Nascimento -->
-          <div class="mb-3 col-6 col-md-3 form-field">
-            <label class="form-label" for="nascimento">Nascimento</label>
-            <input id="nascimento" type="date" class="formControl" formControlName="nascimento" />
-            @if (petForm.get('nascimento')?.invalid && petForm.get('nascimento')?.touched) {
-              <div class="field-error">Nascimento é obrigatório.</div>
-            }
-          </div>
-
-          <!-- Espécie -->
-          <div class="mb-3 col-6 col-md-3 form-field">
-            <label class="form-label" for="especie">Espécie</label>
-            <input
-              id="especie"
-              class="formControl"
-              list="especiesOptions"
-              formControlName="especie"
-              placeholder="Selecione"
-              (change)="onEspecieChange($event.target.value)"
-            />
-            <datalist id="especiesOptions">
-              @for (especie of especies; track especie) {
-              <option value="{{ especie }}"></option>
-              }
-            </datalist>
-            @if (petForm.get('especie')?.invalid && petForm.get('especie')?.touched) {
-              <div class="field-error">Espécie é obrigatória.</div>
-            }
-          </div>
-
-          <!-- Raça -->
-          <div class="mb-3 col-6 col-md-3 form-field">
-            <label class="form-label" for="raca">Raça</label>
-            <input id="raca" class="formControl" list="racasOptions" formControlName="raca" placeholder="Selecione" />
-            <datalist id="racasOptions">
-              @for (raca of racasSelecionadas(); track raca) {
-              <option [value]="raca"></option>
-              }
-            </datalist>
-          </div>
-
-          <!-- Pelagem -->
-          <div class="mb-3 col-6 col-md-3 form-field">
-            <label class="form-label" for="pelagem">Pelagem</label>
-            <input id="pelagem" class="formControl" list="corPelagemOptions" formControlName="pelagem" placeholder="Selecione" />
-            <datalist id="corPelagemOptions">
-              @for (p of pelagens; track p) {
-              <option value="{{ p }}"></option>
-              }
-            </datalist>
-          </div>
-
-          <!-- Temperamento -->
-          <div class="mb-3 col-6 col-md-3 form-field">
-            <label class="form-label" for="temperamento">Temperamento</label>
-            <input id="temperamento" class="formControl" list="temperamentoOptions" formControlName="temperamento" placeholder="Selecione" />
-            <datalist id="temperamentoOptions">
-              @for (t of temperamentos; track t) {
-              <option value="{{ t }}"></option>
-              }
-            </datalist>
-          </div>
-
-          <!-- Esterilização -->
-          <div class="form-check mb-3 col-4 col-md-2 checkbox form-field">
-            <input class="form-check-input" type="checkbox" id="esterilizacao" formControlName="esterilizacao" />
-            <label class="form-check-label" for="esterilizacao">Esterilizado</label>
-          </div>
-
-          <!-- Microchip -->
-          <div class="form-check mb-3 col-4 col-md-2 checkbox form-field">
-            <input type="checkbox" class="form-check-input" formControlName="microchip" id="microchip" />
-            <label class="form-check-label" for="microchip">Microchip</label>
-          </div>
-
-          <!-- Status -->
-          <div class="form-check mb-3 col-4 col-md-2 checkbox form-field">
-            <input type="checkbox" class="form-check-input" formControlName="status" id="status" />
-            <label class="form-check-label" for="status">Ativo</label>
-          </div>
+    <div class="agenda-conteudo">
+      <section class="painel-card">
+        <div class="row g-3">
+              <div class="col-12 col-md-5 form-field">
+                <label class="form-label" for="nome">Nome</label>
+                <input id="nome" type="text" class="formControl" formControlName="nome" placeholder="Nome do animal" />
+                @if (petForm.get('nome')?.invalid && petForm.get('nome')?.touched) {
+                  <div class="field-error">Nome é obrigatório.</div>
+                }
+              </div>
+              <div class="col-12 col-sm-6 col-md-4 form-field">
+                <label class="form-label" for="responsavel">Responsável</label>
+                <div class="campo-select">
+                  <input
+                    id="responsavel"
+                    class="formControl"
+                    type="text"
+                    list="responsavelOptions"
+                    formControlName="clienteNome"
+                    placeholder="Selecione o tutor"
+                    (change)="onClienteSelecionado($event)"
+                  />
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <datalist id="responsavelOptions">
+                  @for (c of clientes(); track c.id) {
+                  <option [value]="c.nome"></option>
+                  }
+                </datalist>
+                @if (petForm.get('clienteNome')?.invalid && petForm.get('clienteNome')?.touched) {
+                  <div class="field-error">Responsável é obrigatório.</div>
+                }
+              </div>
+              <div class="col-12 col-sm-6 col-md-3 form-field">
+                <label class="form-label" for="sexo">Sexo</label>
+                <div class="campo-select">
+                  <input id="sexo" class="formControl" list="sexoOptions" formControlName="sexo" placeholder="Selecione" />
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <datalist id="sexoOptions">
+                  <option value="Macho"></option>
+                  <option value="Fêmea"></option>
+                </datalist>
+                @if (petForm.get('sexo')?.invalid && petForm.get('sexo')?.touched) {
+                  <div class="field-error">Sexo é obrigatório.</div>
+                }
+              </div>
+              <div class="col-6 col-md-3 form-field">
+                <label class="form-label" for="nascimento">Nascimento</label>
+                <input id="nascimento" type="date" class="formControl" formControlName="nascimento" />
+                @if (petForm.get('nascimento')?.invalid && petForm.get('nascimento')?.touched) {
+                  <div class="field-error">Nascimento é obrigatório.</div>
+                }
+              </div>
+              <div class="col-6 col-md-3 form-field">
+                <label class="form-label" for="especie">Espécie</label>
+                <div class="campo-select">
+                  <input
+                    id="especie"
+                    class="formControl"
+                    list="especiesOptions"
+                    formControlName="especie"
+                    placeholder="Selecione"
+                    (change)="onEspecieChange($event.target.value)"
+                  />
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <datalist id="especiesOptions">
+                  @for (especie of especies; track especie) {
+                  <option value="{{ especie }}"></option>
+                  }
+                </datalist>
+                @if (petForm.get('especie')?.invalid && petForm.get('especie')?.touched) {
+                  <div class="field-error">Espécie é obrigatória.</div>
+                }
+              </div>
+              <div class="col-6 col-md-3 form-field">
+                <label class="form-label" for="raca">Raça</label>
+                <div class="campo-select">
+                  <input id="raca" class="formControl" list="racasOptions" formControlName="raca" placeholder="Selecione" />
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <datalist id="racasOptions">
+                  @for (raca of racasSelecionadas(); track raca) {
+                  <option [value]="raca"></option>
+                  }
+                </datalist>
+              </div>
+              <div class="col-6 col-md-3 form-field">
+                <label class="form-label" for="pelagem">Pelagem</label>
+                <div class="campo-select">
+                  <input id="pelagem" class="formControl" list="corPelagemOptions" formControlName="pelagem" placeholder="Selecione" />
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <datalist id="corPelagemOptions">
+                  @for (p of pelagens; track p) {
+                  <option value="{{ p }}"></option>
+                  }
+                </datalist>
+              </div>
+              <div class="col-12 col-md-3 form-field">
+                <label class="form-label" for="temperamento">Temperamento</label>
+                <div class="campo-select">
+                  <input id="temperamento" class="formControl" list="temperamentoOptions" formControlName="temperamento" placeholder="Selecione" />
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <datalist id="temperamentoOptions">
+                  @for (t of temperamentos; track t) {
+                  <option value="{{ t }}"></option>
+                  }
+                </datalist>
+              </div>
+            <div class="col-12 col-md-9 form-field">
+              <span class="form-label">Opções do cadastro</span>
+              <div class="opcoes-cadastro">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="esterilizacao" formControlName="esterilizacao" />
+                  <label class="form-check-label" for="esterilizacao">Esterilizado</label>
+                </div>
+                <div class="form-check">
+                  <input type="checkbox" class="form-check-input" formControlName="microchip" id="microchip" />
+                  <label class="form-check-label" for="microchip">Microchip</label>
+                </div>
+                <div class="form-check">
+                  <input type="checkbox" class="form-check-input" formControlName="status" id="status" />
+                  <label class="form-check-label" for="status">Ativo</label>
+                </div>
+              </div>
+            </div>
 
           @if (petForm.get('microchip')?.value) {
-          <div class="col-12 col-sm-6 col-md-3 mb-3 form-field">
-            <label for="chip" class="form-label">Nº do chip</label>
-            <input type="text" class="formControl" formControlName="chip" id="chip" placeholder="Número do chip" />
-          </div>
-          }
-          <div class="col-12 form-actions justify-content-end">
-            <button type="button" class="btn btn-outline-secondary" (click)="cancelarPet()">Cancelar</button>
-            <button type="submit" class="btn btn-primary">
-              <i class="fa-solid fa-floppy-disk me-1"></i> {{ dto ? 'Salvar alterações' : 'Cadastrar' }}
-            </button>
-          </div>
+            <div class="col-12 col-md-3 form-field">
+              <label for="chip" class="form-label">Nº do chip</label>
+              <input type="text" class="formControl" formControlName="chip" id="chip" placeholder="Número do chip" />
+            </div>
+            }
         </div>
-      </div>
-    </form>
+      </section>
+    </div>
+
+    <footer class="painel-rodape">
+      <button type="button" class="btn btn-outline-secondary" (click)="cancelarPet()">Cancelar</button>
+      <button type="submit" class="btn btn-primary">
+        <i class="fa-solid fa-floppy-disk me-1"></i> {{ dto ? 'Salvar alterações' : 'Cadastrar' }}
+      </button>
+    </footer>
   </div>
-</div>
+</form>

@@ -38,6 +38,8 @@ export class VeterinariosConfig implements OnInit {
   readonly mesSelecionado = signal<number | null>(null);
   readonly escalasMes = signal<EscalaVeterinariosItem[]>([]);
   readonly mostrarEscalasCarregadas = signal(false);
+  /** Dia cujos horários aparecem no painel "Editar horários". */
+  readonly diaEmEdicao = signal<number | null>(null);
 
   readonly meses = [
     { value: 1, label: 'Janeiro' },
@@ -92,6 +94,9 @@ export class VeterinariosConfig implements OnInit {
     // Adiciona todos os dias do mês
     celulas.push(...this.diasDoMes());
 
+    // Completa a última semana
+    while (celulas.length % 7 !== 0) celulas.push(null);
+
     return celulas;
   });
 
@@ -134,6 +139,8 @@ export class VeterinariosConfig implements OnInit {
     this.form.patchValue({ ano: anoAtual, mes: mesAtual, mesNome: mesLabel, clinicaId: this.userProfileService.getClinicaId() });
     this.carregarVeterinarios();
     this.carregarEscalasMes();
+    // Abre com o dia de hoje no painel de edição
+    this.toggleDia(hoje.getDate());
   }
 
   get diasForm(): FormArray {
@@ -218,6 +225,9 @@ export class VeterinariosConfig implements OnInit {
   }
 
   private carregarEscalasMes(): void {
+    // Os dias em edição são do mês anterior: descarta ao trocar de mês/ano
+    this.diasForm.clear();
+    this.diaEmEdicao.set(null);
     const ano = this.anoSelecionado();
     const mes = this.mesSelecionado();
     const clinicaId = this.userProfileService.getClinicaId();
@@ -242,13 +252,21 @@ export class VeterinariosConfig implements OnInit {
     });
   }
 
+  /**
+   * Clique num dia: o primeiro clique coloca o dia em edição (com um horário em branco);
+   * num dia já selecionado, passa a editá-lo; no dia em edição, tira-o da escala a salvar.
+   */
   toggleDia(diaNumero: number): void {
     const index = this.diasForm.controls.findIndex(
       (control) => control.get('dia')?.value === diaNumero,
     );
 
     if (index >= 0) {
-      this.diasForm.removeAt(index);
+      if (this.diaEmEdicao() !== diaNumero) {
+        this.diaEmEdicao.set(diaNumero);
+        return;
+      }
+      this.removerDia(diaNumero);
       return;
     }
 
@@ -265,7 +283,55 @@ export class VeterinariosConfig implements OnInit {
         horarios: this.fb.array([this.criarHorario()]),
       }),
     );
+    this.diaEmEdicao.set(diaNumero);
   }
+
+  /** Tira o dia da escala a salvar; o painel passa para outro dia selecionado, se houver. */
+  removerDia(diaNumero: number): void {
+    const index = this.diasForm.controls.findIndex((c) => c.get('dia')?.value === diaNumero);
+    if (index >= 0) this.diasForm.removeAt(index);
+    if (this.diaEmEdicao() === diaNumero) {
+      const ultimo = this.diasForm.controls.at(-1)?.get('dia')?.value as number | undefined;
+      this.diaEmEdicao.set(ultimo ?? null);
+    }
+  }
+
+  /** Grupo do formulário do dia em edição (painel da direita). */
+  diaEmEdicaoForm(): FormGroup | null {
+    const dia = this.diaEmEdicao();
+    const control = this.diasForm.controls.find((c) => c.get('dia')?.value === dia);
+    return (control as FormGroup | undefined) ?? null;
+  }
+
+  /** "Terça-feira, 8 de dezembro". */
+  descricaoDia(diaNumero: number): string {
+    const ano = this.anoSelecionado();
+    const mes = this.mesSelecionado();
+    if (!ano || !mes) return '';
+    const texto = new Date(ano, mes - 1, diaNumero).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+
+  dataDoDia(diaNumero: number): string {
+    const ano = this.anoSelecionado();
+    const mes = this.mesSelecionado();
+    return ano && mes ? this.formatarData(ano, mes, diaNumero) : '';
+  }
+
+  /** Sábado ou domingo. */
+  ehFimDeSemana(dia: DiaEscala): boolean {
+    return dia.diaSemana === 'Dom' || dia.diaSemana === 'Sab';
+  }
+
+  ehHoje(diaNumero: number): boolean {
+    const hoje = new Date();
+    return hoje.getFullYear() === this.anoSelecionado() && hoje.getMonth() + 1 === this.mesSelecionado() && hoje.getDate() === diaNumero;
+  }
+
+  readonly tituloMes = computed(() => {
+    const mes = this.meses.find((m) => m.value === this.mesSelecionado())?.label;
+    return mes && this.anoSelecionado() ? `${mes} de ${this.anoSelecionado()}` : '';
+  });
 
   isDiaSelecionado(diaNumero: number): boolean {
     return this.diasForm.controls.some(
@@ -343,12 +409,19 @@ export class VeterinariosConfig implements OnInit {
       return;
     }
 
-    if (this.diasForm.length === 0) {
-      this.alertService.warning('Selecione ao menos um dia para a escala.');
+    const payload = this.montarPayload();
+    const incompleto = this.diasForm.controls.some((dia) =>
+      this.getHorarios(dia as FormGroup).controls.some((h) => !h.get('horaInicio')?.value !== !h.get('horaFim')?.value),
+    );
+    if (incompleto) {
+      this.alertService.warning('Preencha o início e o fim de cada horário (ou remova o horário).');
+      return;
+    }
+    if (payload.dias.length === 0) {
+      this.alertService.warning('Informe ao menos um horário em um dia da escala.');
       return;
     }
 
-    const payload = this.montarPayload();
     this.escalaService.salvar(payload).subscribe({
       next: () => {
         this.alertService.success('Escala salva com sucesso!');
@@ -356,6 +429,7 @@ export class VeterinariosConfig implements OnInit {
         while (this.diasForm.length > 0) {
           this.diasForm.removeAt(0);
         }
+        this.diaEmEdicao.set(null);
         // Recarregar escalas do veterinário e período selecionado
         this.mostrarEscalasCarregadas.set(true);
         this.carregarEscalasMes();
@@ -375,16 +449,19 @@ export class VeterinariosConfig implements OnInit {
     const { ano, mes, veterinarioId } = this.form.value;
     const clinicaId = this.userProfileService.getClinicaId();
     const dias = this.diasForm.controls.map((control) => {
-      const horarios = this.getHorarios(control as FormGroup).controls.map((h) => ({
-        horaInicio: h.get('horaInicio')?.value,
-        horaFim: h.get('horaFim')?.value,
-      }));
+      // Linhas em branco (início e fim vazios) são ignoradas
+      const horarios = this.getHorarios(control as FormGroup)
+        .controls.map((h) => ({
+          horaInicio: h.get('horaInicio')?.value as string,
+          horaFim: h.get('horaFim')?.value as string,
+        }))
+        .filter((h) => h.horaInicio && h.horaFim);
 
       return {
-        dia: control.get('dia')?.value,
+        dia: control.get('dia')?.value as number,
         horarios,
       };
-    });
+    }).filter((d) => d.horarios.length > 0);
 
     return {
       mes,
@@ -397,8 +474,8 @@ export class VeterinariosConfig implements OnInit {
 
   private criarHorario(): FormGroup {
     return this.fb.group({
-      horaInicio: ['', Validators.required],
-      horaFim: ['', Validators.required],
+      horaInicio: [''],
+      horaFim: [''],
     });
   }
 

@@ -1,16 +1,26 @@
-<div class="card form-card">
-  <div class="card-header form-card-header">
-    <h4 class="screen-title mb-0">{{ dto ? 'Editar' : 'Cadastrar' }} serviço</h4>
-    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelarForm()">
-      <i class="fa-solid fa-arrow-left me-1"></i> Voltar
-    </button>
-  </div>
-  <div class="card-body">
-    <form [formGroup]="form" (ngSubmit)="salvarForm()" class="p-3" novalidate>
-      <div class="container-fluid">
-        <div class="row g-1">
-          <!-- Nome -->
-          <div class="mb-3 col-12 col-md-5 form-field">
+<form [formGroup]="form" (ngSubmit)="salvarForm()" novalidate>
+  <div class="agenda-painel">
+    <header class="page-banner">
+      <div class="min-w-0">
+        <span class="rotulo">Cadastros</span>
+        <h4 class="titulo">{{ dto ? 'Editar serviço' : 'Cadastrar serviço' }}</h4>
+        <p class="subtitulo">Preencha os dados do serviço e adicione os itens de estoque utilizados.</p>
+      </div>
+      <div class="acoes">
+        <button type="button" class="btn btn-claro" (click)="cancelarForm()">
+          <i class="fa-solid fa-arrow-left me-1"></i> Voltar
+        </button>
+      </div>
+    </header>
+
+    <div class="agenda-conteudo painel-form-grid">
+      <section class="painel-card">
+        <header>
+          <h5>Dados do serviço</h5>
+          <small>Identificação, categoria e preço de venda.</small>
+        </header>
+        <div class="row g-3">
+          <div class="col-12 form-field">
             <label for="nome" class="form-label">Nome</label>
             <input
               id="nome"
@@ -24,10 +34,9 @@
               <div class="field-error">Nome é obrigatório (mínimo 2 caracteres).</div>
             }
           </div>
-
-          <!-- Categoria: escolhe uma existente ou digita uma nova -->
-          <div class="mb-3 col-12 col-sm-6 col-md-3 form-field">
+          <div class="col-8 form-field">
             <label for="categoria" class="form-label">Categoria</label>
+            <div class="campo-select">
             <input
               id="categoria"
               type="text"
@@ -38,6 +47,8 @@
               maxlength="100"
               autocomplete="off"
             />
+              <i class="fa-solid fa-chevron-down"></i>
+            </div>
             <datalist id="categorias-servico">
               @for (c of categorias(); track c) {
                 <option [value]="c"></option>
@@ -47,38 +58,14 @@
               <div class="field-error">Informe a categoria (mínimo 2 caracteres).</div>
             }
           </div>
-
-          <!-- Preço -->
-          <div class="mb-3 col-6 col-sm-3 col-md-2 form-field">
+          <div class="col-4 form-field">
             <label for="preco" class="form-label">Preço (R$)</label>
-            <input
-              id="preco"
-              type="number"
-              class="formControl"
-              formControlName="preco"
-              placeholder="0,00"
-              min="0"
-              step="0.01"
-            />
+            <input id="preco" campoMoeda class="formControl" formControlName="preco" />
             @if (invalido('preco')) {
               <div class="field-error">Informe um preço maior ou igual a zero.</div>
             }
           </div>
-
-          <!-- Ativo -->
-          <div class="form-check form-switch mb-3 col-6 col-sm-3 col-md-2 check">
-            <label class="form-label" for="ativo">Ativo</label>
-            <input
-              class="form-check-input formControl"
-              type="checkbox"
-              role="switch"
-              id="ativo"
-              formControlName="ativo"
-            />
-          </div>
-
-          <!-- Descrição -->
-          <div class="mb-3 col-12 form-field">
+          <div class="col-12 form-field">
             <label for="descricao" class="form-label">Descrição</label>
             <textarea
               id="descricao"
@@ -89,22 +76,24 @@
               placeholder="Detalhes do serviço (opcional)"
             ></textarea>
           </div>
+        </div>
+      </section>
 
-          <!-- Itens do estoque: formam o custo do serviço -->
-          <div class="col-12 mb-3">
-            <fieldset class="itens-servico">
-              <legend>
-                <i class="fa-solid fa-boxes-stacked me-1"></i> Itens do estoque
-                <small class="text-muted">— quantidade na unidade de uso; o custo usa o preço de custo do item</small>
-              </legend>
+      <!-- Itens do estoque: formam o custo do serviço -->
+      <section class="painel-card">
+        <header>
+          <h5>Itens do estoque</h5>
+          <small>Informe a quantidade na unidade de uso. O cálculo usa o preço de custo do item.</small>
+        </header>
 
-              @if (linhas().length) {
-                <div class="item-linha item-cabecalho" aria-hidden="true">
-                  <span>Item</span><span>Qtd.</span><span>Un.</span>
-                  <span class="text-end">Custo un.</span><span class="text-end">Subtotal</span><span></span>
-                </div>
-              }
-
+        <div class="itens-caixa">
+          @if (linhas().length) {
+            <div class="item-linha item-cabecalho" aria-hidden="true">
+              <span>Qtd.</span><span>Un.</span><span class="text-end">Custo un.</span><span class="text-end">Subtotal</span><span></span>
+            </div>
+          } @else {
+            <p class="itens-vazio">Nenhum item do estoque neste serviço.</p>
+          }
               @for (linha of linhas(); track $index; let i = $index) {
                 <div class="item-linha">
                   <select
@@ -158,31 +147,29 @@
                     <i class="fa-solid fa-trash"></i>
                   </button>
                 </div>
-              } @empty {
-                <p class="text-muted small mb-2">Nenhum item do estoque neste serviço.</p>
               }
 
-              <div class="itens-rodape">
-                <button type="button" class="btn btn-sm btn-outline-primary" (click)="adicionarItem()">
-                  <i class="fa-solid fa-plus me-1"></i> Adicionar item do estoque
-                </button>
-                <div class="totais">
-                  <span>Custo: <strong>{{ moeda(custoTotal()) }}</strong></span>
-                  <span>Preço: <strong>{{ moeda(preco()) }}</strong></span>
-                  <span [class.negativa]="margem() < 0">Margem: <strong>{{ moeda(margem()) }}</strong></span>
-                </div>
-              </div>
-            </fieldset>
-          </div>
-
-          <div class="col-12 form-actions justify-content-end">
-            <button type="button" class="btn btn-outline-secondary" (click)="cancelarForm()">Cancelar</button>
-            <button type="submit" class="btn btn-primary">
-              <i class="fa-solid fa-floppy-disk me-1"></i> {{ dto ? 'Salvar alterações' : 'Cadastrar' }}
-            </button>
-          </div>
+          <button type="button" class="btn btn-sm btn-adicionar" (click)="adicionarItem()">
+            <i class="fa-solid fa-plus me-1"></i> Adicionar item do estoque
+          </button>
         </div>
+
+        <h6 class="resumo-titulo">Resumo de custos</h6>
+        <div class="resumo-custos">
+          <div><span>Custo</span><strong>{{ moeda(custoTotal()) }}</strong></div>
+          <div><span>Preço</span><strong>{{ moeda(preco()) }}</strong></div>
+          <div class="margem" [class.negativa]="margem() < 0"><span>Margem</span><strong>{{ moeda(margem()) }}</strong></div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="painel-rodape">
+      <div class="form-check form-switch situacao-switch me-auto">
+        <input class="form-check-input" type="checkbox" role="switch" id="ativo" formControlName="ativo" />
+        <label class="form-check-label" for="ativo">Ativo</label>
       </div>
-    </form>
+      <button type="button" class="btn btn-outline-secondary" (click)="cancelarForm()">Cancelar</button>
+      <button type="submit" class="btn btn-primary">{{ dto ? 'Salvar alterações' : 'Cadastrar' }}</button>
+    </footer>
   </div>
-</div>
+</form>

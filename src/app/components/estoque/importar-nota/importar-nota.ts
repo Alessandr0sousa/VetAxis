@@ -22,12 +22,6 @@ interface Linha {
   novoItem: NovoItemNota;
 }
 
-const ROTULO_ORIGEM: Record<string, string> = {
-  FORNECEDOR: 'Ligado numa nota anterior deste fornecedor',
-  CODIGO_BARRAS: 'Mesmo código de barras',
-  NOME: 'Mesmo nome',
-};
-
 /**
  * Importação de NF-e: o usuário escolhe o XML, confere a ligação de cada produto com o estoque
  * (ou cria o item, ou ignora), ajusta a conversão de unidade e, se quiser, gera a despesa.
@@ -48,7 +42,6 @@ export class ImportarNota {
   readonly importado = output<void>();
 
   readonly unidades = UNIDADES_ESTOQUE;
-  readonly rotuloOrigem = ROTULO_ORIGEM;
 
   readonly lendo = signal(false);
   readonly importando = signal(false);
@@ -100,16 +93,15 @@ export class ImportarNota {
     arquivo.text().then((conteudo) => this.ler(conteudo));
   }
 
-  private ler(conteudo: string): void {
+  private ler(conteudo: string, resultado: ResultadoImportacaoNota | null = null): void {
     this.lendo.set(true);
-    this.nota.set(null);
-    this.resultado.set(null);
+    this.resultado.set(resultado);
     this.estoque.lerNotaFiscal(conteudo).subscribe({
       next: (nota) => {
         this.xml.set(conteudo);
         this.nota.set(nota);
-        this.gerarDespesa.set(nota.financeiroDisponivel);
-        this.categoriaDespesa.set(nota.categoriaDespesa);
+        this.gerarDespesa.set(nota.jaImportada ? nota.despesasGeradas.length > 0 : nota.financeiroDisponivel);
+        this.categoriaDespesa.set(nota.despesasGeradas[0]?.categoria ?? nota.categoriaDespesa);
         this.linhas.set(
           nota.produtos.map((p) => ({
             produto: p,
@@ -201,15 +193,57 @@ export class ImportarNota {
       .subscribe({
         next: (res) => {
           this.importando.set(false);
-          this.resultado.set(res);
           this.alert.success(`NF-e ${res.numero} importada: ${res.entradas.length} item(ns) no estoque.`);
           this.importado.emit();
+          // Mostra a nota já importada (consulta), com o resumo das entradas
+          this.ler(this.xml(), res);
         },
         error: (err) => {
           this.importando.set(false);
           this.alert.error(err?.error?.message ?? 'Não foi possível importar a nota fiscal.');
         },
       });
+  }
+
+  /** Vencimentos e valores da despesa: os gerados (nota importada), as parcelas ou o total na emissão. */
+  readonly vencimentos = computed(() => {
+    const n = this.nota();
+    if (!n) return [];
+    if (n.jaImportada) return n.despesasGeradas.map((d) => ({ vencimento: d.vencimento, valor: d.valor }));
+    if (n.parcelas.length) return n.parcelas.map((p) => ({ vencimento: p.vencimento, valor: p.valor }));
+    return [{ vencimento: n.dataEmissao, valor: n.valorTotal }];
+  });
+
+  /** "2026-12-08 00:27" → "08/12/2026 às 00:27". */
+  dataHoraBR(valor: string | null | undefined): string {
+    if (!valor) return '-';
+    const [data, hora] = valor.split(' ');
+    return hora ? `${this.dataBR(data)} às ${hora}` : this.dataBR(data);
+  }
+
+  /** Texto da origem da ligação, para o bloco do item. */
+  explicacao(l: Linha): string {
+    if (l.acao === 'IGNORAR') return 'Este produto não entra no estoque.';
+    if (l.acao === 'CRIAR') return 'Será cadastrado como item novo do estoque.';
+    const origem = l.produto.sugestao.origem;
+    if (origem && l.itemId === l.produto.sugestao.itemId) {
+      return origem === 'FORNECEDOR'
+        ? 'Vinculado em uma nota anterior deste fornecedor.'
+        : origem === 'CODIGO_BARRAS'
+          ? 'Encontrado pelo código de barras.'
+          : 'Encontrado pelo nome.';
+    }
+    return 'Escolhido manualmente.';
+  }
+
+  tituloItem(l: Linha): string {
+    return l.acao === 'VINCULAR' ? 'Item vinculado no estoque' : l.acao === 'CRIAR' ? 'Item novo no estoque' : 'Sem entrada no estoque';
+  }
+
+  nomeItem(l: Linha): string {
+    if (l.acao === 'CRIAR') return `${l.novoItem.nome} (${l.novoItem.unidade || 'UN'})`;
+    const item = this.item(l.itemId) ?? l.produto.sugestao.item;
+    return item ? `${item.nome} (${item.unidade})` : '—';
   }
 
   reais(v: number | null | undefined): string {
@@ -226,7 +260,16 @@ export class ImportarNota {
     return v.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
   }
 
-  onFechar(): void {
+  /** Volta para a escolha do arquivo. */
+  outraNota(): void {
+    this.nota.set(null);
+    this.resultado.set(null);
+    this.linhas.set([]);
+    this.xml.set('');
+    this.nomeArquivo.set('');
+  }
+
+    onFechar(): void {
     this.fechar.emit();
   }
 }

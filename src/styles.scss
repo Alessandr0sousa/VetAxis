@@ -135,6 +135,334 @@ body {
   gap: 0.5rem;
 }
 
+/* Cabeçalho escuro das telas (rótulo, título, subtítulo e ações claras) */
+.page-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1.35rem 1.5rem;
+  border-radius: var(--va-radius-md);
+  background: #123b3c;
+  color: #fff;
+
+  .rotulo {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9fd3cf;
+  }
+
+  .titulo {
+    margin: 0.15rem 0 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .subtitulo {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    color: #c7e2df;
+  }
+
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .btn-claro {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    background: transparent;
+
+    &:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+  }
+
+  .navegacao {
+    display: flex;
+    gap: 0.3rem;
+
+    .btn:disabled { opacity: 1; background: rgba(255, 255, 255, 0.14); border-color: transparent; }
+  }
+
+  .btn-destaque {
+    border: 1px solid #c8eedb;
+    background: #c8eedb;
+    color: #123b3c;
+    font-weight: 600;
+
+    &:hover { background: #b2e4cb; color: #123b3c; }
+  }
+
+  .btn-branco {
+    border: 1px solid #fff;
+    background: #fff;
+    color: #123b3c;
+    font-weight: 600;
+
+    &:hover { background: #e6f2f1; color: #123b3c; }
+  }
+}
+
+/* Campo com lista de sugestões (datalist) e seta de select */
+.campo-select {
+  position: relative;
+
+  i {
+    position: absolute;
+    right: 0.8rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.7rem;
+    color: var(--va-text-muted);
+    pointer-events: none;
+  }
+
+  input { padding-right: 2rem; }
+  input::-webkit-calendar-picker-indicator { opacity: 0; }
+
+  &.sem-seta i { display: none; }
+}
+
+/* Painel da agenda: faixa escura em cima e conteúdo em cinza-claro */
+.agenda-painel {
+  overflow: hidden;
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-radius-md);
+  background: #f1f5f4;
+
+  .page-banner {
+    margin: 0;
+    border-radius: 0;
+    padding: 1.5rem 1.75rem;
+  }
+}
+
+.agenda-conteudo { padding: 1.25rem 1.5rem 1.5rem; }
+
+/* Formulários em painel: cards lado a lado e rodapé com as ações */
+.painel-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.painel-card {
+  padding: 1.1rem 1.25rem 1.25rem;
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-radius-md);
+  background: var(--va-surface);
+
+  > header {
+    margin: -1.1rem -1.25rem 1rem;
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--va-border);
+
+    h5 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    small { color: var(--va-text-muted); font-size: 0.78rem; }
+  }
+
+  .form-field { margin-bottom: 0; }
+}
+
+/* Título de seção dentro do card do formulário */
+.secao-form {
+  margin: 0 0 0.85rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+
+  &.divisor {
+    margin: 1.25rem -1.25rem 0.85rem;
+    padding: 1rem 1.25rem 0;
+    border-top: 1px solid var(--va-border);
+  }
+}
+
+/* Interruptor em quadro (ex.: "Ativo" no rodapé do formulário) */
+.situacao-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.35rem 0.85rem 0.35rem 2.9rem;
+  border: 1px solid var(--va-border);
+  border-radius: 8px;
+  background: var(--va-surface-soft);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.painel-rodape {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  border-top: 1px solid var(--va-border);
+  background: var(--va-surface);
+}
+
+/* Abas em pílula (ex.: Faturamento › A faturar / Contas) */
+.abas-painel {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--va-border);
+    border-radius: 8px;
+    background: var(--va-surface);
+    color: var(--va-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    &.ativa { border-color: #1f5f4f; background: #1f5f4f; color: #fff; }
+  }
+
+  .contagem {
+    min-width: 1.3rem;
+    padding: 0 0.35rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #1f5f4f;
+    font-size: 0.72rem;
+    text-align: center;
+  }
+}
+
+/* Linha de filtros no topo de um card */
+.filtros-painel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--va-surface);
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--va-text-muted);
+  }
+
+  .formControl { width: auto; }
+  .busca { flex: 1; min-width: 220px; }
+}
+
+.btn-filtro {
+  border: 1px solid var(--va-border);
+  background: var(--va-surface);
+  color: var(--va-text);
+  font-weight: 600;
+
+  &:hover { border-color: #86c5ad; }
+}
+
+.btn-quadrado {
+  min-width: 32px;
+  height: 32px;
+  border: 1px solid var(--va-border);
+  border-radius: 6px;
+  background: var(--va-surface);
+  color: var(--va-text-muted);
+
+  &:hover { border-color: #86c5ad; color: #1f5f4f; }
+  &.perigo { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+}
+
+.total-pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--va-border);
+  border-radius: 8px;
+  background: var(--va-surface-soft);
+  font-size: 0.8rem;
+  color: var(--va-text-muted);
+
+  strong { font-size: 1rem; color: #1f5f4f; }
+}
+
+/* Tabela com cabeçalho em caixa alta sobre fundo cinza */
+.tabela-painel {
+  thead th {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+    background: var(--va-surface-soft);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--va-text-muted);
+    white-space: nowrap;
+  }
+
+  th:first-child, td:first-child { padding-left: 1rem; }
+  th:last-child, td:last-child { padding-right: 1rem; }
+}
+
+.caixa-alta { text-transform: uppercase; font-size: 0.82rem; }
+
+.cabecalho-card {
+  padding: 0.8rem 1rem;
+  background: var(--va-surface);
+}
+
+/* Cabeçalho escuro de diálogo (rótulo + título + fechar) */
+.modal-header.modal-escuro,
+.internacao-dialog-overlay .modal-header.modal-escuro {
+  border-bottom: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: #123b3c;
+  color: #fff;
+
+  .rotulo {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9fd3cf;
+  }
+
+  .modal-title { margin: 0.1rem 0 0; font-size: 1.35rem; font-weight: 700; color: #fff; }
+}
+
+.btn-fechar {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+
+  &:hover { background: rgba(255, 255, 255, 0.12); }
+}
+
+/* Checkbox em quadro (ex.: "Já está paga") */
+.check-quadro {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem 0.45rem 2.2rem;
+  border: 1px solid var(--va-border);
+  border-radius: 8px;
+}
+
 /* Estado vazio / carregando */
 .empty-state {
   display: flex;
@@ -172,6 +500,7 @@ td.empty-state {
 .status-realizado,
 .status-concluido,
 .status-concluida { --va-status-color: #6366f1; --va-status-bg: #e0e7ff; --va-status-fg: #3730a3; }
+.status-aplicada { --va-status-color: #10b981; --va-status-bg: #d1fae5; --va-status-fg: #065f46; }
 .status-cancelado,
 .status-cancelada { --va-status-color: #ef4444; --va-status-bg: #fee2e2; --va-status-fg: #991b1b; }
 
@@ -283,6 +612,21 @@ textarea {
   font-size: 0.92rem;
   border-radius: var(--va-radius-sm);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* O `background` acima apaga a seta que o Bootstrap desenha no .form-select (appearance: none). */
+.form-select {
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 14px 10px;
+}
+
+/* Campos de valor em reais (diretiva campoMoeda): números alinhados à direita. */
+input[campomoeda] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .formControl:focus,
@@ -803,6 +1147,142 @@ form .field > .form-label {
     gap: 0.5rem;
     flex-wrap: wrap;
   }
+}
+
+// ── Internações: painel (faixa escura + cards de lista e detalhe) ──
+.internacoes-page .agenda-painel {
+  .internacoes-sidebar,
+  .internacoes-detail {
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--va-border);
+    border-radius: var(--va-radius-md);
+  }
+
+  .card-block {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 1rem 1.1rem;
+  }
+
+  // Lista à esquerda: filtros, contagem, pacientes e paginação
+  app-internacao-sidebar-filters { display: contents; }
+  .sidebar-titulo { margin: 0 0 0.85rem; font-size: 1.05rem; font-weight: 700; }
+  .list-header { order: 1; padding: 0.75rem 1.1rem 0.5rem; border-top: 1px solid var(--va-border); }
+  .resultados { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #64748b; }
+  app-internacao-patient-list { order: 2; padding: 0 1.1rem 1rem; }
+  .pagination-row { order: 3; padding: 0.6rem 1.1rem; border-top: 1px solid var(--va-border); background: var(--va-surface-soft); }
+  .pagination-row .btn { border-color: transparent; background: #fff; }
+
+  .internacao-card {
+    border: 1px solid var(--va-border);
+
+    &:hover { border-color: #86c5ad; box-shadow: none; }
+    &.selected { border-color: #5fae8f; background: #eef7f3; box-shadow: none; }
+
+    .card-meta span:first-child { text-transform: uppercase; }
+  }
+
+  // Detalhe à direita
+  .detail-header {
+    padding-bottom: 0.5rem;
+    h2 { font-size: 1.5rem; }
+    .vet { text-transform: uppercase; }
+  }
+
+  .tabs-row { padding-top: 0.25rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--va-border); }
+
+  .tab-btn {
+    border-radius: 6px;
+    background: #fff;
+    font-size: 0.82rem;
+
+    &.active { background: #e3f3ec; border-color: #e3f3ec; color: #1f5f4f; font-weight: 600; }
+  }
+
+  .dados-titulo { margin: 0 0 0.9rem; font-size: 1rem; font-weight: 700; }
+
+  .field-grid {
+    row-gap: 0.85rem;
+
+    label { font-size: 0.7rem; margin-bottom: 0.1rem; }
+    p { font-weight: 600; }
+
+    .motivo { padding: 0.65rem 0.85rem; border-radius: 8px; background: var(--va-surface-soft); }
+    .motivo p { font-weight: 400; }
+  }
+
+  .detail-rodape { border-top: 1px solid var(--va-border); }
+
+  // Aba Evolução
+  .evolucao-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .timeline {
+    gap: 0.5rem;
+    &::before { display: none; }
+  }
+
+  .timeline-item {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2rem;
+    border: 1px solid var(--va-border);
+    border-radius: 8px;
+    background: var(--va-surface-soft);
+    text-align: left;
+
+    &:hover { border-color: #86c5ad; }
+
+    .timeline-dot { left: 0.85rem; top: 1.1rem; background: #1f5f4f; border-color: #1f5f4f; }
+
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+  }
+
+  .timeline-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+
+    strong { font-size: 0.95rem; }
+  }
+
+  .timeline-vet { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #475569; }
+  .timeline-resumo { font-size: 0.8rem; color: #64748b; }
+
+  .aviso-alta {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 0.85rem;
+
+    i { margin-top: 0.15rem; }
+    &.encerrada { border-color: #a7e3c4; background: #ecfdf5; color: #065f46; }
+  }
+
+  .evolucao-paginas {
+    margin-top: 0.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+}
+
+@media (max-width: 900px) {
+  .internacoes-page .agenda-painel .layout-grid { grid-template-columns: 1fr; }
 }
 
 // ── Modal overlay global (fora do .internacoes-page para alcançar qualquer nível do DOM) ──

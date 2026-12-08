@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PlanoConta, PlanoService } from '@features/planos';
 import { UserProfileService } from '@infrastructure/storage';
@@ -29,6 +29,9 @@ const AVISAR_VENCIMENTO_EM_DIAS = 10;
 })
 export class PlanoAviso implements OnInit {
   private readonly service = inject(PlanoService);
+
+  /** Quadro resumido (faixa escura do Dashboard): nome do plano, usuários e pets, e o alerta, se houver. */
+  readonly compacto = input(false);
 
   readonly plano = signal<PlanoConta | null>(null);
   /** Quem pode mudar de plano: o autônomo e o ADMIN da clínica. */

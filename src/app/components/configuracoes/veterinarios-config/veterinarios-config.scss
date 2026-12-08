@@ -1,168 +1,174 @@
-.calendario-container {
-  width: 100%;
+.filtros-escala {
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
 }
 
-.calendario-header {
+.escala-layout {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .escala-layout { grid-template-columns: 1fr; }
+}
+
+.calendario-card { padding: 1rem 1.25rem 1.25rem; }
+
+.calendario-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+
+  h5 { margin: 0; font-size: 1.05rem; font-weight: 700; }
 }
 
-.dia-semana-header {
-  text-align: center;
+.legenda {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #e3f3ec;
+  color: #1f5f4f;
+  font-size: 0.72rem;
   font-weight: 600;
-  font-size: 0.875rem;
-  color: #495057;
-  padding: 0.5rem;
-  background: #f8f9fa;
-  border-radius: 4px;
-  text-transform: uppercase;
+
+  i { width: 8px; height: 8px; border-radius: 2px; background: #5fae8f; }
 }
 
+.calendario-header,
 .calendario-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.5rem;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.calendario-header { margin-bottom: 0.4rem; }
+
+.dia-semana-header {
+  padding: 0.35rem;
+  border-radius: 6px;
+  background: var(--va-surface-soft);
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--va-text-muted);
 }
 
 .dia-card {
-  min-height: 120px;
-  background: #f8f9fa;
-  border: 1px solid #dee2e6;
-  border-radius: 8px;
-  padding: 0.5rem;
   display: flex;
   flex-direction: column;
+  gap: 0.25rem;
+  min-height: 92px;
+  padding: 0.45rem;
+  border: 1px solid var(--va-border);
+  border-radius: 8px;
+  background: var(--va-surface);
+  text-align: left;
   cursor: pointer;
-  transition: all 0.2s ease;
-}
+  transition: border-color 0.15s, box-shadow 0.15s;
 
-.dia-vazio {
-  background: transparent;
-  border: none;
-  cursor: default;
-}
+  &:hover { border-color: #5fae8f; }
+  &.fds, &.dia-vazio { background: var(--va-surface-soft); }
+  &.dia-vazio { cursor: default; }
+  &.hoje .dia-numero { color: var(--va-primary); text-decoration: underline; }
 
-.dia-card:not(.dia-vazio):hover {
-  border-color: #0d6efd;
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
+  &.dia-selecionado { border-color: #5fae8f; background: #f1f9f5; }
 
-.dia-selecionado {
-  border-color: #0d6efd;
-  background: #eef4ff;
+  &.em-edicao {
+    border: 2px solid #1f5f4f;
+    background: #e3f3ec;
+  }
 }
 
 .dia-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 0.25rem;
-  flex-shrink: 0;
+
+  i { font-size: 0.75rem; color: #1f5f4f; }
 }
 
-.dia-numero {
-  font-weight: 700;
-  font-size: 1rem;
-  line-height: 1;
-  color: #212529;
-}
-
-.dia-status {
-  font-size: 0.875rem;
-}
-
-.escala-existente {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  margin-bottom: 0.25rem;
-  font-size: 0.7rem;
-}
+.dia-numero { font-size: 0.85rem; font-weight: 700; color: var(--va-text); }
 
 .escala-item {
   display: flex;
-  justify-content: space-between;
-  gap: 0.25rem;
-  padding: 0.15rem 0.25rem;
-  background: linear-gradient(135deg, #e7f3ff 0%, #cfe8ff 100%);
+  flex-direction: column;
+  padding: 0.15rem 0.35rem;
   border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.15);
+  background: #e3f3ec;
+  font-size: 0.66rem;
+  line-height: 1.25;
+  color: #1f5f4f;
 }
 
 .escala-nome {
-  font-weight: 600;
-  color: #343a40;
   overflow: hidden;
+  font-weight: 700;
+  text-transform: uppercase;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.escala-hora {
-  color: #495057;
-  white-space: nowrap;
+.em-edicao-rotulo { font-size: 0.7rem; font-weight: 600; color: #1f5f4f; }
+
+.painel-edicao { overflow: hidden; }
+
+.painel-topo {
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--va-border);
+  background: #f1f9f5;
+
+  h5 { margin: 0.2rem 0 0; font-size: 1.05rem; font-weight: 700; }
+  small { color: var(--va-text-muted); }
 }
 
-.horarios-container {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-top: 0.25rem;
-  overflow-y: auto;
-  flex: 1;
-  max-height: 200px;
-  scrollbar-width: thin;
-  scrollbar-color: #6c757d #f8f9fa;
+.rotulo {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #1f5f4f;
 }
 
-.horarios-container::-webkit-scrollbar {
-  width: 4px;
-}
+.painel-corpo {
+  padding: 0.9rem 1.1rem 1.1rem;
 
-.horarios-container::-webkit-scrollbar-track {
-  background: #f8f9fa;
-}
-
-.horarios-container::-webkit-scrollbar-thumb {
-  background: #6c757d;
-  border-radius: 2px;
+  h6 { margin: 0 0 0.5rem; font-size: 0.85rem; font-weight: 700; }
 }
 
 .horario-item {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.6rem;
+  margin-bottom: 0.6rem;
+
+  .form-label { margin-bottom: 0.2rem; font-size: 0.78rem; }
+}
+
+.remover {
+  grid-column: 1 / -1;
+  justify-self: end;
+  padding: 0.15rem 0;
+  font-size: 0.78rem;
+  color: var(--va-text-muted);
+  text-decoration: none;
+
+  &:hover { color: #b91c1c; }
+}
+
+.painel-vazio { margin: 0 0 0.75rem; font-size: 0.82rem; color: var(--va-text-muted); }
+
+.coluna-direita {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  background: #ffffff;
-  border-radius: 4px;
-  border: 1px solid #dee2e6;
-  font-size: 0.75rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  position: sticky;
+  top: 0;
 }
-
-.horario-input {
-  flex: 1;
-  font-size: 0.75rem;
-  padding: 0.2rem 0.4rem;
-  border: 1px solid #ced4da;
-  border-radius: 3px;
-  min-width: 0;
-}
-
-.horario-item .btn {
-  padding: 0.2rem 0.4rem;
-  font-size: 0.75rem;
-  flex-shrink: 0;
-  line-height: 1;
-  background: transparent;
-  border: none;
-  color: #6c757d;
-}
-
-.horario-item .btn:hover {
-  color: #dc3545;
-  background: transparent;
-}
-

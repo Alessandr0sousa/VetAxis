@@ -1,11 +1,12 @@
 <section class="page">
-  <header class="page-header">
-    <div class="page-header-main">
-      <h4 class="screen-title">{{ titulo }}</h4>
-      <p class="page-subtitle">Escolha o veterinário, o dia disponível na escala e o horário.</p>
+  <header class="page-banner">
+    <div class="min-w-0">
+      <span class="rotulo">Agenda clínica</span>
+      <h4 class="titulo">{{ titulo }}</h4>
+      <p class="subtitulo">Escolha o veterinário, um dia disponível na escala e o horário.</p>
     </div>
-    <div class="page-header-actions">
-      <button type="button" class="btn btn-outline-secondary" (click)="cancelarAgendamento()">
+    <div class="acoes">
+      <button type="button" class="btn btn-claro" (click)="cancelarAgendamento()">
         <i class="fa-solid fa-arrow-left me-1"></i> Voltar
       </button>
     </div>
@@ -13,6 +14,10 @@
 
   <div class="agendamento-layout">
     <form class="card" [formGroup]="form" (ngSubmit)="salvarAgendamento()" novalidate>
+      <div class="form-topo">
+        <h5>{{ tituloDados }}</h5>
+        <small>* Campos obrigatórios</small>
+      </div>
       <div class="card-body">
         @if (semDadosProfissionais) {
           <div class="aviso-dados-profissionais" role="alert">
@@ -29,6 +34,7 @@
           <div class="col-12 col-md-6 form-field">
             <label for="veterinario" class="form-label">Veterinário *</label>
             <!-- O autônomo agenda sempre para si mesmo: campo somente leitura. -->
+            <div class="campo-select" [class.sem-seta]="ehAutonomo">
             <input
               id="veterinario"
               class="formControl"
@@ -39,6 +45,8 @@
               autocomplete="off"
               (change)="onChangeSelecionado($event, 'vet')"
             />
+              <i class="fa-solid fa-chevron-down"></i>
+            </div>
             <datalist id="vetOptions">
               @for (v of vets(); track v.id) {
                 <option [value]="v.nome"></option>
@@ -51,6 +59,7 @@
 
           <div class="col-12 col-md-6 form-field">
             <label for="petNome" class="form-label">Pet *</label>
+            <div class="campo-select">
             <input
               id="petNome"
               class="formControl"
@@ -60,6 +69,8 @@
               autocomplete="off"
               (change)="onChangeSelecionado($event, 'pet')"
             />
+              <i class="fa-solid fa-chevron-down"></i>
+            </div>
             <datalist id="petOptions">
               @for (p of pets(); track p.id) {
                 <option [value]="p.nome">{{ p.cliente?.nome }}</option>
@@ -70,30 +81,18 @@
             }
           </div>
 
-          <div class="col-6 col-md-4 form-field">
+          <div class="col-12 col-md-4 form-field">
             <label for="dia" class="form-label">Dia *</label>
-            <input id="dia" type="text" class="formControl" formControlName="dia" readonly placeholder="Use o calendário" />
+            <div class="campo-icone">
+              <i class="fa-regular fa-calendar"></i>
+              <input id="dia" type="text" class="formControl" formControlName="dia" readonly placeholder="Use o calendário" />
+            </div>
             @if (form.get('dia')?.invalid && form.get('dia')?.touched) {
               <div class="field-error">Selecione um dia no calendário.</div>
             }
           </div>
 
-          <div class="col-6 col-md-4 form-field">
-            <label for="peso" class="form-label">Peso (kg)</label>
-            <input id="peso" type="number" class="formControl" formControlName="peso" min="0" step="0.1" />
-            @if (form.get('peso')?.invalid && form.get('peso')?.touched) {
-              <div class="field-error">Peso deve ser um valor positivo.</div>
-            }
-          </div>
-
-          <div class="col-12 col-md-4 form-field justify-content-end">
-            <div class="form-check form-switch mt-md-4">
-              <input id="isRetorno" type="checkbox" role="switch" class="form-check-input" formControlName="isRetorno" />
-              <label for="isRetorno" class="form-check-label">Retorno</label>
-            </div>
-          </div>
-
-          <div class="col-12 form-field">
+          <div class="col-12 col-md-8 form-field">
             <span class="form-label">Horário *</span>
             @if (horariosDisponiveis().length > 0) {
               <div class="horarios" role="radiogroup" aria-label="Horários disponíveis">
@@ -113,19 +112,36 @@
               </div>
               <small class="text-muted"><span class="legenda-ocupado"></span> Ocupado</small>
             } @else if (semHorariosHoje()) {
-              <p class="text-muted small mb-0">
+              <p class="horario-dica aviso">
                 <i class="fa-solid fa-clock"></i>
                 Sem horários disponíveis hoje. Escolha outro dia no calendário.
               </p>
             } @else {
-              <p class="text-muted small mb-0">
+              <p class="horario-dica">
                 <i class="fa-solid fa-circle-info"></i>
-                Selecione um veterinário e um dia disponível no calendário para ver os horários.
+                Selecione um veterinário e um dia disponível para ver os horários.
               </p>
             }
             @if (form.get('horario')?.invalid && form.get('horario')?.touched) {
               <div class="field-error">Selecione um horário.</div>
             }
+          </div>
+
+          <div class="col-12"><hr class="divisoria" /></div>
+
+          <div class="col-6 col-md-3 form-field">
+            <label for="peso" class="form-label">Peso (kg)</label>
+            <input id="peso" type="number" class="formControl" formControlName="peso" min="0" step="0.1" />
+            @if (form.get('peso')?.invalid && form.get('peso')?.touched) {
+              <div class="field-error">Peso deve ser um valor positivo.</div>
+            }
+          </div>
+
+          <div class="col-6 col-md-3 form-field justify-content-end">
+            <div class="form-check form-switch mt-md-4">
+              <input id="isRetorno" type="checkbox" role="switch" class="form-check-input" formControlName="isRetorno" />
+              <label for="isRetorno" class="form-check-label">Retorno</label>
+            </div>
           </div>
 
           @switch (tipoAgendamento) {
@@ -304,7 +320,8 @@
 
     <aside class="agendamento-aside">
       <div class="card">
-        <div class="card-body p-2">
+        <div class="aside-topo"><h5>Calendário</h5></div>
+        <div class="card-body p-2 pt-0">
           <app-agenda-calendario
             [diasHabilitados]="diasHabilitados()"
             (diaSelecionado)="onDiaSelecionado($event)"

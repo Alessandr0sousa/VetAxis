@@ -46,3 +46,24 @@
   color: #92400e;
   font-weight: 500;
 }
+
+.plano-compacto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-width: 280px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.8rem;
+
+  strong { font-size: 0.85rem; }
+  span { color: #c7e2df; }
+  .sep { margin: 0 0.35rem; font-style: normal; }
+  small { color: #fed7aa; }
+  &.alerta { border-color: #fdba74; }
+  &[href]:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+}

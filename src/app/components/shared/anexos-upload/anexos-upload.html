@@ -1,11 +1,16 @@
 <div class="anexos-container">
   <div class="anexos-header">
-    <span class="anexos-titulo">
-      <i class="fa-solid fa-paperclip"></i>
-      Anexos @if (getTotalAnexos() > 0) {<span class="anexos-total">{{ getTotalAnexos() }}</span>}
-    </span>
+    <div>
+      <span class="anexos-titulo">
+        <i class="fa-solid fa-paperclip"></i>
+        Anexos @if (getTotalAnexos() > 0) {<span class="anexos-total">{{ getTotalAnexos() }}</span>}
+      </span>
+      @if (getTotalAnexos() === 0) {
+        <p class="anexos-vazio">Nenhum anexo. PDF, PNG ou JPG até 10 MB.</p>
+      }
+    </div>
 
-    <label class="btn btn-outline-primary btn-xs mb-0" [class.disabled]="uploading()">
+    <label class="btn btn-anexar mb-0" [class.disabled]="uploading()">
       @if (uploading()) {
         <span class="spinner-border spinner-border-sm me-1"></span> Enviando...
       } @else {
@@ -21,9 +26,7 @@
     </label>
   </div>
 
-  @if (getTotalAnexos() === 0) {
-    <p class="anexos-vazio">Nenhum anexo. PDF, PNG ou JPG até 10 MB.</p>
-  } @else {
+  @if (getTotalAnexos() > 0) {
     <ul class="anexos-lista">
       <!-- Anexos Salvos -->
       @for (anexo of anexos(); track anexo.id) {

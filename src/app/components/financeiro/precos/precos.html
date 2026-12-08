@@ -1,19 +1,20 @@
 <section class="page">
-  <header class="page-header">
-    <div class="page-header-main">
-      <h4 class="screen-title"><i class="fa-solid fa-tags" aria-hidden="true"></i> Tabela de preços</h4>
-      <p class="page-subtitle">
-        Preenche o valor ao faturar (ajustável na conta). Serviços usam o preço do catálogo.
-      </p>
+  <div class="agenda-painel">
+  <header class="page-banner">
+    <div class="min-w-0">
+      <span class="rotulo">Financeiro</span>
+      <h4 class="titulo">Tabela de preços</h4>
+      <p class="subtitulo">Preenche o valor ao faturar (ajustável na conta). Serviços usam o preço do catálogo.</p>
     </div>
-    <div class="page-header-actions">
-      <button type="button" class="btn btn-primary" [disabled]="salvando() || !alterado()" (click)="salvar()">
+    <div class="acoes">
+      <button type="button" class="btn btn-claro" [disabled]="salvando() || !alterado()" (click)="salvar()">
         @if (salvando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
         <i class="fa-solid fa-floppy-disk me-1"></i> Salvar
       </button>
     </div>
   </header>
 
+  <div class="agenda-conteudo">
   @if (carregando()) {
     <div class="empty-state">
       <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
@@ -22,17 +23,16 @@
   } @else {
     <div class="grade-precos">
       @for (t of tipos; track t.valor) {
-        <div class="card">
-          <div class="card-header"><strong>{{ t.rotulo }}</strong></div>
-          <div class="card-body">
+        <div class="cartao-preco">
+          <h5>{{ t.rotulo }}</h5>
+          <div>
             @if (padrao(t.valor); as p) {
-              <label class="linha padrao">
-                <span>{{ t.rotuloPadrao ?? 'Preço padrão' }}</span>
-                <span class="valor">
-                  R$ <input type="number" min="0" step="0.01" class="formControl" [(ngModel)]="p.valor" (ngModelChange)="mudou()" />
-                  @if (t.sufixo) { <small class="text-muted">{{ t.sufixo }}</small> }
-                </span>
-              </label>
+              <label class="padrao" [for]="'padrao-' + t.valor">{{ t.rotuloPadrao ?? 'Preço padrão' }}</label>
+              <div class="valor-grande">
+                <span>R$</span>
+                <input [id]="'padrao-' + t.valor" campoMoeda [(ngModel)]="p.valor" (ngModelChange)="mudou()" />
+                @if (t.sufixo) { <small>{{ t.sufixo }}</small> }
+              </div>
             }
             @if (t.dicaItem) {
               @for (l of itens(t.valor); track l.chave) {
@@ -52,7 +52,7 @@
                     <input class="formControl" [(ngModel)]="l.nome" (ngModelChange)="mudou()" [placeholder]="t.dicaItem" maxlength="120" />
                   }
                   <span class="valor">
-                    R$ <input type="number" min="0" step="0.01" class="formControl" [(ngModel)]="l.valor" (ngModelChange)="mudou()" />
+                    R$ <input campoMoeda class="formControl" [(ngModel)]="l.valor" (ngModelChange)="mudou()" />
                     @if (t.sufixo) { <small class="text-muted">{{ t.sufixo }}</small> }
                   </span>
                   <button type="button" class="btn btn-sm btn-link text-danger" title="Remover" (click)="remover(l)">
@@ -60,7 +60,7 @@
                   </button>
                 </div>
               }
-              <button type="button" class="btn btn-sm btn-link" (click)="adicionar(t.valor)">
+              <button type="button" class="btn btn-sm btn-filtro mt-2" (click)="adicionar(t.valor)">
                 <i class="fa-solid fa-plus me-1"></i> {{ t.rotuloItem ?? 'Preço por item' }}
               </button>
             }
@@ -69,4 +69,6 @@
       }
     </div>
   }
+  </div>
+  </div>
 </section>

@@ -48,9 +48,11 @@ export class Agenda {
       && !(s.tipo === TipoAgendamento.VACINA && !recursos.vacinas));
   });
   readonly diaSelected = signal(this.hoje());
-  readonly diaFormatado = computed(() =>
-    this.diaSelected().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }),
-  );
+  /** "Terça-feira, 08 de dezembro de 2026". */
+  readonly diaFormatado = computed(() => {
+    const texto = this.diaSelected().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  });
   readonly ehHoje = computed(() => this.diaSelected().getTime() === this.hoje().getTime());
 
   readonly carregando = signal(false);

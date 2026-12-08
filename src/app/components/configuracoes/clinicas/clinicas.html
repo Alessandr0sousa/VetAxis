@@ -1,87 +1,99 @@
 <section class="page">
   @if (formAberto()) {
-    <form class="card form-card" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
-      <div class="card-header form-card-header">
-        <h4 class="screen-title mb-0">{{ editando() ? 'Editar clínica' : 'Nova clínica' }}</h4>
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="fecharForm()">
-          <i class="fa-solid fa-arrow-left me-1"></i> Voltar
-        </button>
-      </div>
+    <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <div class="agenda-painel">
+        <header class="page-banner">
+          <div class="min-w-0">
+            <span class="rotulo">Configurações</span>
+            <h4 class="titulo">{{ editando() ? 'Editar clínica' : 'Nova clínica' }}</h4>
+            <p class="subtitulo">
+              {{ editando() ? 'Dados, endereço, situação e logo da clínica.' : 'Dados da clínica, endereço e o administrador que vai gerenciá-la.' }}
+            </p>
+          </div>
+          <div class="acoes">
+            <button type="button" class="btn btn-claro" (click)="fecharForm()">
+              <i class="fa-solid fa-arrow-left me-1"></i> Voltar
+            </button>
+          </div>
+        </header>
 
-      <div class="card-body">
-        <h6 class="secao">Dados da clínica</h6>
-        <div class="row">
-          <div class="col-12 col-md-6 form-field">
-            <label for="nome" class="form-label">Nome *</label>
-            <input id="nome" class="formControl" formControlName="nome" maxlength="200" />
-            @if (erro('nome'); as msg) { <div class="field-error">{{ msg }}</div> }
-          </div>
-          <div class="col-12 col-md-6 form-field">
-            <label for="cnpj" class="form-label">CNPJ *</label>
-            <input id="cnpj" class="formControl" formControlName="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" (input)="mascararCnpj()" />
-            @if (erro('cnpj'); as msg) { <div class="field-error">{{ msg }}</div> }
-          </div>
-          <div class="col-12 col-md-6 form-field">
-            <label for="telefone" class="form-label">Telefone</label>
-            <input id="telefone" class="formControl" formControlName="telefone" inputmode="tel" placeholder="(00) 00000-0000" (input)="mascararTelefone()" />
-            @if (erro('telefone'); as msg) { <div class="field-error">{{ msg }}</div> }
-          </div>
-          <div class="col-12 col-md-6 form-field">
-            <label for="email" class="form-label">E-mail</label>
-            <input id="email" type="email" class="formControl" formControlName="email" maxlength="150" />
-            @if (erro('email'); as msg) { <div class="field-error">{{ msg }}</div> }
-          </div>
-        </div>
-
-        <h6 class="secao">Endereço</h6>
-        <div class="row" formGroupName="endereco">
-          <div class="col-12 col-md-3 form-field">
-            <label for="cep" class="form-label">
-              CEP
-              @if (buscandoCep()) { <span class="spinner-border spinner-border-sm ms-1"></span> }
-            </label>
-            <input id="cep" class="formControl" formControlName="cep" inputmode="numeric" placeholder="00000-000" (input)="mascararCep()" />
-          </div>
-          <div class="col-12 col-md-7 form-field">
-            <label for="logradouro" class="form-label">Logradouro</label>
-            <input id="logradouro" class="formControl" formControlName="logradouro" />
-          </div>
-          <div class="col-12 col-md-2 form-field">
-            <label for="numero" class="form-label">Número</label>
-            <input id="numero" class="formControl" formControlName="numero" />
-          </div>
-          <div class="col-12 col-md-5 form-field">
-            <label for="bairro" class="form-label">Bairro</label>
-            <input id="bairro" class="formControl" formControlName="bairro" />
-          </div>
-          <div class="col-12 col-md-5 form-field">
-            <label for="cidade" class="form-label">Cidade</label>
-            <input id="cidade" class="formControl" formControlName="cidade" />
-          </div>
-          <div class="col-12 col-md-2 form-field">
-            <label for="uf" class="form-label">UF</label>
-            <select id="uf" class="form-select" formControlName="uf">
-              <option value="">—</option>
-              @for (uf of ufs; track uf) { <option [value]="uf">{{ uf }}</option> }
-            </select>
-          </div>
-        </div>
-
-        @if (editando(); as clinica) {
-          <h6 class="secao">Situação e logo</h6>
-          <div class="row align-items-center">
-            <div class="col-12 col-md-6 form-field">
-              <div class="form-check form-switch">
-                <input id="ativo" type="checkbox" role="switch" class="form-check-input" formControlName="ativo" />
-                <label for="ativo" class="form-check-label">
-                  Clínica ativa <small class="text-muted">(se inativa, os usuários não entram)</small>
-                </label>
+        <div class="agenda-conteudo">
+          <div class="painel-form-grid">
+            <section class="painel-card">
+              <header>
+                <h5>Dados da clínica</h5>
+                <small>Identificação e contato.</small>
+              </header>
+              <div class="row g-3">
+                <div class="col-12 form-field">
+                  <label for="nome" class="form-label">Nome *</label>
+                  <input id="nome" class="formControl" formControlName="nome" maxlength="200" placeholder="Digite o nome da clínica" />
+                  @if (erro('nome'); as msg) { <div class="field-error">{{ msg }}</div> }
+                </div>
+                <div class="col-12 col-sm-6 form-field">
+                  <label for="cnpj" class="form-label">CNPJ *</label>
+                  <input id="cnpj" class="formControl" formControlName="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" (input)="mascararCnpj()" />
+                  @if (erro('cnpj'); as msg) { <div class="field-error">{{ msg }}</div> }
+                </div>
+                <div class="col-12 col-sm-6 form-field">
+                  <label for="telefone" class="form-label">Telefone</label>
+                  <input id="telefone" class="formControl" formControlName="telefone" inputmode="tel" placeholder="(00) 00000-0000" (input)="mascararTelefone()" />
+                  @if (erro('telefone'); as msg) { <div class="field-error">{{ msg }}</div> }
+                </div>
+                <div class="col-12 form-field">
+                  <label for="email" class="form-label">E-mail</label>
+                  <input id="email" type="email" class="formControl" formControlName="email" maxlength="150" placeholder="contato@clinica.com.br" />
+                  @if (erro('email'); as msg) { <div class="field-error">{{ msg }}</div> }
+                </div>
               </div>
-              @if (ehPropria()) {
-                <small class="text-muted">Você não pode desativar a sua própria clínica.</small>
-              }
-            </div>
-            <div class="col-12 col-md-6 form-field">
+            </section>
+
+            <section class="painel-card">
+              <header>
+                <h5>Endereço</h5>
+                <small>Preenchido pelo CEP; confira o número.</small>
+              </header>
+              <div class="row g-3" formGroupName="endereco">
+                <div class="col-12 col-sm-4 form-field">
+                  <label for="cep" class="form-label">
+                    CEP
+                    @if (buscandoCep()) { <span class="spinner-border spinner-border-sm ms-1"></span> }
+                  </label>
+                  <input id="cep" class="formControl" formControlName="cep" inputmode="numeric" placeholder="00000-000" (input)="mascararCep()" />
+                </div>
+                <div class="col-8 col-sm-5 form-field">
+                  <label for="cidade" class="form-label">Cidade</label>
+                  <input id="cidade" class="formControl" formControlName="cidade" placeholder="Digite a cidade" />
+                </div>
+                <div class="col-4 col-sm-3 form-field">
+                  <label for="uf" class="form-label">UF</label>
+                  <select id="uf" class="form-select" formControlName="uf">
+                    <option value="">—</option>
+                    @for (uf of ufs; track uf) { <option [value]="uf">{{ uf }}</option> }
+                  </select>
+                </div>
+                <div class="col-8 col-sm-9 form-field">
+                  <label for="logradouro" class="form-label">Logradouro</label>
+                  <input id="logradouro" class="formControl" formControlName="logradouro" placeholder="Digite o logradouro" />
+                </div>
+                <div class="col-4 col-sm-3 form-field">
+                  <label for="numero" class="form-label">Número</label>
+                  <input id="numero" class="formControl" formControlName="numero" placeholder="Nº" />
+                </div>
+                <div class="col-12 form-field">
+                  <label for="bairro" class="form-label">Bairro</label>
+                  <input id="bairro" class="formControl" formControlName="bairro" placeholder="Digite o bairro" />
+                </div>
+              </div>
+            </section>
+          </div>
+
+          @if (editando(); as clinica) {
+            <section class="painel-card mt-3">
+              <header>
+                <h5>Logo</h5>
+                <small>Aparece nos documentos e no topo do sistema. Imagem de até 5 MB; o envio é imediato.</small>
+              </header>
               <div class="logo-box">
                 <div class="logo-preview">
                   @if (logoUrl(); as url) {
@@ -105,42 +117,58 @@
                     </button>
                   }
                 </div>
-                <small class="text-muted">Imagem de até 5 MB. O envio é imediato.</small>
               </div>
-            </div>
-          </div>
-        } @else {
-          <h6 class="secao">Administrador da clínica</h6>
-          <p class="text-muted small mb-3">
-            Criado junto com a clínica; cuida de cadastros, agenda e escala.
-          </p>
-          <div class="row" formGroupName="admin">
-            <div class="col-12 col-md-6 form-field">
-              <label for="adminNome" class="form-label">Nome *</label>
-              <input id="adminNome" class="formControl" formControlName="nome" maxlength="200" autocomplete="off" />
-              @if (erro('admin.nome'); as msg) { <div class="field-error">{{ msg }}</div> }
-            </div>
-            <div class="col-12 col-md-6 form-field">
-              <label for="adminLogin" class="form-label">Login (e-mail) *</label>
-              <input id="adminLogin" type="email" class="formControl" formControlName="login" maxlength="100" autocomplete="off" />
-              @if (erro('admin.login'); as msg) { <div class="field-error">{{ msg }}</div> }
-            </div>
-            <div class="col-12 col-md-6 form-field">
-              <label for="adminSenha" class="form-label">Senha *</label>
-              <input id="adminSenha" type="password" class="formControl" formControlName="password" autocomplete="new-password" [placeholder]="'Mínimo de ' + senhaMin + ' caracteres'" />
-              @if (erro('admin.password'); as msg) { <div class="field-error">{{ msg }}</div> }
-            </div>
-            <div class="col-12 col-md-6 form-field">
-              <label for="adminConfirmacao" class="form-label">Confirmar senha *</label>
-              <input id="adminConfirmacao" type="password" class="formControl" formControlName="confirmacao" autocomplete="new-password" />
-              @if (form.controls.admin.hasError('senhasDiferentes') && form.controls.admin.controls.confirmacao.touched) {
-                <div class="field-error">As senhas não coincidem.</div>
-              }
-            </div>
-          </div>
-        }
+            </section>
+          } @else {
+            <section class="painel-card mt-3" formGroupName="admin">
+              <header>
+                <h5>Administrador da clínica</h5>
+                <small>Criado junto com a clínica; cuida de cadastros, agenda e escala.</small>
+              </header>
+              <div class="row g-3">
+                <div class="col-12 col-md-6 col-xl-3 form-field">
+                  <label for="adminNome" class="form-label">Nome *</label>
+                  <input id="adminNome" class="formControl" formControlName="nome" maxlength="200" autocomplete="off" placeholder="Nome do administrador" />
+                  @if (erro('admin.nome'); as msg) { <div class="field-error">{{ msg }}</div> }
+                </div>
+                <div class="col-12 col-md-6 col-xl-3 form-field">
+                  <label for="adminLogin" class="form-label">Login (e-mail) *</label>
+                  <input id="adminLogin" type="email" class="formControl" formControlName="login" maxlength="100" autocomplete="off" placeholder="admin@clinica.com.br" />
+                  @if (erro('admin.login'); as msg) { <div class="field-error">{{ msg }}</div> }
+                </div>
+                <div class="col-12 col-md-6 col-xl-3 form-field">
+                  <label for="adminSenha" class="form-label">Senha *</label>
+                  <input id="adminSenha" type="password" class="formControl" formControlName="password" autocomplete="new-password" [placeholder]="'Mínimo de ' + senhaMin + ' caracteres'" />
+                  @if (erro('admin.password'); as msg) { <div class="field-error">{{ msg }}</div> }
+                </div>
+                <div class="col-12 col-md-6 col-xl-3 form-field">
+                  <label for="adminConfirmacao" class="form-label">Confirmar senha *</label>
+                  <input id="adminConfirmacao" type="password" class="formControl" formControlName="confirmacao" autocomplete="new-password" placeholder="Repita a senha" />
+                  @if (form.controls.admin.hasError('senhasDiferentes') && form.controls.admin.controls.confirmacao.touched) {
+                    <div class="field-error">As senhas não coincidem.</div>
+                  }
+                </div>
+              </div>
+            </section>
+          }
+        </div>
 
-        <div class="form-actions justify-content-end">
+        <footer class="painel-rodape">
+          <div class="rodape-esquerda">
+            @if (editando()) {
+              <div class="form-check form-switch situacao-switch" title="Se inativa, os usuários da clínica não entram">
+                <input id="ativo" type="checkbox" role="switch" class="form-check-input" formControlName="ativo" />
+                <label for="ativo" class="form-check-label">Ativa</label>
+              </div>
+              @if (ehPropria()) {
+                <small class="obrigatorios">Você não pode desativar a sua própria clínica.</small>
+              } @else {
+                <small class="obrigatorios">Inativa, os usuários dela não entram.</small>
+              }
+            } @else {
+              <small class="obrigatorios">* campos obrigatórios</small>
+            }
+          </div>
           <button type="button" class="btn btn-outline-secondary" (click)="fecharForm()">Cancelar</button>
           <button type="submit" class="btn btn-primary" [disabled]="salvando()">
             @if (salvando()) {
@@ -150,116 +178,124 @@
             }
             {{ editando() ? 'Salvar alterações' : 'Cadastrar clínica' }}
           </button>
-        </div>
+        </footer>
       </div>
     </form>
   } @else {
-    <header class="page-header">
-      <div class="page-header-main">
-        <h4 class="screen-title">Clínicas</h4>
-        <p class="page-subtitle">{{ totalElementos() }} clínica(s) no sistema</p>
-      </div>
-      <div class="page-header-actions">
-        <button type="button" class="btn btn-primary" (click)="nova()">
-          <i class="fa-solid fa-hospital me-1"></i> Nova clínica
-        </button>
-      </div>
-    </header>
+    <div class="agenda-painel">
+      <header class="page-banner">
+        <div class="min-w-0">
+          <span class="rotulo">Configurações</span>
+          <h4 class="titulo">Clínicas</h4>
+          <p class="subtitulo">{{ totalElementos() }} {{ totalElementos() === 1 ? 'clínica' : 'clínicas' }} no sistema</p>
+        </div>
+        <div class="acoes">
+          <button type="button" class="btn btn-destaque" (click)="nova()">
+            <i class="fa-solid fa-plus me-1"></i> Nova clínica
+          </button>
+        </div>
+      </header>
 
-    <div class="card">
-      <div class="card-header filtros">
-        <div class="search">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <input
-            type="search"
-            class="formControl"
-            placeholder="Buscar por nome ou CNPJ..."
-            aria-label="Buscar clínicas"
-            [value]="termo()"
-            (input)="onBusca($any($event.target).value)"
-          />
+      <div class="agenda-conteudo">
+        <div class="card lista-card">
+          <div class="list-toolbar">
+            <h5>Lista de clínicas</h5>
+            <div class="search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input
+                type="search"
+                class="formControl"
+                placeholder="Buscar por nome ou CNPJ..."
+                aria-label="Buscar clínicas"
+                [value]="termo()"
+                (input)="onBusca($any($event.target).value)"
+              />
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 tabela-painel">
+              <thead>
+                <tr>
+                  <th>Clínica</th>
+                  <th>CNPJ</th>
+                  <th>Telefone</th>
+                  <th>Situação</th>
+                  <th class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (carregando()) {
+                  <tr>
+                    <td colspan="5" class="empty-state">
+                      <div class="spinner-border spinner-border-sm text-secondary" role="status"></div> Carregando...
+                    </td>
+                  </tr>
+                } @else {
+                  @for (c of clinicas(); track c.id) {
+                    <tr>
+                      <td>
+                        <span class="nome">{{ c.nome }}</span>
+                        @if (ehClinicaDoUsuario(c)) { <span class="marcador">sua clínica</span> }
+                        <div class="sub">{{ c.email || 'Sem e-mail cadastrado' }}</div>
+                      </td>
+                      <td class="text-nowrap">{{ cnpj(c.cnpj) }}</td>
+                      <td class="text-nowrap" [class.text-muted]="!c.telefone">{{ telefone(c.telefone) || '—' }}</td>
+                      <td>
+                        <span class="status-chip" [class]="c.ativo ? 'status-confirmado' : 'status-cancelado'">
+                          {{ c.ativo ? 'Ativa' : 'Inativa' }}
+                        </span>
+                      </td>
+                      <td class="text-end text-nowrap">
+                        <div class="acoes-linha">
+                          <button type="button" class="btn-quadrado" title="Editar" aria-label="Editar" (click)="editar(c)">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                          </button>
+                          @if (!c.ativo) {
+                            <button type="button" class="btn-quadrado" title="Reativar" aria-label="Reativar" (click)="alterarSituacao(c, true)">
+                              <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                          }
+                          <button
+                            type="button"
+                            class="btn-quadrado perigo"
+                            [title]="ehClinicaDoUsuario(c) ? 'Você não pode excluir a sua própria clínica' : 'Excluir'"
+                            aria-label="Excluir"
+                            [disabled]="ehClinicaDoUsuario(c)"
+                            (click)="excluir(c)"
+                          >
+                            <i class="fa-regular fa-trash-can"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="5" class="empty-state">
+                        <i class="fa-regular fa-folder-open"></i> Nenhuma clínica encontrada.
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (totalPaginas() > 1) {
+            <footer class="paginacao">
+              <span class="text-muted small">Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaPagina(pagina() - 1)" [disabled]="pagina() === 0">
+                  <i class="fa-solid fa-chevron-left me-1"></i> Anterior
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1">
+                  Próxima <i class="fa-solid fa-chevron-right ms-1"></i>
+                </button>
+              </div>
+            </footer>
+          }
         </div>
       </div>
-
-      <div class="table-responsive">
-        <table class="table table-hover mb-0">
-          <thead>
-            <tr>
-              <th>Clínica</th>
-              <th>CNPJ</th>
-              <th>Telefone</th>
-              <th>Situação</th>
-              <th class="text-end">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            @if (carregando()) {
-              <tr>
-                <td colspan="5" class="empty-state">
-                  <div class="spinner-border spinner-border-sm text-secondary" role="status"></div> Carregando...
-                </td>
-              </tr>
-            } @else {
-              @for (c of clinicas(); track c.id) {
-                <tr>
-                  <td>
-                    {{ c.nome }}
-                    @if (ehClinicaDoUsuario(c)) { <span class="sua">sua clínica</span> }
-                    @if (c.email) { <div class="small text-muted">{{ c.email }}</div> }
-                  </td>
-                  <td class="text-nowrap">{{ cnpj(c.cnpj) }}</td>
-                  <td class="text-nowrap">{{ telefone(c.telefone) || '—' }}</td>
-                  <td>
-                    <span class="status-chip" [class]="c.ativo ? 'status-confirmado' : 'status-cancelado'">
-                      {{ c.ativo ? 'Ativa' : 'Inativa' }}
-                    </span>
-                  </td>
-                  <td class="text-end text-nowrap">
-                    <button type="button" class="btn btn-sm btn-icon" title="Editar" aria-label="Editar" (click)="editar(c)">
-                      <i class="fa-regular fa-pen-to-square"></i>
-                    </button>
-                    @if (!c.ativo) {
-                      <button type="button" class="btn btn-sm btn-icon" title="Reativar" aria-label="Reativar" (click)="alterarSituacao(c, true)">
-                        <i class="fa-solid fa-rotate-left"></i>
-                      </button>
-                    }
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-icon btn-icon-danger"
-                      [title]="ehClinicaDoUsuario(c) ? 'Você não pode excluir a sua própria clínica' : 'Excluir'"
-                      aria-label="Excluir"
-                      [disabled]="ehClinicaDoUsuario(c)"
-                      (click)="excluir(c)"
-                    >
-                      <i class="fa-regular fa-trash-can"></i>
-                    </button>
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="5" class="empty-state">
-                    <i class="fa-regular fa-folder-open"></i> Nenhuma clínica encontrada.
-                  </td>
-                </tr>
-              }
-            }
-          </tbody>
-        </table>
-      </div>
-
-      @if (totalPaginas() > 1) {
-        <footer class="card-footer paginacao">
-          <span class="text-muted small">Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
-          <div class="btn-group">
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaPagina(pagina() - 1)" [disabled]="pagina() === 0" title="Anterior">
-              <i class="fa-solid fa-chevron-left"></i>
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaPagina(pagina() + 1)" [disabled]="pagina() >= totalPaginas() - 1" title="Próxima">
-              <i class="fa-solid fa-chevron-right"></i>
-            </button>
-          </div>
-        </footer>
-      }
     </div>
   }
 </section>

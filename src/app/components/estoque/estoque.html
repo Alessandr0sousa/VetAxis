@@ -1,15 +1,20 @@
 <section class="page">
   @if (formAberto()) {
     <!-- ======================= Formulário do item ======================= -->
-    <form class="card form-card" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
-      <div class="card-header form-card-header">
-        <h4 class="screen-title mb-0">{{ editando() ? 'Editar ' + singular() : 'Novo ' + singular() }}</h4>
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="fecharForm()">
-          <i class="fa-solid fa-arrow-left me-1"></i> Voltar
-        </button>
-      </div>
+    <form class="agenda-painel" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <header class="page-banner">
+        <div class="min-w-0">
+          <span class="rotulo">Cadastros</span>
+          <h4 class="titulo">{{ editando() ? 'Editar ' + singular() : 'Novo ' + singular() }}</h4>
+        </div>
+        <div class="acoes">
+          <button type="button" class="btn btn-claro" (click)="fecharForm()">
+            <i class="fa-solid fa-arrow-left me-1"></i> Voltar
+          </button>
+        </div>
+      </header>
 
-      <div class="card-body">
+      <div class="form-estoque">
         <h6 class="secao">Identificação</h6>
         <div class="row">
           <div class="col-12 col-md-6 form-field">
@@ -169,12 +174,12 @@
           </div>
           <div class="col-6 col-md-2 form-field">
             <label for="precoCusto" class="form-label">Custo (R$)</label>
-            <input id="precoCusto" type="number" min="0" step="0.01" class="formControl" formControlName="precoCusto" />
+            <input id="precoCusto" campoMoeda class="formControl" formControlName="precoCusto" />
             @if (erro('precoCusto'); as msg) { <div class="field-error">{{ msg }}</div> }
           </div>
           <div class="col-6 col-md-2 form-field">
             <label for="precoVenda" class="form-label">Venda (R$)</label>
-            <input id="precoVenda" type="number" min="0" step="0.01" class="formControl" formControlName="precoVenda" />
+            <input id="precoVenda" campoMoeda class="formControl" formControlName="precoVenda" />
             @if (erro('precoVenda'); as msg) { <div class="field-error">{{ msg }}</div> }
           </div>
           <div class="col-6 col-md-3 form-field">
@@ -195,7 +200,9 @@
           </div>
         </div>
 
-        <div class="form-actions justify-content-end">
+      </div>
+
+      <footer class="painel-rodape">
           <button type="button" class="btn btn-outline-secondary" (click)="fecharForm()">Cancelar</button>
           <button type="submit" class="btn btn-primary" [disabled]="salvando()">
             @if (salvando()) {
@@ -205,25 +212,24 @@
             }
             {{ editando() ? 'Salvar alterações' : 'Cadastrar' }}
           </button>
-        </div>
-      </div>
+      </footer>
     </form>
   } @else {
     <!-- ============================== Lista ============================== -->
-    <header class="page-header">
-      <div class="page-header-main">
-        <h4 class="screen-title">{{ titulo() }}</h4>
-        <p class="page-subtitle">{{ totalElementos() }} item(ns) {{ situacao() === 'inativos' ? 'inativo(s)' : 'listado(s)' }}</p>
+    <header class="page-banner">
+      <div class="min-w-0">
+        <span class="rotulo">Gestão de estoque</span>
+        <h4 class="titulo">{{ titulo() }}</h4>
       </div>
-      <div class="page-header-actions">
-        <button type="button" class="btn btn-outline-secondary" (click)="abrirRelatorio()">
+      <div class="acoes">
+        <button type="button" class="btn btn-claro" (click)="abrirRelatorio()">
           <i class="fa-solid fa-chart-column me-1"></i> Saídas e perdas
         </button>
         @if (podeGerenciar) {
-          <button type="button" class="btn btn-outline-primary" (click)="importandoNota.set(true)">
+          <button type="button" class="btn btn-claro" (click)="importandoNota.set(true)">
             <i class="fa-solid fa-file-invoice me-1"></i> Importar NF-e
           </button>
-          <button type="button" class="btn btn-primary" (click)="novo()">
+          <button type="button" class="btn btn-branco" (click)="novo()">
             <i class="fa-solid fa-plus me-1"></i> Novo {{ singular() }}
           </button>
         }
@@ -234,97 +240,29 @@
       <section class="resumo" aria-label="Resumo do estoque">
         <button type="button" class="resumo-card" [class.ativo]="situacao() === ''" (click)="filtrarSituacao('')">
           <span class="resumo-icone azul"><i class="fa-solid fa-boxes-stacked"></i></span>
-          <span class="resumo-texto"><strong>{{ r.total }}</strong> itens cadastrados</span>
+          <span class="resumo-texto"><strong>{{ r.total }}</strong> Itens cadastrados</span>
         </button>
-        <button type="button" class="resumo-card" [class.ativo]="situacao() === 'estoqueBaixo'" (click)="filtrarSituacao('estoqueBaixo')">
+        <button type="button" class="resumo-card alerta" [class.ativo]="situacao() === 'estoqueBaixo'" [class.destaque]="r.estoqueBaixo > 0" (click)="filtrarSituacao('estoqueBaixo')">
           <span class="resumo-icone laranja"><i class="fa-solid fa-arrow-trend-down"></i></span>
-          <span class="resumo-texto"><strong>{{ r.estoqueBaixo }}</strong> com estoque baixo</span>
+          <span class="resumo-texto"><strong>{{ r.estoqueBaixo }}</strong> Com estoque baixo</span>
         </button>
         <button type="button" class="resumo-card" [class.ativo]="situacao() === 'vencendo'" (click)="filtrarSituacao('vencendo')">
           <span class="resumo-icone amarelo"><i class="fa-solid fa-hourglass-half"></i></span>
-          <span class="resumo-texto"><strong>{{ r.vencendo }}</strong> vencendo em 30 dias</span>
+          <span class="resumo-texto"><strong>{{ r.vencendo }}</strong> Vencendo em 30 dias</span>
         </button>
         <button type="button" class="resumo-card" [class.ativo]="situacao() === 'vencidos'" (click)="filtrarSituacao('vencidos')">
           <span class="resumo-icone vermelho"><i class="fa-solid fa-triangle-exclamation"></i></span>
-          <span class="resumo-texto"><strong>{{ r.vencidos }}</strong> vencidos</span>
+          <span class="resumo-texto"><strong>{{ r.vencidos }}</strong> Vencidos</span>
         </button>
-      
-  <!-- ======================= Diálogo: saídas e perdas ======================= -->
-  @if (relAberto()) {
-    <div class="internacao-dialog-overlay" (click)="fecharRelatorio()">
-      <div class="modal-dialog modal-lg modal-dialog-scrollable" (click)="$event.stopPropagation()">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Saídas e perdas — {{ titulo() }}</h5>
-            <button type="button" class="btn-close" aria-label="Fechar" (click)="fecharRelatorio()"></button>
-          </div>
-          <div class="modal-body">
-            <form class="rel-periodo" (ngSubmit)="carregarRelatorio()">
-              <label class="form-label mb-0" for="relDe">De</label>
-              <input id="relDe" type="date" class="formControl" [value]="relDe()" (change)="relDe.set($any($event.target).value)" />
-              <label class="form-label mb-0" for="relAte">até</label>
-              <input id="relAte" type="date" class="formControl" [value]="relAte()" (change)="relAte.set($any($event.target).value)" />
-              <button type="submit" class="btn btn-sm btn-primary" [disabled]="relCarregando()">
-                @if (relCarregando()) { <span class="spinner-border spinner-border-sm me-1"></span> } Filtrar
-              </button>
-            </form>
-
-            @if (relatorio(); as r) {
-              @if (r.totaisPorMotivo.length) {
-                <div class="rel-totais">
-                  @for (t of r.totaisPorMotivo; track t.motivoTipo) {
-                    <div class="rel-total" [class.perda]="ehMotivoPerda(t.motivoTipo)">
-                      <strong>{{ t.movimentacoes }}</strong>
-                      <span>{{ t.motivoDescricao }}</span>
-                      <small>{{ t.itens }} item(ns)</small>
-                    </div>
-                  }
-                </div>
-              }
-              <div class="table-responsive">
-                <table class="table table-sm mb-0">
-                  <thead>
-                    <tr>
-                      <th>Item</th>
-                      <th>Motivo</th>
-                      <th class="text-end">Quantidade</th>
-                      <th class="text-end">Lançamentos</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (l of r.itens; track l.itemId + '-' + l.motivoTipo) {
-                      <tr [class.linha-perda]="ehMotivoPerda(l.motivoTipo)">
-                        <td>{{ l.nome }}</td>
-                        <td>
-                          @if (ehMotivoPerda(l.motivoTipo)) { <i class="fa-solid fa-triangle-exclamation me-1"></i> }
-                          {{ l.motivoDescricao }}
-                        </td>
-                        <td class="text-end text-nowrap">{{ formatarNumero(l.quantidade) }} {{ l.unidade }}</td>
-                        <td class="text-end">{{ l.movimentacoes }}</td>
-                      </tr>
-                    } @empty {
-                      <tr><td colspan="4" class="empty-state">Nenhuma saída no período.</td></tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            } @else if (relCarregando()) {
-              <div class="empty-state"><div class="spinner-border spinner-border-sm text-secondary"></div> Carregando...</div>
-            }
-          </div>
-          <div class="modal-footer">
-            <small class="text-muted me-auto">Descarte, perda e vencimento aparecem destacados.</small>
-            <button type="button" class="btn btn-sm btn-primary" (click)="fecharRelatorio()">Fechar</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  }
-</section>
+      </section>
     }
 
-    <div class="card">
-      <div class="card-header filtros">
+    <div class="card lista-card">
+      <div class="lista-topo">
+        <h5>Lista de {{ titulo().toLowerCase() }}</h5>
+        <span class="contador">{{ totalElementos() }} {{ totalElementos() === 1 ? 'item' : 'itens' }}{{ situacao() === 'inativos' ? (totalElementos() === 1 ? ' inativo' : ' inativos') : '' }}</span>
+      </div>
+      <div class="filtros">
         <div class="search">
           <i class="fa-solid fa-magnifying-glass"></i>
           <input
@@ -353,10 +291,10 @@
       </div>
 
       <div class="table-responsive">
-        <table class="table table-hover mb-0">
+        <table class="table table-hover mb-0 tabela-estoque">
           <thead>
             <tr>
-              <th>Item</th>
+              <th>{{ singular() }}</th>
               <th class="text-end">Saldo</th>
               <th>Validade</th>
               <th class="text-end d-none d-lg-table-cell">Preço de venda</th>
@@ -379,14 +317,14 @@
                       @if (i.controlado) { <span class="badge-estoque roxo" title="Medicamento controlado">Controlado</span> }
                       @if (!i.ativo) { <span class="badge-estoque cinza">Inativo</span> }
                     </div>
-                    <div class="small text-muted">
+                    <div class="item-sub">
                       @if (i.codigo) { <span>{{ i.codigo }}</span> · }
                       @if (ehMedicamento() && i.principioAtivo) { <span>{{ i.principioAtivo }}{{ i.concentracao ? ' ' + i.concentracao : '' }}</span> · }
                       <span>{{ i.categoria || 'Sem categoria' }}</span>
                     </div>
                   </td>
                   <td class="text-end text-nowrap">
-                    <strong>{{ descricaoSaldo(i) }}</strong>
+                    <strong class="saldo-valor" [class.baixo]="i.estoqueBaixo">{{ descricaoSaldo(i) }}</strong>
                     @if (i.estoqueBaixo) {
                       <div><span class="badge-estoque laranja" [title]="'Mínimo: ' + formatarNumero(i.quantidadeMinima)">Estoque baixo</span></div>
                     }
@@ -400,8 +338,8 @@
                     }
                     @if (i.lote) { <div class="small text-muted">Lote {{ i.lote }}</div> }
                   </td>
-                  <td class="text-end text-nowrap d-none d-lg-table-cell">{{ formatarPreco(i.precoVenda) }}</td>
-                  <td class="text-end text-nowrap">
+                  <td class="text-end text-nowrap d-none d-lg-table-cell preco">{{ formatarPreco(i.precoVenda) }}</td>
+                  <td class="text-end text-nowrap acoes-linha">
                     @if (i.ativo) {
                       <button type="button" class="btn btn-sm btn-icon btn-icon-success" title="Entrada" aria-label="Registrar entrada" (click)="abrirMovimentacao(i, 'ENTRADA')">
                         <i class="fa-solid fa-circle-plus"></i>
@@ -458,6 +396,83 @@
           </div>
         </footer>
       }
+    </div>
+  }
+
+  <!-- ======================= Diálogo: saídas e perdas ======================= -->
+  @if (relAberto()) {
+    <div class="internacao-dialog-overlay" (click)="fecharRelatorio()">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+          <div class="modal-header modal-escuro">
+            <div class="min-w-0">
+              <span class="rotulo">Estoque</span>
+              <h5 class="modal-title">Saídas e perdas — {{ titulo() }}</h5>
+            </div>
+            <button type="button" class="btn-fechar" aria-label="Fechar" (click)="fecharRelatorio()"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="modal-body">
+            <form class="rel-periodo" (ngSubmit)="carregarRelatorio()">
+              <label class="form-label mb-0" for="relDe">De</label>
+              <input id="relDe" type="date" class="formControl" [value]="relDe()" (change)="relDe.set($any($event.target).value)" />
+              <label class="form-label mb-0" for="relAte">até</label>
+              <input id="relAte" type="date" class="formControl" [value]="relAte()" (change)="relAte.set($any($event.target).value)" />
+              <button type="submit" class="btn btn-primary" [disabled]="relCarregando()">
+                @if (relCarregando()) { <span class="spinner-border spinner-border-sm me-1"></span> } Filtrar
+              </button>
+            </form>
+
+            @if (relatorio(); as r) {
+              @if (r.totaisPorMotivo.length) {
+                <div class="rel-totais">
+                  @for (t of r.totaisPorMotivo; track t.motivoTipo) {
+                    <div class="rel-total" [class.perda]="ehMotivoPerda(t.motivoTipo)">
+                      <strong>{{ t.movimentacoes }}</strong>
+                      <div class="min-w-0">
+                        <span>{{ t.motivoDescricao }}</span>
+                        <small>{{ t.itens }} item(ns)</small>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+              <div class="table-responsive rel-tabela">
+                <table class="table tabela-painel mb-0">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Motivo</th>
+                      <th class="text-end">Quantidade</th>
+                      <th class="text-end">Lançamentos</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (l of r.itens; track l.itemId + '-' + l.motivoTipo) {
+                      <tr [class.linha-perda]="ehMotivoPerda(l.motivoTipo)">
+                        <td class="fw-semibold">{{ l.nome }}</td>
+                        <td>
+                          @if (ehMotivoPerda(l.motivoTipo)) { <i class="fa-solid fa-triangle-exclamation me-1"></i> }
+                          {{ l.motivoDescricao }}
+                        </td>
+                        <td class="text-end text-nowrap">{{ formatarNumero(l.quantidade) }} {{ l.unidade }}</td>
+                        <td class="text-end">{{ l.movimentacoes }}</td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="4" class="empty-state">Nenhuma saída no período.</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else if (relCarregando()) {
+              <div class="empty-state"><div class="spinner-border spinner-border-sm text-secondary"></div> Carregando...</div>
+            }
+          </div>
+          <div class="modal-footer">
+            <small class="text-muted me-auto">Descarte, perda e vencimento aparecem destacados.</small>
+            <button type="button" class="btn btn-primary" (click)="fecharRelatorio()">Fechar</button>
+          </div>
+        </div>
+      </div>
     </div>
   }
 

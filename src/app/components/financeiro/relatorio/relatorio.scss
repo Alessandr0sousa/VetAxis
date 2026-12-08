@@ -31,6 +31,9 @@
 
   span { font-size: 0.8rem; color: var(--va-text-muted); }
   strong { font-size: 1.3rem; }
+
+  &.destaque { border-color: #a7e3c4; background: #ecfdf5; }
+  &.destaque.negativo-bg { border-color: #fecaca; background: #fef2f2; }
   small { font-size: 0.75rem; color: var(--va-text-muted); }
 }
 
@@ -69,7 +72,7 @@
     height: 100%;
     border-radius: 999px;
 
-    &.entrada { background: #16a34a; }
+    &.entrada { background: #1f7a52; }
     &.saida { background: #dc2626; }
   }
 }

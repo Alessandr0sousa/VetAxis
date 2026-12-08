@@ -1,41 +1,13 @@
-.secao {
-  margin: 1.25rem 0 0.75rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--va-border);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--va-text-muted);
-
-  &:first-child {
-    margin-top: 0;
-  }
-}
-
-.sua {
-  margin-left: 0.4rem;
-  padding: 0.05rem 0.45rem;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 600;
-  background: var(--va-primary-soft);
-  color: var(--va-primary-strong);
-}
+/* Lista, cards e rodapé vêm de ../configuracoes.scss e das classes globais do padrão painel. */
 
 .logo-box {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.4rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-
-  small {
-    grid-column: 2;
-  }
+  gap: 1rem;
 }
 
 .logo-preview {
-  grid-row: span 2;
   width: 72px;
   height: 72px;
   display: grid;
@@ -52,8 +24,4 @@
     height: 100%;
     object-fit: contain;
   }
-}
-
-.form-actions {
-  margin-top: 1.25rem;
 }

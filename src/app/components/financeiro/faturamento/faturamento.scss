@@ -44,12 +44,45 @@
 .itens .formControl { padding: 0.25rem 0.4rem; }
 .itens .num .formControl { text-align: right; }
 
+.itens-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.5rem 0;
+
+  h6 { margin: 0; font-weight: 700; }
+}
+
+.itens-caixa {
+  overflow: hidden;
+  border: 1px solid var(--va-border);
+  border-radius: 8px;
+}
+
+.btn-remover {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.sem-preco { color: #c2410c; }
+
+.conta-rodape {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
 .totais {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: stretch;
   gap: 0.35rem;
-  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--va-border);
+  border-radius: 8px;
+  background: var(--va-surface-soft);
 
   > div, > label {
     display: flex;
@@ -57,11 +90,14 @@
     gap: 0.75rem;
     margin: 0;
 
-    span { color: var(--va-text-muted); min-width: 80px; text-align: right; }
-    .formControl { width: 120px; text-align: right; }
+    justify-content: space-between;
+    span { color: var(--va-text-muted); }
+    .formControl { width: 90px; text-align: right; }
   }
 
-  .total-final strong { font-size: 1.15rem; }
+  .total-final { padding-top: 0.4rem; border-top: 1px solid var(--va-border); }
+  .total-final span { color: var(--va-text); font-weight: 700; }
+  .total-final strong { font-size: 1.3rem; color: #1f5f4f; }
 }
 
 .recebimento {

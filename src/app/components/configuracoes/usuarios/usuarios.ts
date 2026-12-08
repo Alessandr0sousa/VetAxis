@@ -48,7 +48,8 @@ const senhasIguais: ValidatorFn = (group: AbstractControl): ValidationErrors | n
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule],
   templateUrl: './usuarios.html',
-  styleUrl: './usuarios.scss',
+  // usuarios.scss continua existindo: o Estoque reaproveita os estilos de lista dele.
+  styleUrl: '../configuracoes.scss',
 })
 export class Usuarios {
   private readonly service = inject(UsuarioService);

@@ -1,21 +1,58 @@
 .grade-precos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 1rem;
+}
+
+.cartao-preco {
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-radius-md);
+  background: var(--va-surface);
+
+  h5 { margin: 0 0 0.85rem; font-size: 1.05rem; font-weight: 700; }
+
+  .padrao {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+}
+
+/* Preço padrão: caixa cinza com "R$" à esquerda e o valor grande à direita */
+.valor-grande {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--va-border);
+  border-radius: 8px;
+  background: var(--va-surface-soft);
+
+  &:focus-within { border-color: var(--va-primary); box-shadow: 0 0 0 3px var(--va-primary-soft); }
+
+  span, small { color: var(--va-text-muted); font-size: 0.8rem; }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    text-align: right;
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
 }
 
 .linha {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  margin-top: 0.5rem;
 
   > .formControl { flex: 1; }
-
-  &.padrao {
-    justify-content: space-between;
-    font-weight: 500;
-  }
 
   .valor {
     display: inline-flex;
@@ -23,6 +60,6 @@
     gap: 0.3rem;
     color: var(--va-text-muted);
 
-    .formControl { width: 110px; text-align: right; }
+    .formControl { width: 100px; text-align: right; }
   }
 }

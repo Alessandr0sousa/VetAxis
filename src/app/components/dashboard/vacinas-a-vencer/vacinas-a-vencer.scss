@@ -28,6 +28,28 @@
 
 .atrasada { color: #b91c1c; }
 
+.contador {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--va-border);
+  border-radius: 999px;
+  background: var(--va-surface-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.btn-quadro {
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--va-border);
+  color: var(--va-text-muted);
+}
+
+.sem-vacinas {
+  font-size: 0.88rem;
+  color: var(--va-text-muted);
+
+  i { margin-right: 0.35rem; color: #15803d; }
+}
+
 .antecedencia {
   display: flex;
   flex-wrap: wrap;

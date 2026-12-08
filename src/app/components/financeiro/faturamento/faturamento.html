@@ -1,39 +1,38 @@
 <section class="page">
-  <header class="page-header">
-    <div class="page-header-main">
-      <h4 class="screen-title"><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> Faturamento</h4>
-      <p class="page-subtitle">Contas dos atendimentos e recebimentos (podem ser em partes).</p>
+ <div class="agenda-painel">
+  <header class="page-banner">
+    <div class="min-w-0">
+      <span class="rotulo">Financeiro</span>
+      <h4 class="titulo">Faturamento</h4>
+      <p class="subtitulo">Contas dos atendimentos e recebimentos (podem ser em partes).</p>
     </div>
     @if (gestor) {
-      <div class="page-header-actions">
-        <button type="button" class="btn btn-primary" (click)="novaConta()"><i class="fa-solid fa-plus me-1"></i> Nova conta</button>
+      <div class="acoes">
+        <button type="button" class="btn btn-destaque" (click)="novaConta()"><i class="fa-solid fa-plus me-1"></i> Nova conta</button>
       </div>
     }
   </header>
 
+  <div class="agenda-conteudo">
   @if (gestor) {
-    <ul class="nav nav-tabs mb-3">
-      <li class="nav-item">
-        <button type="button" class="nav-link" [class.active]="aba() === 'aFaturar'" (click)="aba.set('aFaturar')">
-          A faturar <span class="badge text-bg-secondary">{{ aFaturar().length }}</span>
-        </button>
-      </li>
-      <li class="nav-item">
-        <button type="button" class="nav-link" [class.active]="aba() === 'contas'" (click)="aba.set('contas')">Contas</button>
-      </li>
-    </ul>
+    <div class="abas-painel" role="tablist">
+      <button type="button" role="tab" [class.ativa]="aba() === 'aFaturar'" [attr.aria-selected]="aba() === 'aFaturar'" (click)="aba.set('aFaturar')">
+        A faturar <span class="contagem">{{ aFaturar().length }}</span>
+      </button>
+      <button type="button" role="tab" [class.ativa]="aba() === 'contas'" [attr.aria-selected]="aba() === 'contas'" (click)="aba.set('contas')">Contas</button>
+    </div>
   }
 
   @if (aba() === 'aFaturar') {
     <div class="card">
-      <div class="card-header filtros">
+      <div class="card-header filtros-painel">
         <label>De <input type="date" class="formControl" [ngModel]="afDe()" (ngModelChange)="afDe.set($event)" /></label>
         <label>Até <input type="date" class="formControl" [ngModel]="afAte()" (ngModelChange)="afAte.set($event)" /></label>
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="carregarAFaturar()"><i class="fa-solid fa-magnifying-glass me-1"></i> Buscar</button>
-        <span class="ms-auto total">Previsto: <strong>{{ reais(totalAFaturar()) }}</strong></span>
+        <button type="button" class="btn btn-sm btn-filtro" (click)="carregarAFaturar()"><i class="fa-solid fa-magnifying-glass me-1"></i> Buscar</button>
+        <span class="ms-auto total-pilula">Previsto <strong>{{ reais(totalAFaturar()) }}</strong></span>
       </div>
       <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 tabela-painel">
           <thead>
             <tr><th>Data</th><th>Atendimento</th><th>Pet / tutor</th><th>Veterinário</th><th>Status</th><th class="text-end">Valor previsto</th><th></th></tr>
           </thead>
@@ -44,14 +43,14 @@
               @for (a of aFaturar(); track (a.internacaoId ? 'i' + a.internacaoId : 'a' + a.agendamentoId)) {
                 <tr>
                   <td class="text-nowrap">{{ dataBR(a.dia) }} {{ a.horario }}</td>
-                  <td>{{ rotuloTipo(a.tipo) }}<div class="small text-muted">{{ a.nome }}</div></td>
-                  <td>{{ a.pet }}<div class="small text-muted">{{ a.cliente }}</div></td>
-                  <td>{{ a.veterinario }}</td>
-                  <td><span class="small">{{ rotuloStatusAtendimento(a.status) }}</span></td>
-                  <td class="text-end text-nowrap">
+                  <td><strong>{{ rotuloTipo(a.tipo) }}</strong><div class="small text-muted">{{ a.nome }}</div></td>
+                  <td><strong>{{ a.pet }}</strong><div class="small text-muted">{{ a.cliente }}</div></td>
+                  <td class="caixa-alta">{{ a.veterinario }}</td>
+                  <td><span class="status-chip" [class]="classeStatus(a.status)">{{ rotuloStatusAtendimento(a.status) }}</span></td>
+                  <td class="text-end text-nowrap fw-bold" [class.sem-preco]="a.semPreco">
                     {{ reais(a.valorPrevisto) }}
                     @if (a.semPreco) {
-                      <i class="fa-solid fa-triangle-exclamation text-warning ms-1" title="Sem preço na tabela: ajuste ao faturar"></i>
+                      <i class="fa-solid fa-triangle-exclamation ms-1" title="Sem preço na tabela: ajuste ao faturar"></i>
                     }
                   </td>
                   <td class="text-end"><button type="button" class="btn btn-sm btn-primary" (click)="faturar(a)">Faturar</button></td>
@@ -66,7 +65,7 @@
     </div>
   } @else {
     <div class="card">
-      <div class="card-header filtros">
+      <div class="card-header filtros-painel">
         <select class="formControl" [ngModel]="filtroStatus()" (ngModelChange)="filtroStatus.set($event); carregarContas()">
           <option value="ABERTA,PARCIAL">A receber</option>
           <option value="PAGA">Pagas</option>
@@ -76,10 +75,10 @@
         <input class="formControl busca" placeholder="Buscar descrição, tutor ou pet" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="carregarContas()" />
         <label>De <input type="date" class="formControl" [ngModel]="contasDe()" (ngModelChange)="contasDe.set($event)" /></label>
         <label>Até <input type="date" class="formControl" [ngModel]="contasAte()" (ngModelChange)="contasAte.set($event)" /></label>
-        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="carregarContas()"><i class="fa-solid fa-magnifying-glass me-1"></i> Buscar</button>
+        <button type="button" class="btn btn-sm btn-filtro" (click)="carregarContas()"><i class="fa-solid fa-magnifying-glass me-1"></i> Buscar</button>
       </div>
       <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 tabela-painel">
           <thead>
             <tr><th>Data</th><th>Descrição</th><th>Pet / tutor</th><th class="text-end">Total</th><th class="text-end">Recebido</th><th class="text-end">Restante</th><th>Situação</th><th></th></tr>
           </thead>
@@ -127,15 +126,20 @@
       }
     </div>
   }
+  </div>
+ </div>
 
   <!-- ======================= Diálogo: conta (nova ou edição) ======================= -->
   @if (edicao(); as e) {
     <div class="internacao-dialog-overlay">
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">{{ e.id ? 'Editar conta' : e.internacaoId ? 'Faturar internação' : e.agendamentoId ? 'Faturar atendimento' : 'Nova conta' }}</h5>
-            <button type="button" class="btn-close" aria-label="Fechar" (click)="edicao.set(null)"></button>
+          <div class="modal-header modal-escuro">
+            <div>
+              <span class="rotulo">Faturamento</span>
+              <h5 class="modal-title">{{ e.id ? 'Editar conta' : e.internacaoId ? 'Faturar internação' : e.agendamentoId ? 'Faturar atendimento' : 'Nova conta' }}</h5>
+            </div>
+            <button type="button" class="btn-fechar" aria-label="Fechar" (click)="edicao.set(null)"><i class="fa-solid fa-xmark"></i></button>
           </div>
           <div class="modal-body">
             @if (e.semPreco) {
@@ -154,35 +158,43 @@
               </div>
             </div>
 
-            <table class="table table-sm align-middle itens">
+            <div class="itens-topo">
+              <h6>Itens da conta</h6>
+              <button type="button" class="btn btn-sm btn-filtro" (click)="adicionarItem()"><i class="fa-solid fa-plus me-1"></i> Adicionar item</button>
+            </div>
+            <div class="itens-caixa">
+            <table class="table table-sm align-middle itens tabela-painel mb-0">
               <thead><tr><th>Item</th><th class="num">Qtd.</th><th class="num">Valor unit.</th><th class="num">Total</th><th class="text-center" title="Entra na base da comissão do veterinário (medicamentos e produtos ficam de fora)">Comissão</th><th></th></tr></thead>
               <tbody>
                 @for (i of e.itens; track $index) {
                   <tr>
                     <td><input class="formControl" [(ngModel)]="i.descricao" maxlength="160" /></td>
                     <td class="num"><input type="number" min="0" step="0.001" class="formControl" [(ngModel)]="i.quantidade" (ngModelChange)="atualizarEdicao()" /></td>
-                    <td class="num"><input type="number" min="0" step="0.01" class="formControl" [(ngModel)]="i.valorUnitario" (ngModelChange)="atualizarEdicao()" /></td>
+                    <td class="num"><input campoMoeda class="formControl" [(ngModel)]="i.valorUnitario" (ngModelChange)="atualizarEdicao()" /></td>
                     <td class="num text-nowrap">{{ reais(totalItem(i)) }}</td>
                     <td class="text-center"><input type="checkbox" class="form-check-input" [(ngModel)]="i.comissionavel" title="Entra na base da comissão" /></td>
-                    <td><button type="button" class="btn btn-sm btn-link text-danger" title="Remover" (click)="removerItem(i)"><i class="fa-solid fa-trash"></i></button></td>
+                    <td><button type="button" class="btn btn-sm btn-remover" title="Remover" (click)="removerItem(i)"><i class="fa-regular fa-trash-can"></i></button></td>
                   </tr>
                 }
               </tbody>
             </table>
-            <button type="button" class="btn btn-sm btn-link" (click)="adicionarItem()"><i class="fa-solid fa-plus me-1"></i> Item</button>
+            </div>
 
+            <div class="conta-rodape">
+            <div class="obs">
+              <label class="form-label">Observações</label>
+              <textarea class="formControl" rows="4" [(ngModel)]="e.observacoes" maxlength="2000"></textarea>
+            </div>
             <div class="totais">
               <div><span>Subtotal</span><strong>{{ reais(subtotalEdicao()) }}</strong></div>
-              <label><span>Desconto</span><input type="number" min="0" step="0.01" class="formControl" [(ngModel)]="e.desconto" (ngModelChange)="atualizarEdicao()" /></label>
-              <label><span>Acréscimo</span><input type="number" min="0" step="0.01" class="formControl" [(ngModel)]="e.acrescimo" (ngModelChange)="atualizarEdicao()" /></label>
+              <label><span>Desconto</span><input campoMoeda class="formControl" [(ngModel)]="e.desconto" (ngModelChange)="atualizarEdicao()" /></label>
+              <label><span>Acréscimo</span><input campoMoeda class="formControl" [(ngModel)]="e.acrescimo" (ngModelChange)="atualizarEdicao()" /></label>
               <div class="total-final"><span>Total</span><strong>{{ reais(totalEdicao(e)) }}</strong></div>
               @if (e.recebido > 0) {
                 <div class="small text-muted"><span>Já recebido</span>{{ reais(e.recebido) }}</div>
               }
             </div>
-
-            <label class="form-label mt-2">Observações</label>
-            <textarea class="formControl" rows="2" [(ngModel)]="e.observacoes" maxlength="2000"></textarea>
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-secondary" (click)="edicao.set(null)">Cancelar</button>
@@ -210,7 +222,7 @@
             <div class="row g-2">
               <div class="col-6">
                 <label class="form-label">Valor *</label>
-                <input type="number" min="0.01" step="0.01" class="formControl" [(ngModel)]="r.valor" />
+                <input campoMoeda class="formControl" [(ngModel)]="r.valor" />
               </div>
               <div class="col-6">
                 <label class="form-label">Data</label>

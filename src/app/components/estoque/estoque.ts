@@ -36,6 +36,7 @@ import {
 } from '@features/estoque';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
+import { CampoMoedaDirective } from '@shared/directives';
 import { ImportarNota } from './importar-nota/importar-nota';
 
 type Situacao = '' | 'estoqueBaixo' | 'vencidos' | 'vencendo' | 'inativos';
@@ -90,9 +91,9 @@ const textoOuNull = (v: unknown): string | null =>
 @Component({
   selector: 'app-estoque',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, UpperCasePipe, ImportarNota],
+  imports: [ReactiveFormsModule, UpperCasePipe, ImportarNota, CampoMoedaDirective],
   templateUrl: './estoque.html',
-  styleUrls: ['../configuracoes/usuarios/usuarios.scss', './estoque.scss'],
+  styleUrls: ['../configuracoes/usuarios/usuarios.scss', './estoque.scss', './estoque-lista.scss'],
 })
 export class Estoque {
   private readonly service = inject(EstoqueService);

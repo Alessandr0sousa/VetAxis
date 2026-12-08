@@ -1,166 +1,185 @@
 <div class="page">
-  <div class="page-header">
-    <div class="page-header-main">
-      <h4 class="screen-title">Escala de veterinários</h4>
+  <header class="page-banner">
+    <div class="min-w-0">
+      <span class="rotulo">Agenda clínica</span>
+      <h4 class="titulo">Escala de veterinários</h4>
+      <p class="subtitulo">Consulte os plantões do mês e edite os horários por dia.</p>
     </div>
-  </div>
+  </header>
 
   <form [formGroup]="form" (ngSubmit)="salvarEscala()">
-    <div class="row g-3 mb-4">
-      <div class="col-md-4">
-        <label for="vet" class="form-label">Veterinário</label>
-        <input
-          id="vet"
-          type="text"
-          class="formControl"
-          list="vet-list"
-          formControlName="veterinarioNome"
-          placeholder="Selecione o veterinário"
-          (input)="onVeterinarioInput($event.target.value)"
-        />
-        <datalist id="vet-list">
-          @for (vet of veterinarios(); track vet.id) {
-          <option [value]="vet.nome"></option>
-          }
-        </datalist>
-      </div>
+    <!-- Filtros -->
+    <section class="card filtros-escala">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label for="vet" class="form-label">Veterinário</label>
+          <div class="campo-select">
+            <input
+              id="vet"
+              type="text"
+              class="formControl"
+              list="vet-list"
+              formControlName="veterinarioNome"
+              placeholder="Selecione o veterinário"
+              autocomplete="off"
+              (input)="onVeterinarioInput($any($event.target).value)"
+            />
+            <i class="fa-solid fa-chevron-down"></i>
+          </div>
+          <datalist id="vet-list">
+            @for (vet of veterinarios(); track vet.id) {
+              <option [value]="vet.nome"></option>
+            }
+          </datalist>
+        </div>
 
-      <div class="col-md-2">
-        <label for="ano" class="form-label">Ano</label>
-        <input
-          id="ano"
-          type="text"
-          class="formControl"
-          list="ano-list"
-          formControlName="ano"
-          placeholder="Selecione o ano"
-          (input)="onAnoInput($event.target.value)"
-        />
-        <datalist id="ano-list">
-          @for (ano of anosDisponiveis(); track ano) {
-          <option [value]="ano"></option>
-          }
-        </datalist>
-      </div>
+        <div class="col-6 col-md-2 offset-md-1">
+          <label for="ano" class="form-label">Ano</label>
+          <input
+            id="ano"
+            type="text"
+            class="formControl"
+            list="ano-list"
+            formControlName="ano"
+            placeholder="Ano"
+            autocomplete="off"
+            (input)="onAnoInput($any($event.target).value)"
+          />
+          <datalist id="ano-list">
+            @for (ano of anosDisponiveis(); track ano) {
+              <option [value]="ano"></option>
+            }
+          </datalist>
+        </div>
 
-      <div class="col-md-2">
-        <label for="mes" class="form-label">Mês</label>
-        <input
-          id="mes"
-          type="text"
-          class="formControl"
-          list="mes-list"
-          formControlName="mesNome"
-          placeholder="Selecione o mes"
-          (input)="onMesInput($event.target.value)"
-        />
-        <datalist id="mes-list">
-          @for (mes of meses; track mes.value) {
-          <option [value]="mes.label"></option>
-          }
-        </datalist>
+        <div class="col-6 col-md-3">
+          <label for="mes" class="form-label">Mês</label>
+          <div class="campo-select">
+            <input
+              id="mes"
+              type="text"
+              class="formControl"
+              list="mes-list"
+              formControlName="mesNome"
+              placeholder="Selecione o mês"
+              autocomplete="off"
+              (input)="onMesInput($any($event.target).value)"
+            />
+            <i class="fa-solid fa-chevron-down"></i>
+          </div>
+          <datalist id="mes-list">
+            @for (mes of meses; track mes.value) {
+              <option [value]="mes.label"></option>
+            }
+          </datalist>
+        </div>
       </div>
-    </div>
+    </section>
 
     @if (diasDoMes().length === 0) {
-    <div class="alert alert-secondary">Selecione um ano e um mes para ver a escala.</div>
+      <div class="alert alert-secondary">Selecione um ano e um mês para ver a escala.</div>
     } @else {
-    @if (mostrarEscalasCarregadas()) {
-    <div class="alert alert-info mb-3">
-      <strong>Escalas de {{ form.get('veterinarioNome')?.value }}</strong> - {{ form.get('mesNome')?.value }} de {{ form.get('ano')?.value }}
-    </div>
-    }
-    <div class="calendario-container">
-      <div class="calendario-header">
-        @for (diaSemana of diasSemana; track diaSemana) {
-        <div class="dia-semana-header">{{ diaSemana }}</div>
-        }
-      </div>
-      <div class="calendario-grid">
-      @for (celula of celulasCalendario(); track $index) {
-        @if (celula === null) {
-        <div class="dia-card dia-vazio"></div>
-        } @else {
-        @let dia = celula;
-        <div
-          class="dia-card"
-          [class.dia-selecionado]="isDiaSelecionado(dia.diaNumero)"
-          (click)="toggleDia(dia.diaNumero)"
-          [title]="dia.data"
-        >
-          <div class="dia-header">
-            <div class="dia-numero">{{ dia.diaNumero }}</div>
-            <div class="dia-status">
-              @if (isDiaSelecionado(dia.diaNumero)) {
-              <i class="fa-solid fa-check text-success"></i>
-              }
-            </div>
-          </div>
+      <div class="escala-layout">
+        <!-- Calendário -->
+        <section class="card calendario-card">
+          <header class="calendario-topo">
+            <h5>{{ tituloMes() }}</h5>
+            <span class="legenda"><i></i> Plantão registrado</span>
+          </header>
 
-          @if (getEscalasDoDia(dia.diaNumero).length > 0) {
-          <div class="escala-existente" (click)="$event.stopPropagation()">
-            @for (escala of getEscalasDoDia(dia.diaNumero); track escala.id) {
-            <div class="escala-item">
-              <span class="escala-nome">{{ getNomeVeterinario(escala.veterinarioId) }}</span>
-              <span class="escala-hora">{{ escala.horaInicio }}-{{ escala.horaFim }}</span>
-            </div>
+          <div class="calendario-header">
+            @for (diaSemana of diasSemana; track diaSemana) {
+              <div class="dia-semana-header">{{ diaSemana }}</div>
             }
           </div>
-          }
-
-          @if (isDiaSelecionado(dia.diaNumero)) {
-          @for (diaControl of diasForm.controls; track diaControl.get('dia')?.value) {
-            @if (diaControl.get('dia')?.value === dia.diaNumero) {
-            <div class="horarios-container" (click)="$event.stopPropagation()">
-              @for (horario of getHorarios(asDiaFormGroup(diaControl)).controls; track $index) {
-              <div class="horario-item" [formGroup]="$any(horario)">
-                <input
-                  type="text"
-                  class="formControl horario-input"
-                  placeholder="Inicio (HH:mm)"
-                  formControlName="horaInicio"
-                  maxlength="5"
-                  (input)="formatarHoraInput($event, horario, 'horaInicio')"
-                />
-                <input
-                  type="text"
-                  class="formControl horario-input"
-                  placeholder="Fim (HH:mm)"
-                  formControlName="horaFim"
-                  maxlength="5"
-                  (input)="formatarHoraInput($event, horario, 'horaFim')"
-                />
+          <div class="calendario-grid">
+            @for (celula of celulasCalendario(); track $index) {
+              @if (celula === null) {
+                <div class="dia-card dia-vazio"></div>
+              } @else {
+                @let dia = celula;
+                @let selecionado = isDiaSelecionado(dia.diaNumero);
                 <button
                   type="button"
-                  class="btn btn-sm btn-outline-secondary"
-                  (click)="removerHorario(asDiaFormGroup(diaControl), $index)"
+                  class="dia-card"
+                  [class.fds]="ehFimDeSemana(dia)"
+                  [class.hoje]="ehHoje(dia.diaNumero)"
+                  [class.dia-selecionado]="selecionado"
+                  [class.em-edicao]="diaEmEdicao() === dia.diaNumero"
+                  (click)="toggleDia(dia.diaNumero)"
+                  [title]="selecionado && diaEmEdicao() === dia.diaNumero ? 'Clique de novo para tirar o dia da edição' : dia.data"
                 >
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
-              }
-              @if (canAdicionarHorario(dia.diaNumero)) {
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-primary w-100 mt-2"
-                (click)="adicionarHorario(asDiaFormGroup(diaControl))"
-              >
-                + Horário
-              </button>
-              }
-            </div>
-            }
-          }
-          }
-        </div>
-        }
-      }
-      </div>
-    </div>
-    }
+                  <span class="dia-header">
+                    <span class="dia-numero">{{ dia.diaNumero }}</span>
+                    @if (selecionado) { <i class="fa-solid fa-check"></i> }
+                  </span>
 
-    <div class="mt-4 d-flex justify-content-end">
-      <button type="submit" class="btn btn-primary">Salvar escala</button>
-    </div>
+                  @for (escala of getEscalasDoDia(dia.diaNumero); track escala.id) {
+                    <span class="escala-item">
+                      <span class="escala-nome">{{ getNomeVeterinario(escala.veterinarioId) }}</span>
+                      <span class="escala-hora">{{ escala.horaInicio }}–{{ escala.horaFim }}</span>
+                    </span>
+                  }
+
+                  @if (selecionado) { <span class="em-edicao-rotulo">Em edição</span> }
+                </button>
+              }
+            }
+          </div>
+        </section>
+
+        <!-- Painel de edição e salvar -->
+        <div class="coluna-direita">
+        <aside class="card painel-edicao">
+          @let grupo = diaEmEdicaoForm();
+          @if (diaEmEdicao(); as dia) {
+            <header class="painel-topo">
+              <span class="rotulo">Editar horários</span>
+              <h5>{{ descricaoDia(dia) }}</h5>
+              <small>{{ dataDoDia(dia) }}</small>
+            </header>
+
+            <div class="painel-corpo">
+              <h6>Horários do dia</h6>
+              @if (grupo) {
+                @for (horario of getHorarios(grupo).controls; track $index) {
+                  <div class="horario-item" [formGroup]="$any(horario)">
+                    <div>
+                      <label class="form-label" [for]="'ini-' + $index">Início</label>
+                      <input [id]="'ini-' + $index" type="text" inputmode="numeric" class="formControl" placeholder="HH:mm" formControlName="horaInicio" maxlength="5"
+                        (input)="formatarHoraInput($event, horario, 'horaInicio')" />
+                    </div>
+                    <div>
+                      <label class="form-label" [for]="'fim-' + $index">Fim</label>
+                      <input [id]="'fim-' + $index" type="text" inputmode="numeric" class="formControl" placeholder="HH:mm" formControlName="horaFim" maxlength="5"
+                        (input)="formatarHoraInput($event, horario, 'horaFim')" />
+                    </div>
+                    <button type="button" class="btn btn-link remover" (click)="removerHorario(grupo, $index)">Remover horário</button>
+                  </div>
+                } @empty {
+                  <p class="painel-vazio">Nenhum horário novo neste dia.</p>
+                }
+
+                @if (canAdicionarHorario(dia)) {
+                  <button type="button" class="btn btn-outline-primary w-100" (click)="adicionarHorario(grupo)">
+                    <i class="fa-solid fa-plus me-1"></i> Adicionar horário
+                  </button>
+                }
+              }
+
+            </div>
+          } @else {
+            <div class="painel-corpo">
+              <span class="rotulo">Editar horários</span>
+              <p class="painel-vazio mt-2">Clique num dia do calendário para incluir horários de plantão.</p>
+            </div>
+          }
+        </aside>
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="fa-solid fa-floppy-disk me-1"></i> Salvar escala
+        </button>
+        </div>
+      </div>
+    }
   </form>
 </div>
