@@ -27,9 +27,10 @@
           <div class="card-body">
             @if (padrao(t.valor); as p) {
               <label class="linha padrao">
-                <span>Preço padrão</span>
+                <span>{{ t.rotuloPadrao ?? 'Preço padrão' }}</span>
                 <span class="valor">
                   R$ <input type="number" min="0" step="0.01" class="formControl" [(ngModel)]="p.valor" (ngModelChange)="mudou()" />
+                  @if (t.sufixo) { <small class="text-muted">{{ t.sufixo }}</small> }
                 </span>
               </label>
             }
@@ -52,6 +53,7 @@
                   }
                   <span class="valor">
                     R$ <input type="number" min="0" step="0.01" class="formControl" [(ngModel)]="l.valor" (ngModelChange)="mudou()" />
+                    @if (t.sufixo) { <small class="text-muted">{{ t.sufixo }}</small> }
                   </span>
                   <button type="button" class="btn btn-sm btn-link text-danger" title="Remover" (click)="remover(l)">
                     <i class="fa-solid fa-trash"></i>
@@ -59,7 +61,7 @@
                 </div>
               }
               <button type="button" class="btn btn-sm btn-link" (click)="adicionar(t.valor)">
-                <i class="fa-solid fa-plus me-1"></i> Preço por item
+                <i class="fa-solid fa-plus me-1"></i> {{ t.rotuloItem ?? 'Preço por item' }}
               </button>
             }
           </div>

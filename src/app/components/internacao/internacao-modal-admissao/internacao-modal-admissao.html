@@ -53,6 +53,21 @@
                 <input type="number" step="0.1" class="form-control" formControlName="pesoAtual" />
               </div>
 
+              <div class="col-md-6">
+                <label class="form-label" for="adm-plano">Plano de internação</label>
+                <select id="adm-plano" class="form-select" formControlName="planoInternacao">
+                  <option value="">
+                    Diária padrão@if (diariaPadrao() !== null) { ({{ reais(diariaPadrao()) }}/dia) }
+                  </option>
+                  @for (p of planosNomeados(); track p.nome) {
+                    <option [value]="p.nome">{{ p.nome }} ({{ reais(p.valor) }}/dia)</option>
+                  }
+                </select>
+                @if (planos().length === 0) {
+                  <small class="text-muted">Cadastre a diária e os planos em Financeiro › Tabela de preços.</small>
+                }
+              </div>
+
               <div class="col-12">
                 <label class="form-label">Motivo da Internação</label>
                 <textarea rows="3" class="form-control" formControlName="motivoInternacao"></textarea>

@@ -23,6 +23,14 @@ export interface InternacaoRequestDTO {
   internamento: true;
   pesoEntrada?: number | null;
   pesoAtual?: number | null;
+  /** Plano de internação da tabela de preços (null = diária padrão). */
+  planoInternacao?: string | null;
+}
+
+/** Diária padrão (nome null) ou plano de internação, com o valor por dia. */
+export interface PlanoInternacao {
+  nome: string | null;
+  valor: number;
 }
 
 export interface InternacaoResponseDTO {
@@ -44,6 +52,7 @@ export interface InternacaoResponseDTO {
   dataHoraAlta?: string | null;
   resumoAlta?: string | null;
   orientacoesAlta?: string | null;
+  planoInternacao?: string | null;
 }
 
 export interface InternacaoStatusRequestDTO {

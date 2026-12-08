@@ -58,6 +58,16 @@
           <label>Peso Atual</label>
           <p>{{ internacao.pesoAtual ?? '-' }} kg</p>
         </div>
+        @if (cobranca(); as c) {
+          <div>
+            <label>Plano</label>
+            <p>{{ c.plano }}@if (c.valor !== null) { · {{ reais(c.valor) }}/dia }</p>
+          </div>
+          <div>
+            <label>{{ internacao.dataHoraAlta ? 'Diárias' : 'Diárias até agora' }}</label>
+            <p>{{ c.diarias }}@if (c.total !== null) { · {{ reais(c.total) }} }</p>
+          </div>
+        }
         <div class="full">
           <label>Motivo da internação</label>
           <p>{{ internacao.motivoInternacao }}</p>

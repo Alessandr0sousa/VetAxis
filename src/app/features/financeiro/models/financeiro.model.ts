@@ -1,16 +1,28 @@
 /** Financeiro da clínica: tabela de preços, contas a receber, recebimentos, despesas e caixa. Datas em yyyy-MM-dd. */
 
-export type TipoPreco = 'CONSULTA' | 'RETORNO' | 'EXAME' | 'VACINA' | 'CIRURGIA';
+export type TipoPreco = 'CONSULTA' | 'RETORNO' | 'EXAME' | 'VACINA' | 'CIRURGIA' | 'INTERNACAO';
 export type FormaPagamento = 'DINHEIRO' | 'PIX' | 'DEBITO' | 'CREDITO' | 'BOLETO' | 'OUTRO';
 export type StatusConta = 'ABERTA' | 'PARCIAL' | 'PAGA' | 'CANCELADA';
 export type SituacaoDespesa = 'ABERTA' | 'VENCIDA' | 'PAGA';
 
-export const TIPOS_PRECO: { valor: TipoPreco; rotulo: string; dicaItem: string }[] = [
+/**
+ * Tipos da tabela de preços. `rotuloPadrao`/`rotuloItem` trocam os textos "Preço padrão" e
+ * "Preço por item" (na internação: diária padrão e planos de internação, valores por dia).
+ */
+export const TIPOS_PRECO: { valor: TipoPreco; rotulo: string; dicaItem: string; rotuloPadrao?: string; rotuloItem?: string; sufixo?: string }[] = [
   { valor: 'CONSULTA', rotulo: 'Consulta', dicaItem: '' },
   { valor: 'RETORNO', rotulo: 'Retorno', dicaItem: '' },
   { valor: 'EXAME', rotulo: 'Exame', dicaItem: 'Tipo do exame (ex.: Hemograma)' },
   { valor: 'VACINA', rotulo: 'Vacina', dicaItem: 'Nome da vacina (ex.: V10)' },
   { valor: 'CIRURGIA', rotulo: 'Cirurgia', dicaItem: 'Tipo da cirurgia (ex.: Castração)' },
+  {
+    valor: 'INTERNACAO',
+    rotulo: 'Internação (diária)',
+    dicaItem: 'Plano (ex.: Semi-intensiva, UTI)',
+    rotuloPadrao: 'Diária padrão',
+    rotuloItem: 'Plano de internação',
+    sufixo: '/dia',
+  },
 ];
 
 export const FORMAS_PAGAMENTO: { valor: FormaPagamento; rotulo: string }[] = [
@@ -39,9 +51,11 @@ export interface Preco {
   valor: number;
 }
 
-/** Atendimento ainda sem conta. */
+/** Atendimento (ou internação com alta) ainda sem conta. */
 export interface AtendimentoAFaturar {
-  agendamentoId: number;
+  agendamentoId: number | null;
+  /** Internação faturada por diárias (tipo INTERNACAO). */
+  internacaoId?: number | null;
   dia: string;
   horario: string | null;
   tipo: string;
@@ -79,6 +93,7 @@ export interface Recebimento {
 export interface ContaResumo {
   id: number;
   agendamentoId: number | null;
+  internacaoId?: number | null;
   descricao: string;
   data: string;
   clienteId: number | null;
@@ -104,7 +119,8 @@ export interface Conta extends ContaResumo {
 
 /** Prévia da conta de um atendimento (GET /financeiro/a-faturar/{id}). */
 export interface PreviaConta {
-  agendamentoId: number;
+  agendamentoId: number | null;
+  internacaoId?: number | null;
   clienteId: number | null;
   petId: number | null;
   descricao: string;
@@ -115,6 +131,7 @@ export interface PreviaConta {
 
 export interface ContaPayload {
   agendamentoId?: number | null;
+  internacaoId?: number | null;
   clienteId?: number | null;
   petId?: number | null;
   descricao: string;

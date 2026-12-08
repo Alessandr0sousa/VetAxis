@@ -30,6 +30,14 @@ export function getStatusClass(status: StatusInternacao): string {
   return STATUS_CLASSES[status];
 }
 
+/** Diárias da internação: cada período de 24h iniciado conta uma (mínimo 1); sem alta, até agora. */
+export function diariasInternacao(admissao: string | null | undefined, alta?: string | null, agora = new Date()): number {
+  const inicio = admissao ? new Date(admissao).getTime() : NaN;
+  const fim = alta ? new Date(alta).getTime() : agora.getTime();
+  if (!Number.isFinite(inicio) || !Number.isFinite(fim)) return 1;
+  return Math.max(1, Math.ceil((fim - inicio) / 86_400_000));
+}
+
 export function formatarData(date: string | null | undefined): string {
   if (!date) return '-';
   return new Date(date).toLocaleString('pt-BR');
