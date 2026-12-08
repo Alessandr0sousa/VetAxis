@@ -4,7 +4,10 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Pet } from '../models/pet';
 import { VeterinarioModel } from '../models/veterinario-model';
 import { PetService } from '@features/pets';
-import { VeterinarioService } from '@features/veterinarios';
+import { EscalaVeterinariosService, VeterinarioService } from '@features/veterinarios';
+import { UserProfileService } from '@infrastructure/storage';
+import { forkJoin, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import {
   InternacaoAltaRequestDTO,
   InternacaoEvolucaoResponseDTO,
@@ -14,6 +17,7 @@ import {
   InternacaoStatusRequestDTO,
   OrigemTipo,
   StatusInternacao,
+  especieDaFicha,
 } from '@features/internacoes';
 import { AlertService } from '@shared/services';
 import { InternacaoSidebarFilters } from './internacao-sidebar-filters/internacao-sidebar-filters';
@@ -23,7 +27,8 @@ import { InternacaoModalAdmissao } from './internacao-modal-admissao/internacao-
 import { InternacaoModalEvolucao } from './internacao-modal-evolucao/internacao-modal-evolucao';
 import { InternacaoModalStatus } from './internacao-modal-status/internacao-modal-status';
 import { InternacaoModalAlta } from './internacao-modal-alta/internacao-modal-alta';
-import { getStatusClass, getStatusLabel } from './internacao-ui.utils';
+import { InternacaoRelatorio } from './internacao-relatorio/internacao-relatorio';
+import { getStatusClass, getStatusLabel, veterinarioDePlantao } from './internacao-ui.utils';
 import { InternacaoFacade } from './internacao.facade';
 import {
   createAdmissaoForm,
@@ -45,6 +50,7 @@ import {
     InternacaoModalEvolucao,
     InternacaoModalStatus,
     InternacaoModalAlta,
+    InternacaoRelatorio,
   ],
   providers: [InternacaoFacade],
   templateUrl: './internacao.html',
@@ -54,6 +60,8 @@ export class Internacao {
   private readonly internacaoService = inject(InternacaoService);
   private readonly petService = inject(PetService);
   private readonly veterinarioService = inject(VeterinarioService);
+  private readonly escalaService = inject(EscalaVeterinariosService);
+  private readonly userProfileService = inject(UserProfileService);
   private readonly alertService = inject(AlertService);
   private readonly fb = inject(FormBuilder);
   private readonly facade = inject(InternacaoFacade);
@@ -264,6 +272,21 @@ export class Internacao {
     });
   }
 
+  readonly relatorioAberto = signal(false);
+
+  /** Pet da internação selecionada (espécie e tutor no relatório). */
+  petDaInternacao(): Pet | null {
+    return this.pets().find((pet) => pet.id === this.selected()?.petId) ?? null;
+  }
+
+  abrirRelatorio(): void {
+    if (this.selected()) this.relatorioAberto.set(true);
+  }
+
+  fecharRelatorio(): void {
+    this.relatorioAberto.set(false);
+  }
+
   abrirModalEvolucao(): void {
     if (this.selectedIsFinalizado()) {
       this.alertService.warning('Não é possível adicionar evolução para internação encerrada');
@@ -276,37 +299,68 @@ export class Internacao {
       veterinarioId: this.selected()?.veterinarioId ?? null,
       dataHora: this.getNowLocalDateTime(),
       nomePaciente: this.selected()?.petNome ?? '',
-      especie: petSelecionado?.especie ?? '',
+      especie: especieDaFicha(petSelecionado?.especie),
       suspeitaClinica: '',
-      tipoAlimentacao: '',
-      quantidadeAlimentacao: '',
-      formaAlimentacao: '',
+      tipoAlimentacao: [],
+      quantidadeGramas: null,
+      forma: '',
       estadoGeral: '',
-      exameSangue: false,
-      exameFezesParasitologico: false,
-      exameUrina: false,
-      exameImagem: false,
-      exameCardiologicos: false,
-      trCelsius: '',
-      fcBpm: '',
-      frMpm: '',
-      paMmhg: '',
+      solicitacaoExames: '',
+      exames: [],
+      testesRapidos: [],
+      pcr: '',
+      qualPcrRealizado: '',
+      trCelsius: null,
+      fcBpm: null,
+      frMpm: null,
+      paMmHg: '',
       mucosa: '',
       urina: '',
       aspectoUrina: '',
       fezes: '',
-      aspectoFezes: '',
+      aspectoFezes: [],
       houveVisita: '',
-      conversadoResponsavel: '',
+      conversaResponsavel: '',
       prognostico: '',
       indicacaoAlta: '',
-      pcr: '',
-      testesRapidos: '',
-      qualPcrRealizado: '',
       conduta: '',
       proximaReavaliacao: '',
     });
     this.modalNovaEvolucao.set(true);
+    this.preencherVeterinarioDaEscala();
+  }
+
+  /**
+   * Veterinário do relatório = quem está na escala agora (o responsável pela internação, se ele
+   * estiver de plantão). Sem ninguém na escala, fica o responsável. Não sobrescreve se o usuário
+   * já escolheu outro.
+   */
+  private preencherVeterinarioDaEscala(): void {
+    const clinicaId = this.userProfileService.getClinicaId();
+    if (!clinicaId) return;
+
+    const agora = new Date();
+    const ontem = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - 1);
+    const meses = [agora, ontem]
+      .map((d) => ({ ano: d.getFullYear(), mes: d.getMonth() + 1 }))
+      .filter((m, i, todos) => todos.findIndex((o) => o.ano === m.ano && o.mes === m.mes) === i);
+
+    forkJoin(
+      meses.map((m) =>
+        this.escalaService.buscar(m.ano, m.mes, clinicaId, 0, 500).pipe(
+          map((res) => res.content ?? []),
+          catchError(() => of([])),
+        ),
+      ),
+    ).subscribe((listas) => {
+      const controle = this.evolucaoForm.controls.veterinarioId;
+      if (!this.modalNovaEvolucao() || controle.dirty) return;
+
+      const plantao = veterinarioDePlantao(listas.flat(), agora, this.selected()?.veterinarioId);
+      if (plantao && this.veterinarios().some((v) => Number(v.id) === plantao)) {
+        controle.setValue(plantao);
+      }
+    });
   }
 
   fecharModalEvolucao(): void {
@@ -319,6 +373,7 @@ export class Internacao {
 
     if (this.evolucaoForm.invalid) {
       this.evolucaoForm.markAllAsTouched();
+      this.alertService.warning('Preencha os campos obrigatórios do relatório (marcados com *).');
       return;
     }
 
@@ -337,68 +392,44 @@ export class Internacao {
       }
     }
 
-    const examesSolicitados: string[] = [];
-    if (value.exameSangue) examesSolicitados.push('SANGUE');
-    if (value.exameFezesParasitologico) examesSolicitados.push('FEZES_PARASITOLOGICO');
-    if (value.exameUrina) examesSolicitados.push('URINA');
-    if (value.exameImagem) examesSolicitados.push('IMAGEM');
-    if (value.exameCardiologicos) examesSolicitados.push('CARDIOLOGICOS');
-
-    const camposFicha: Array<[string, unknown]> = [
-      ['nomePaciente', value.nomePaciente?.trim()],
-      ['especie', value.especie?.trim()],
-      ['suspeitaClinica', value.suspeitaClinica?.trim()],
-      ['tipoAlimentacao', value.tipoAlimentacao?.trim()],
-      ['quantidadeGramas', value.quantidadeAlimentacao?.trim()],
-      ['forma', value.formaAlimentacao?.trim()],
-      ['estadoGeral', value.estadoGeral?.trim()],
-      ['solicitacaoExames', examesSolicitados.length > 0],
-      ['examesSolicitados', examesSolicitados],
-      ['trCelsius', value.trCelsius?.trim()],
-      ['fcBpm', value.fcBpm?.trim()],
-      ['frMpm', value.frMpm?.trim()],
-      ['paMmhg', value.paMmhg?.trim()],
-      ['mucosa', value.mucosa?.trim()],
-      ['urina', value.urina?.trim()],
-      ['aspectoUrina', value.aspectoUrina?.trim()],
-      ['fezes', value.fezes?.trim()],
-      ['aspectoFezes', value.aspectoFezes?.trim()],
-      ['houveVisita', value.houveVisita?.trim()],
-      ['conversadoResponsavel', value.conversadoResponsavel?.trim()],
-      ['prognostico', value.prognostico?.trim()],
-      ['indicacaoAlta', value.indicacaoAlta?.trim()],
-      ['pcr', value.pcr?.trim()],
-      ['testesRapidos', value.testesRapidos?.trim()],
-      ['qualPcrRealizado', value.qualPcrRealizado?.trim()],
-    ];
-
-    const fichaEvolucao = Object.fromEntries(
-      camposFicha.filter(([, campo]) => {
-        if (typeof campo === 'string') return campo.length > 0;
-        if (Array.isArray(campo)) return campo.length > 0;
-        if (typeof campo === 'boolean') return campo;
-        return campo !== null && campo !== undefined;
-      })
-    );
-
-    if (Object.keys(fichaEvolucao).length === 0) {
-      this.alertService.warning('Preencha ao menos um campo clínico para registrar a evolução');
-      return;
-    }
-
-    const descricaoCompilada = JSON.stringify(fichaEvolucao);
-
+    // Exames, testes e PCR só com solicitação = Sim; aspecto só com urina/fezes presentes
+    const comExames = value.solicitacaoExames === 'SIM';
+    const texto = (v: string) => v.trim() || null;
     const payload: InternacaoEvolucaoRequestDTO = {
       veterinarioId: Number(value.veterinarioId),
-      dataHora: value.dataHora!,
-      descricao: descricaoCompilada,
-      conduta: value.conduta || undefined,
+      dataHora: value.dataHora,
+      nomePaciente: value.nomePaciente.trim(),
+      especie: value.especie,
+      suspeitaClinica: value.suspeitaClinica.trim(),
+      tipoAlimentacao: value.tipoAlimentacao,
+      quantidadeGramas: value.quantidadeGramas,
+      forma: value.forma,
+      estadoGeral: value.estadoGeral,
+      solicitacaoExames: value.solicitacaoExames,
+      exames: comExames ? value.exames : [],
+      testesRapidos: comExames ? value.testesRapidos : [],
+      pcr: comExames ? value.pcr || null : null,
+      qualPcrRealizado: comExames && value.pcr === 'SIM' ? texto(value.qualPcrRealizado) : null,
+      trCelsius: value.trCelsius,
+      fcBpm: value.fcBpm,
+      frMpm: value.frMpm,
+      paMmHg: texto(value.paMmHg),
+      mucosa: value.mucosa.trim(),
+      urina: value.urina,
+      aspectoUrina: value.urina === 'PRESENTE' ? value.aspectoUrina || null : null,
+      fezes: value.fezes,
+      aspectoFezes: value.fezes === 'PRESENTE' ? value.aspectoFezes : [],
+      houveVisita: value.houveVisita === 'SIM',
+      conversaResponsavel: texto(value.conversaResponsavel),
+      prognostico: value.prognostico,
+      indicacaoAlta: value.indicacaoAlta,
+      conduta: value.conduta.trim() || undefined,
       proximaReavaliacao: value.proximaReavaliacao || undefined,
     };
 
     this.internacaoService.registrarEvolucao(item.id, payload).subscribe({
       next: () => {
-        this.alertService.success('Evolução registrada com sucesso');
+        this.alertService.success('Relatório de internamento registrado');
         this.modalNovaEvolucao.set(false);
         this.carregarEvolucoes(0);
       },

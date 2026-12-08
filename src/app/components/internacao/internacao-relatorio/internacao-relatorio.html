@@ -1,0 +1,87 @@
+<div class="relatorio-overlay">
+  <div class="relatorio-barra">
+    <strong>Relatório de internamento</strong>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-primary btn-sm" [disabled]="carregando()" (click)="imprimir()">
+        Imprimir / salvar PDF
+      </button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="onFechar()">Fechar</button>
+    </div>
+  </div>
+
+  <article class="relatorio-impressao">
+    <header class="rel-cabecalho">
+      <img [src]="clinica.logo" alt="" />
+      <div>
+        <h1>{{ clinica.nome }}</h1>
+        <p>Relatório de internamento · emitido em {{ emitidoEm }}</p>
+      </div>
+    </header>
+
+    @let i = internacao();
+    <section class="rel-bloco">
+      <h2>Internação</h2>
+      <dl class="rel-grade">
+        <div><dt>Paciente</dt><dd>{{ i.petNome }}</dd></div>
+        <div><dt>Espécie</dt><dd>{{ especie() }}</dd></div>
+        <div><dt>Tutor</dt><dd>{{ pet()?.cliente?.nome || '-' }}</dd></div>
+        <div><dt>Veterinário responsável</dt><dd>{{ i.veterinarioNome }}</dd></div>
+        <div><dt>Admissão</dt><dd>{{ formatarData(i.dataHoraAdmissao) }}</dd></div>
+        <div><dt>Situação</dt><dd>{{ getStatusLabel(i.statusInternacao) }}</dd></div>
+        <div><dt>Peso de entrada</dt><dd>{{ i.pesoEntrada != null ? i.pesoEntrada + ' kg' : '-' }}</dd></div>
+        <div><dt>Peso atual</dt><dd>{{ i.pesoAtual != null ? i.pesoAtual + ' kg' : '-' }}</dd></div>
+        <div class="largo"><dt>Motivo da internação</dt><dd>{{ i.motivoInternacao }}</dd></div>
+        @if (i.dataHoraAlta) {
+          <div><dt>Alta</dt><dd>{{ formatarData(i.dataHoraAlta) }}</dd></div>
+        }
+        @if (i.resumoAlta) {
+          <div class="largo"><dt>Resumo da alta</dt><dd>{{ i.resumoAlta }}</dd></div>
+        }
+        @if (i.orientacoesAlta) {
+          <div class="largo"><dt>Orientações ao tutor</dt><dd>{{ i.orientacoesAlta }}</dd></div>
+        }
+      </dl>
+    </section>
+
+    @if (carregando()) {
+      <p class="rel-aviso">Carregando fichas de monitoramento...</p>
+    } @else if (erro()) {
+      <p class="rel-aviso">Não foi possível carregar as fichas de monitoramento.</p>
+    } @else {
+      <h2 class="rel-titulo-fichas">Fichas de monitoramento ({{ evolucoes().length }})</h2>
+      @for (e of evolucoes(); track e.id; let n = $index) {
+        <section class="rel-ficha">
+          <header>
+            <strong>#{{ n + 1 }} · {{ formatarData(e.dataHora) }}</strong>
+            <span>{{ e.veterinarioNome }}</span>
+          </header>
+          @for (s of e.secoes; track s.titulo) {
+            <h3>{{ s.titulo }}</h3>
+            <dl class="rel-grade">
+              @for (item of s.itens; track item.rotulo) {
+                <div [class.largo]="item.largo"><dt>{{ item.rotulo }}</dt><dd>{{ item.valor }}</dd></div>
+              }
+            </dl>
+          } @empty {
+            @if (e.descricao) {
+              <p>{{ e.descricao }}</p>
+            }
+          }
+          @if (e.proximaReavaliacao) {
+            <p class="rel-reavaliacao">Próxima reavaliação: {{ formatarData(e.proximaReavaliacao) }}</p>
+          }
+        </section>
+      } @empty {
+        <p class="rel-aviso">Nenhuma ficha de monitoramento registrada.</p>
+      }
+
+      <footer class="rel-assinatura">
+        <div>
+          <span></span>
+          {{ i.veterinarioNome }}<br />
+          Médico(a) veterinário(a) responsável
+        </div>
+      </footer>
+    }
+  </article>
+</div>

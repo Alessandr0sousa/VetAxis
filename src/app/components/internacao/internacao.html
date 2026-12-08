@@ -50,6 +50,7 @@
 				(abrirAlta)="abrirModalAlta()"
 				(abrirStatus)="abrirModalStatus()"
 				(remover)="removerInternacao($event)"
+				(abrirRelatorio)="abrirRelatorio()"
 			></app-internacao-detail>
 		</section>
 	</div>
@@ -64,6 +65,14 @@
 	(fechar)="fecharModalNovaInternacao()"
 	(salvar)="salvarNovaInternacao()"
 ></app-internacao-modal-admissao>
+
+@if (relatorioAberto() && selected(); as internacaoRelatorio) {
+	<app-internacao-relatorio
+		[internacao]="internacaoRelatorio"
+		[pet]="petDaInternacao()"
+		(fechar)="fecharRelatorio()"
+	></app-internacao-relatorio>
+}
 
 <app-internacao-modal-evolucao
 	[aberto]="modalNovaEvolucao()"

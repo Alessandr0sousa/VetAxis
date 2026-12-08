@@ -60,24 +60,57 @@ export interface InternacaoAltaRequestDTO {
   dataRetorno?: string | null;
 }
 
-export interface InternacaoEvolucaoRequestDTO {
+/** Campos do relatório de internamento (códigos em FICHA, ficha-internacao.ts). */
+export interface FichaInternacaoCampos {
+  nomePaciente: string;
+  especie: string;
+  suspeitaClinica: string;
+  tipoAlimentacao: string[];
+  quantidadeGramas: number | null;
+  forma: string;
+  estadoGeral: string;
+  solicitacaoExames: string;
+  exames: string[];
+  testesRapidos: string[];
+  pcr: string | null;
+  qualPcrRealizado: string | null;
+  trCelsius: number | null;
+  fcBpm: number | null;
+  frMpm: number | null;
+  paMmHg: string | null;
+  mucosa: string;
+  urina: string;
+  aspectoUrina: string | null;
+  fezes: string;
+  aspectoFezes: string[];
+  houveVisita: boolean | null;
+  conversaResponsavel: string | null;
+  prognostico: string;
+  indicacaoAlta: string;
+}
+
+export interface InternacaoEvolucaoRequestDTO extends FichaInternacaoCampos {
   veterinarioId: number;
   dataHora: string;
-  descricao: string;
   conduta?: string;
   proximaReavaliacao?: string;
 }
 
+/**
+ * Evolução gravada. Nos registros novos os campos da ficha vêm no nível raiz (listas de
+ * múltipla escolha como texto "SECA, UMIDA"); nos antigos, tudo está no JSON de "descricao".
+ */
 export interface InternacaoEvolucaoResponseDTO {
   id: number;
   internacaoId: number;
   veterinarioId: number;
   veterinarioNome: string;
   dataHora: string;
-  descricao: string;
+  descricao: string | null;
   conduta?: string | null;
   proximaReavaliacao?: string | null;
   createdAt: string;
+  [campo: string]: unknown;
 }
 
 export type InternacaoPageResponse = Page<InternacaoResponseDTO> & {

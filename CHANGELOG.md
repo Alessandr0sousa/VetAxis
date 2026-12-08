@@ -8,6 +8,26 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.13.0] - 2026-12-07
+
+Compatível com a API VetAxis 2.13.0.
+
+### Alterado
+- **Relatório de internamento:** a evolução da internação foi refeita no formato da ficha de
+  monitoramento usada pelas clínicas (paciente, alimentação, estado geral, exames, sinais vitais,
+  mucosa, urina e fezes, visita, prognóstico e indicação de alta), com campos obrigatórios e
+  regras condicionais iguais às da API.
+
+### Adicionado
+- Relatório da evolução para impressão/PDF, a partir do detalhe da internação.
+- Lista de exames marcados na evolução.
+- Ao abrir um novo relatório, o veterinário já vem preenchido com quem está na escala naquele
+  horário (o responsável pela internação, se estiver de plantão). Sem ninguém na escala, fica o
+  responsável pela internação.
+
+### Corrigido
+- A PA aceita o formato "120/80".
+
 ## [2.12.0] - 2026-12-07
 
 Compatível com a API VetAxis 2.12.0.
