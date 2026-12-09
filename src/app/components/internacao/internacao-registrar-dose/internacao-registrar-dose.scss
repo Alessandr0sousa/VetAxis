@@ -1,0 +1,4 @@
+@use '../internacao-mapa/dose' as dose;
+
+@include dose.cores-dose;
+@include dose.opcoes-segmentadas;

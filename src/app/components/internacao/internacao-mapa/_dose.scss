@@ -1,0 +1,32 @@
+// Doses por situação (mapa de execução e prévia da prescrição).
+@mixin dose-chip {
+  .dose-chip {
+    display: inline-flex; flex-direction: column; align-items: flex-start; min-width: 78px; max-width: 100%;
+    padding: 0.25rem 0.45rem; border: 1px solid var(--dose-borda, var(--va-border)); border-radius: 6px;
+    background: var(--dose-fundo, var(--va-surface)); color: var(--dose-texto, var(--va-text)); text-align: left; line-height: 1.2;
+    .hora { font-size: 0.78rem; font-weight: 700; white-space: nowrap; i { font-size: 0.7rem; } }
+    small { max-width: 100%; overflow: hidden; font-size: 0.68rem; white-space: nowrap; text-overflow: ellipsis; }
+  }
+}
+
+@mixin cores-dose {
+  .dose-realizada { --dose-fundo: #dcfce7; --dose-borda: #dcfce7; --dose-texto: #166534; }
+  .dose-pendente { --dose-fundo: #fff; --dose-borda: #dbe3ee; --dose-texto: #334155; }
+  .dose-atrasada { --dose-fundo: #fee2e2; --dose-borda: #f87171; --dose-texto: #b91c1c; }
+  .dose-adiada { --dose-fundo: #fef3c7; --dose-borda: #fef3c7; --dose-texto: #92400e; }
+  .dose-nao-realizada { --dose-fundo: #f1f5f9; --dose-borda: #f1f5f9; --dose-texto: #64748b; }
+}
+
+// Opções em botões (registrar dose, nova prescrição)
+@mixin opcoes-segmentadas {
+  .opcoes-segmentadas {
+    display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 0.5rem;
+    button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.55rem 0.5rem;
+      border: 1px solid var(--va-border); border-radius: 8px; background: var(--va-surface); color: var(--va-text);
+      font-size: 0.84rem; font-weight: 600;
+      &.ativa { border-width: 1.5px; border-color: var(--dose-texto, #1f5f4f); background: var(--dose-fundo, #e3f3ec); color: var(--dose-texto, #1f5f4f); }
+    }
+  }
+  @media (max-width: 575px) { .opcoes-segmentadas { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } }
+}

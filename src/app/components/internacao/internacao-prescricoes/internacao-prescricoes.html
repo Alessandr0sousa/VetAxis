@@ -1,0 +1,97 @@
+<div class="evolucao-topo">
+  <h6 class="dados-titulo mb-0">Prescrição</h6>
+  <div class="actions-inline">
+    <a class="btn btn-outline-secondary btn-sm" routerLink="/internacoes/mapa"><i class="fa-solid fa-table-cells me-1"></i> Mapa de execução</a>
+    <button type="button" class="btn btn-primary btn-sm" [disabled]="encerrada()" (click)="emEdicao.set(null)">
+      <i class="fa-solid fa-plus me-1"></i> Nova prescrição
+    </button>
+  </div>
+</div>
+
+@if (carregando() && prescricoes().length === 0) {
+  <p class="muted">Carregando prescrições...</p>
+} @else if (prescricoes().length === 0) {
+  <p class="muted">
+    Nenhuma prescrição. Prescreva medicações, fluidos, parâmetros, alimentação e cuidados com horários para que apareçam no
+    mapa de execução.
+  </p>
+} @else {
+  <div class="prescricoes-rolagem">
+    <table class="prescricoes-tabela">
+      <thead>
+        <tr>
+          <th>Conduta</th>
+          <th>Período</th>
+          <th>Próximo horário</th>
+          <th>Situação</th>
+          <th><span class="visually-hidden">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of prescricoes(); track p.id) {
+          <tr [class.suspensa]="p.status === 'SUSPENSA'">
+            <td>
+              <span class="nome"><i [class]="icone(p)"></i> {{ p.descricao }}</span>
+              <small [title]="rotuloTipo(p) + (p.veterinarioNome ? ' · prescrita por ' + p.veterinarioNome : '')">{{ detalhe(p) }}</small>
+              @if (p.status === 'SUSPENSA') {
+                <small class="d-block">Suspensa{{ p.motivoSuspensao ? ': ' + p.motivoSuspensao : '' }}</small>
+              }
+            </td>
+            <td class="periodo">{{ periodo(p) }}</td>
+            <td class="proximo">{{ proximo(p) }}</td>
+            <td>
+              <span class="situacao" [class.ativa]="p.status === 'ATIVA'">{{ p.status === 'ATIVA' ? 'Ativa' : 'Suspensa' }}</span>
+            </td>
+            <td class="acoes">
+              @if (p.status === 'ATIVA' && !encerrada()) {
+                <button type="button" class="btn-quadrado" title="Alterar" aria-label="Alterar prescrição" (click)="emEdicao.set(p)">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button type="button" class="btn-quadrado perigo" title="Suspender" aria-label="Suspender prescrição" (click)="abrirSuspensao(p)">
+                  <i class="fa-solid fa-pause"></i>
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="nota-prescricao">
+    Suspender não apaga o que já foi registrado no mapa: os horários seguintes deixam de aparecer.
+  </p>
+}
+
+@if (emEdicao() !== undefined) {
+  <app-internacao-modal-prescricao
+    [internacao]="internacao()"
+    [prescricao]="emEdicao() ?? null"
+    (fechar)="emEdicao.set(undefined)"
+    (salvo)="aoSalvar()"
+  />
+}
+
+@if (suspendendo(); as s) {
+  <div class="internacao-dialog-overlay">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header modal-escuro">
+          <div>
+            <span class="rotulo">Prescrição</span>
+            <h5 class="modal-title">Suspender {{ s.descricao }}</h5>
+          </div>
+          <button type="button" class="btn-fechar" aria-label="Fechar" (click)="suspendendo.set(null)"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted">Os horários a partir de agora deixam de aparecer no mapa. O que já foi registrado continua no histórico.</p>
+          <label class="form-label" for="motivoSuspensao">Motivo *</label>
+          <input id="motivoSuspensao" class="formControl" maxlength="500" placeholder="Ex.: vômitos cessaram" [ngModel]="motivoSuspensao()" (ngModelChange)="motivoSuspensao.set($event)" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="suspendendo.set(null)">Cancelar</button>
+          <button type="button" class="btn btn-danger" (click)="confirmarSuspensao()"><i class="fa-solid fa-pause me-1"></i> Suspender</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

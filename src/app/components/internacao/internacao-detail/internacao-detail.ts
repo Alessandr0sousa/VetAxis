@@ -6,12 +6,13 @@ import {
   resumoDaFicha,
   secoesDaFicha,
 } from '@features/internacoes';
+import { InternacaoPrescricoes } from '../internacao-prescricoes/internacao-prescricoes';
 import { diariasInternacao, formatarData, getStatusClass, getStatusLabel } from '../internacao-ui.utils';
 
 @Component({
   selector: 'app-internacao-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [],
+  imports: [InternacaoPrescricoes],
   templateUrl: './internacao-detail.html',
 })
 export class InternacaoDetail {
@@ -19,7 +20,7 @@ export class InternacaoDetail {
 
   readonly detailLoading = input.required<boolean>();
   readonly selected = input<InternacaoResponseDTO | null>(null);
-  readonly activeTab = input.required<'resumo' | 'evolucao' | 'alta'>();
+  readonly activeTab = input.required<'resumo' | 'evolucao' | 'prescricao' | 'alta'>();
   readonly selectedIsFinalizado = input.required<boolean>();
 
   readonly evolucoesLoading = input.required<boolean>();
@@ -45,7 +46,7 @@ export class InternacaoDetail {
     return valor === null || valor === undefined ? '-' : valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
-  readonly tabChange = output<'resumo' | 'evolucao' | 'alta'>();
+  readonly tabChange = output<'resumo' | 'evolucao' | 'prescricao' | 'alta'>();
   readonly abrirEvolucao = output<void>();
   readonly carregarEvolucoes = output<number>();
   readonly abrirAlta = output<void>();
@@ -56,7 +57,7 @@ export class InternacaoDetail {
   readonly secoesDaFicha = secoesDaFicha;
   readonly resumoDaFicha = resumoDaFicha;
 
-  onTabChange(tab: 'resumo' | 'evolucao' | 'alta'): void {
+  onTabChange(tab: 'resumo' | 'evolucao' | 'prescricao' | 'alta'): void {
     this.tabChange.emit(tab);
   }
 

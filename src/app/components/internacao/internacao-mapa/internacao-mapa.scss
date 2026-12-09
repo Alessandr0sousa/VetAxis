@@ -1,0 +1,54 @@
+.mapa-pagina { padding: 1.5rem 2rem; }
+
+.mapa-conteudo { display: flex; flex-direction: column; gap: 1rem; }
+
+.mapa-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+.mapa-barra .abas-painel { max-width: 100%; overflow-x: auto; button { flex: none; white-space: nowrap; } }
+.mapa-dia {
+  display: flex; align-items: center; gap: 0.4rem;
+  input { width: 160px; }
+}
+
+.mapa-indicadores {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem;
+
+  .indicador {
+    display: flex; flex-direction: column; gap: 0.1rem; min-width: 0;
+    padding: 0.85rem 1rem; border: 1px solid var(--va-border); border-radius: var(--va-radius-md);
+    background: var(--va-surface); box-shadow: var(--va-shadow-sm);
+    span, small { color: var(--va-text-muted); font-size: 0.78rem; }
+    strong { font-size: 1.5rem; line-height: 1.25; color: var(--va-text); }
+    .ok { color: #1f5f4f; } .atrasada { color: #b91c1c; } .adiada { color: #b45309; }
+  }
+}
+
+.mapa-legenda {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem 1rem;
+  font-size: 0.78rem; color: var(--va-text-muted);
+  span { display: inline-flex; align-items: center; gap: 0.35rem; }
+}
+
+.mapa-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 1rem; align-items: start; }
+
+.mapa-grade-card, .plantao-card {
+  border: 1px solid var(--va-border); border-radius: var(--va-radius-md); background: var(--va-surface);
+  box-shadow: var(--va-shadow-sm); overflow: hidden;
+}
+.mapa-vazio {
+  margin: 0; padding: 2.5rem 1rem; text-align: center; color: var(--va-text-muted);
+  i { display: block; margin-bottom: 0.5rem; font-size: 1.5rem; }
+}
+@media (max-width: 1100px) {
+  .mapa-corpo { grid-template-columns: 1fr; }
+  .plantao-card { position: static; }
+  .mapa-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .mapa-pagina { padding: 1rem; }
+  .mapa-indicadores { grid-template-columns: 1fr 1fr; .indicador strong { font-size: 1.2rem; } }
+}
+@media print {
+  .page-banner .acoes, .mapa-barra, .plantao-card footer { display: none !important; }
+  .mapa-corpo { grid-template-columns: 1fr; }
+  .mapa-rolagem { overflow: visible; }
+}

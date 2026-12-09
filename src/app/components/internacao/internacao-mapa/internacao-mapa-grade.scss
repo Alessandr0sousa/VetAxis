@@ -1,0 +1,66 @@
+@use 'dose';
+
+@include dose.cores-dose;
+@include dose.dose-chip;
+
+.dose-chip {
+  width: 100%; min-width: 0; cursor: pointer;
+  small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
+  &:hover { filter: brightness(0.97); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.18); } }
+.ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--dose-texto); }
+
+.mapa-rolagem { overflow-x: auto; }
+
+.mapa-grade { min-width: calc(250px + var(--colunas) * 86px); }
+.g-linha {
+  display: grid; grid-template-columns: 250px repeat(var(--colunas), minmax(86px, 1fr));
+  border-bottom: 1px solid var(--va-border);
+  &:last-child { border-bottom: 0; }
+  &.suspensa .g-conduta { opacity: 0.6; }
+}
+.g-cabecalho {
+  background: var(--va-surface-soft);
+  > div { padding: 0.55rem 0.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--va-text-muted); }
+  .g-conduta { padding-left: 1rem; }
+  .g-hora { text-align: center; border-left: 1px solid var(--va-border); &.agora { color: #0f766e; background: #effcf8; } }
+}
+.g-paciente {
+  background: var(--va-surface-soft);
+  .g-paciente-info {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 1rem;
+    strong { font-size: 1rem; }
+    span { font-size: 0.78rem; color: var(--va-text-muted); }
+    .chip-status { padding: 0.1rem 0.55rem; border-radius: 999px; background: #e3f3ec; color: #1f5f4f; font-weight: 600; font-size: 0.72rem; }
+  }
+}
+.g-conduta {
+  display: flex; flex-direction: column; justify-content: center; gap: 0.1rem; min-width: 0; padding: 0.5rem 0.75rem 0.5rem 1rem;
+  .nome { font-weight: 600; font-size: 0.86rem; i { color: var(--va-primary); width: 1rem; } }
+  small { color: var(--va-text-muted); font-size: 0.75rem; }
+}
+.g-celula {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
+  padding: 0.35rem 0.3rem; border-left: 1px solid var(--va-border);
+  &.agora { background: #effcf8; }
+}
+.g-faixa {
+  grid-column: 2 / -1; display: flex; align-items: center; padding: 0.4rem 0.5rem; border-left: 1px solid var(--va-border);
+  span {
+    flex: 1; padding: 0.35rem 0.7rem; border: 1px solid #bfdbfe; border-radius: 6px; background: #eff6ff;
+    color: #1d4ed8; font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+}
+.g-sem-prescricao { grid-column: 1 / -1; padding: 0.6rem 1rem; font-size: 0.8rem; color: var(--va-text-muted); }
+
+
+// A conduta fica parada ao rolar os horários (24 horas e celular).
+.g-linha:not(.g-paciente) > .g-conduta { position: sticky; left: 0; z-index: 1; background: var(--va-surface); }
+.g-cabecalho > .g-conduta { background: var(--va-surface-soft) !important; }
+.g-paciente-info { position: sticky; left: 0; }
+
+@media (max-width: 700px) {
+  .mapa-grade { min-width: calc(150px + var(--colunas) * 82px); }
+  .g-linha { grid-template-columns: 150px repeat(var(--colunas), minmax(82px, 1fr)); }
+  .g-conduta { padding-left: 0.75rem; }
+  .g-paciente .g-paciente-info { flex-wrap: wrap; row-gap: 0.15rem; }
+}

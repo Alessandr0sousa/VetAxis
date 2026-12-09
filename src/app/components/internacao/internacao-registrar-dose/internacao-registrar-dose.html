@@ -1,0 +1,78 @@
+<div class="internacao-dialog-overlay" (keydown.escape)="fechar.emit()">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header modal-escuro">
+        <div class="min-w-0">
+          <span class="rotulo">Mapa de execução</span>
+          <h5 class="modal-title">Registrar dose</h5>
+          <small class="d-block text-white-50">{{ subtitulo() }}</small>
+        </div>
+        <button type="button" class="btn-fechar" aria-label="Fechar" (click)="fechar.emit()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        @if (selecao().encerrada) {
+          <div class="alert alert-warning py-2 small">Internação encerrada: o mapa não pode mais ser alterado.</div>
+        }
+        <label class="form-label">O que aconteceu</label>
+        <div class="opcoes-segmentadas mb-3" role="radiogroup" aria-label="O que aconteceu">
+          @for (o of opcoes; track o.valor) {
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="situacao() === o.valor"
+              [class]="situacao() === o.valor ? 'ativa ' + o.classe : ''"
+              (click)="situacao.set(o.valor)"
+            >
+              <i [class]="o.icone"></i> {{ o.rotulo }}
+            </button>
+          }
+        </div>
+
+        <div class="row g-3">
+          @if (situacao() === 'REALIZADA') {
+            <div class="col-12 col-sm-6">
+              <label class="form-label" for="realizadaEm">Hora da aplicação</label>
+              <input id="realizadaEm" type="datetime-local" class="formControl" [ngModel]="realizadaEm()" (ngModelChange)="realizadaEm.set($event)" />
+            </div>
+          }
+          @if (situacao() === 'ADIADA') {
+            <div class="col-12 col-sm-6">
+              <label class="form-label" for="adiadaPara">Novo horário *</label>
+              <input id="adiadaPara" type="datetime-local" class="formControl" [ngModel]="adiadaPara()" (ngModelChange)="adiadaPara.set($event)" />
+            </div>
+          }
+          @if (situacao() !== 'REALIZADA') {
+            <div class="col-12" [class.col-sm-6]="situacao() === 'ADIADA'">
+              <label class="form-label" for="motivo">Motivo *</label>
+              <input id="motivo" class="formControl" list="motivosDose" maxlength="500" placeholder="Escolha ou digite" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" />
+              <datalist id="motivosDose">
+                @for (m of motivos(); track m) { <option [value]="m"></option> }
+              </datalist>
+            </div>
+          }
+          <div class="col-12">
+            <label class="form-label" for="observacao">Observação</label>
+            <input id="observacao" class="formControl" maxlength="1000" placeholder="Opcional" [ngModel]="observacao()" (ngModelChange)="observacao.set($event)" />
+          </div>
+        </div>
+
+        @if (registroAtual(); as r) {
+          <p class="small text-muted mt-3 mb-0"><i class="fa-regular fa-clock me-1"></i>{{ r }}</p>
+        }
+      </div>
+
+      <div class="modal-footer">
+        @if (selecao().dose.execucaoId && !selecao().encerrada) {
+          <button type="button" class="btn btn-outline-danger me-auto" (click)="desfazer()">
+            <i class="fa-solid fa-rotate-left me-1"></i> Desfazer registro
+          </button>
+        }
+        <button type="button" class="btn btn-outline-secondary" (click)="fechar.emit()">Cancelar</button>
+        <button type="button" class="btn btn-primary" [disabled]="salvando() || selecao().encerrada" (click)="salvar()">
+          <i class="fa-solid fa-floppy-disk me-1"></i> Salvar registro
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

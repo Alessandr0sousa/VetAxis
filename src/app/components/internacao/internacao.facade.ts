@@ -19,7 +19,7 @@ export class InternacaoFacade {
 
   readonly filtroStatus = signal<StatusInternacao | ''>('');
   readonly busca = signal('');
-  readonly activeTab = signal<'resumo' | 'evolucao' | 'alta'>('resumo');
+  readonly activeTab = signal<'resumo' | 'evolucao' | 'prescricao' | 'alta'>('resumo');
 
   readonly modalNovaInternacao = signal(false);
   readonly modalNovaEvolucao = signal(false);
