@@ -1,0 +1,213 @@
+<section class="mapa-pagina">
+  <div class="agenda-painel">
+    <header class="page-banner">
+      <div class="min-w-0">
+        <span class="rotulo">Gestão clínica</span>
+        <h4 class="titulo">Mapa de execução</h4>
+        <p class="subtitulo">{{ subtitulo() }}</p>
+      </div>
+      <div class="acoes">
+        <a class="btn btn-claro" routerLink="/internacoes"><i class="fa-solid fa-arrow-left me-1"></i> Internações</a>
+        <button type="button" class="btn btn-claro" (click)="imprimir()"><i class="fa-solid fa-print me-1"></i> Imprimir mapa</button>
+      </div>
+    </header>
+
+    <div class="agenda-conteudo mapa-conteudo">
+      <!-- Dia e turno -->
+      <div class="mapa-barra">
+        <div class="mapa-dia">
+          <button type="button" class="btn-quadrado" title="Dia anterior" aria-label="Dia anterior" (click)="mudarDia(-1)">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <input type="date" class="formControl" aria-label="Dia" [ngModel]="dia()" (ngModelChange)="definirDia($event)" />
+          <button type="button" class="btn-quadrado" title="Próximo dia" aria-label="Próximo dia" (click)="mudarDia(1)">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+          @if (!ehHoje()) {
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="irParaAgora()">Hoje</button>
+          }
+        </div>
+        <div class="abas-painel mb-0" role="tablist" aria-label="Turno">
+          @for (t of turnos; track t.valor) {
+            <button type="button" role="tab" [class.ativa]="turno() === t.valor" [attr.aria-selected]="turno() === t.valor" (click)="mudarTurno(t.valor)">
+              {{ t.rotulo }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Indicadores -->
+      @if (indicadores(); as k) {
+        <div class="mapa-indicadores">
+          <div class="indicador">
+            <span>Realizadas no turno</span>
+            <strong class="ok">{{ k.realizadas }} de {{ k.previstas }}</strong>
+            <small>{{ k.percentual }}% concluído</small>
+          </div>
+          <div class="indicador">
+            <span>Próxima hora</span>
+            <strong>{{ k.proximaHora }}</strong>
+            <small>{{ ehHoje() ? 'previstas nos próximos 60 min' : 'só no dia de hoje' }}</small>
+          </div>
+          <div class="indicador">
+            <span>Atrasadas</span>
+            <strong class="atrasada">{{ k.atrasadas }}</strong>
+            <small class="text-truncate">{{ k.primeiraAtrasada }}</small>
+          </div>
+          <div class="indicador">
+            <span>Adiadas ou não realizadas</span>
+            <strong class="adiada">{{ k.adiadasOuNao }}</strong>
+            <small>com motivo registrado</small>
+          </div>
+        </div>
+      }
+
+      <div class="mapa-legenda">
+        @for (l of legenda; track l.classe) {
+          <span><i class="ponto" [class]="'ponto ' + l.classe"></i>{{ l.rotulo }}</span>
+        }
+      </div>
+
+      <div class="mapa-corpo">
+        <!-- Grade paciente × horário -->
+        <div class="mapa-grade-card">
+          @if (carregando() && !mapa()) {
+            <p class="mapa-vazio">Carregando o mapa...</p>
+          } @else if (grade().length === 0) {
+            <p class="mapa-vazio">
+              <i class="fa-solid fa-bed-pulse"></i>
+              Nenhum paciente internado neste período.
+            </p>
+          } @else {
+            <div class="mapa-rolagem">
+              <div class="mapa-grade" [style.--colunas]="horas().length">
+                <div class="g-linha g-cabecalho">
+                  <div class="g-conduta">Paciente / conduta</div>
+                  @for (h of horas(); track $index) {
+                    <div class="g-hora" [class.agora]="$index === colunaAgora()">
+                      {{ hhmm(h).slice(0, 2) }}h{{ $index === colunaAgora() ? ' · agora' : '' }}
+                    </div>
+                  }
+                </div>
+
+                @for (g of grade(); track g.paciente.internacaoId) {
+                  <div class="g-linha g-paciente">
+                    <div class="g-paciente-info">
+                      <strong>{{ g.paciente.petNome }}</strong>
+                      @if (g.info) { <span>{{ g.info }}</span> }
+                      <span class="chip-status">{{ getStatusLabel(g.paciente.statusInternacao) }}</span>
+                    </div>
+                  </div>
+                  @for (l of g.linhas; track l.prescricao.id) {
+                    <div class="g-linha" [class.suspensa]="l.prescricao.status === 'SUSPENSA'">
+                      <div class="g-conduta">
+                        <span class="nome"><i [class]="l.icone"></i> {{ l.prescricao.descricao }}</span>
+                        <small>{{ l.texto }}{{ l.prescricao.status === 'SUSPENSA' ? ' · suspensa' : '' }}</small>
+                      </div>
+                      @if (l.faixa) {
+                        <div class="g-faixa"><span><i class="fa-solid fa-droplet"></i> {{ l.faixa }}</span></div>
+                      } @else {
+                        @for (itens of l.celulas; track $index) {
+                          <div class="g-celula" [class.agora]="$index === colunaAgora()">
+                            @for (it of itens; track $index) {
+                              <button
+                                type="button"
+                                class="dose-chip"
+                                [class]="'dose-chip ' + it.classe"
+                                [title]="'Registrar: ' + l.prescricao.descricao + ' às ' + it.hora"
+                                (click)="abrirDose(g.paciente, l.prescricao, it.dose)"
+                              >
+                                <span class="hora"><i [class]="it.icone"></i> {{ it.hora }}</span>
+                                @if (it.detalhe) { <small>{{ it.detalhe }}</small> }
+                              </button>
+                            }
+                          </div>
+                        }
+                      }
+                    </div>
+                  } @empty {
+                    <div class="g-linha">
+                      <div class="g-sem-prescricao">Sem prescrição no período. Prescreva na aba Prescrição da internação.</div>
+                    </div>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Passagem de plantão -->
+        <aside class="plantao-card">
+          <header>
+            <h5><i class="fa-solid fa-people-arrows"></i> Passagem de plantão</h5>
+            @if (plantao()?.ultimaPassagem; as u) {
+              <small>Última: {{ ddmm(u.dataHora) }} {{ hhmm(u.dataHora) }} · {{ u.passadoPor }} para {{ u.recebidoPor }}</small>
+            } @else {
+              <small>Pendências das últimas 12 h e das próximas 2 h.</small>
+            }
+          </header>
+
+          @for (grupo of gruposPlantao(); track grupo.chave) {
+              <section class="plantao-grupo">
+                <h6 [class]="grupo.classe">{{ grupo.titulo }} ({{ grupo.itens.length }})</h6>
+                @for (it of grupo.itens; track it.prescricaoId + it.horarioPrevisto) {
+                  <button type="button" class="plantao-item" (click)="abrirPendencia(it)">
+                    <strong>{{ tituloPendencia(it, grupo.chave) }}</strong>
+                    <small>{{ textoPendencia(it, grupo.chave) }}</small>
+                  </button>
+                } @empty {
+                  <small class="vazio">Nenhuma.</small>
+                }
+              </section>
+          }
+
+          <footer>
+            <button type="button" class="btn btn-primary w-100" (click)="abrirPassagem()">
+              <i class="fa-solid fa-check me-1"></i> Registrar passagem
+            </button>
+            <small>Fica registrada com o horário, quem passou e quem recebeu o plantão, junto com as pendências acima.</small>
+          </footer>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+@if (doseSelecionada(); as sel) {
+  <app-internacao-registrar-dose [selecao]="sel" (fechar)="doseSelecionada.set(null)" (salvo)="aoRegistrar()" />
+}
+
+@if (passagemAberta()) {
+  <div class="internacao-dialog-overlay">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header modal-escuro">
+          <div>
+            <span class="rotulo">Internação</span>
+            <h5 class="modal-title">Registrar passagem de plantão</h5>
+          </div>
+          <button type="button" class="btn-fechar" aria-label="Fechar" (click)="passagemAberta.set(false)"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+          @if (plantao(); as p) {
+            <p class="passagem-resumo">
+              Pendências que vão junto: atrasadas <strong>{{ p.atrasadas.length }}</strong> · adiadas
+              <strong>{{ p.adiadas.length }}</strong> · não realizadas <strong>{{ p.naoRealizadas.length }}</strong> · próximas 2 horas
+              <strong>{{ p.proximas.length }}</strong>.
+            </p>
+          }
+          <label class="form-label" for="recebidoPor">Quem recebe o plantão *</label>
+          <input id="recebidoPor" class="formControl" maxlength="120" placeholder="Nome de quem assume" [ngModel]="recebidoPor()" (ngModelChange)="recebidoPor.set($event)" />
+          <label class="form-label mt-3" for="obsPassagem">Observações</label>
+          <textarea id="obsPassagem" class="formControl" rows="4" maxlength="5000" placeholder="Intercorrências, pacientes graves, exames pendentes..." [ngModel]="observacoesPassagem()" (ngModelChange)="observacoesPassagem.set($event)"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="passagemAberta.set(false)">Cancelar</button>
+          <button type="button" class="btn btn-primary" [disabled]="salvandoPassagem()" (click)="registrarPassagem()">
+            <i class="fa-solid fa-check me-1"></i> Registrar passagem
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

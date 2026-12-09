@@ -24,6 +24,12 @@
       "ocultoAutonomo": true
     },
     {
+      "label": "Mapa de execução",
+      "icon": "fa-solid fa-table-cells",
+      "routerLink": ["/internacoes/mapa"],
+      "ocultoAutonomo": true
+    },
+    {
       "label": "Escala",
       "icon": "fa-solid fa-calendar-check",
       "routerLink": ["/escala"],

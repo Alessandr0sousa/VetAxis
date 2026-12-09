@@ -8,6 +8,26 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.17.0] - 2026-12-08
+
+Compatível com a API VetAxis 2.17.0.
+
+Requer a API com o mapa de execução da internação (migration `2026_12_08_000028`).
+
+### Adicionado
+- **Mapa de execução da internação** (menu *Mapa de execução* e botão na tela de Internações):
+  pacientes internados × horários do turno (madrugada, manhã, tarde, noite ou 24 horas), com a
+  hora atual destacada, a situação de cada dose (realizada, prevista, atrasada após 15 min, adiada
+  ou não realizada), indicadores do turno, faixa para fluidos contínuos e impressão. Atualiza sozinho
+  a cada minuto.
+- **Registrar dose:** ao clicar num horário, registra aplicada (hora exata), adiada (novo horário e
+  motivo) ou não realizada (motivo), com quem registrou; permite desfazer o registro.
+- **Passagem de plantão:** painel com atrasadas, adiadas, não realizadas e as próximas 2 horas, e
+  registro da passagem (quem recebe e observações) com as pendências do momento.
+- **Aba Prescrição** no detalhe da internação: condutas com horários (medicação do estoque ou livre,
+  fluido, parâmetros, alimentação e cuidados), a cada X horas, contínua ou dose única, com duração e
+  prévia dos horários; alterar e suspender com motivo.
+
 ## [2.16.0] - 2026-12-08
 
 Compatível com a API VetAxis 2.16.0.

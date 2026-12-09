@@ -32,6 +32,13 @@
     </button>
     <button
       type="button"
+      [class]="'tab-btn ' + (activeTab() === 'prescricao' ? 'active' : '')"
+      (click)="onTabChange('prescricao')"
+    >
+      Prescrição
+    </button>
+    <button
+      type="button"
       [class]="'tab-btn ' + (activeTab() === 'alta' ? 'active' : '')"
       (click)="onTabChange('alta')"
     >
@@ -142,6 +149,10 @@
           Próxima
         </button>
       </div>
+    }
+
+    @if (activeTab() === 'prescricao') {
+      <app-internacao-prescricoes [internacao]="internacao" [encerrada]="selectedIsFinalizado()" />
     }
 
     @if (activeTab() === 'alta') {

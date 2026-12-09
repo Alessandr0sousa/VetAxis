@@ -100,6 +100,12 @@ export const routes: Routes = [
           import('./components/agenda/servicos/servicos').then((m) => m.AgendaServicos),
       },
       {
+        path: 'internacoes/mapa',
+        title: 'Mapa de execução',
+        loadComponent: () =>
+          import('./components/internacao/internacao-mapa/internacao-mapa').then((m) => m.InternacaoMapa),
+      },
+      {
         path: 'internacoes',
         title: 'Internações',
         loadComponent: () => import('./components/internacao/internacao').then((m) => m.Internacao),

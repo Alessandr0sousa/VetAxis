@@ -1,0 +1,121 @@
+<div class="internacao-dialog-overlay" (keydown.escape)="fechar.emit()">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header modal-escuro">
+        <div class="min-w-0">
+          <span class="rotulo">Internação</span>
+          <h5 class="modal-title">{{ editando() ? 'Alterar prescrição' : 'Nova prescrição' }}</h5>
+          <small class="d-block text-white-50">{{ subtitulo() }}</small>
+        </div>
+        <button type="button" class="btn-fechar" aria-label="Fechar" (click)="fechar.emit()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <h6 class="secao-prescricao">Conduta</h6>
+        <div class="opcoes-segmentadas mb-3" role="radiogroup" aria-label="Tipo de conduta">
+          @for (t of tipos; track t.valor) {
+            <button type="button" role="radio" [attr.aria-checked]="tipo() === t.valor" [class.ativa]="tipo() === t.valor" (click)="tipo.set(t.valor)">
+              <i [class]="t.icone"></i> {{ t.rotulo }}
+            </button>
+          }
+        </div>
+
+        <div class="row g-3">
+          @if (tipo() === 'MEDICACAO') {
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="item">Medicamento do estoque</label>
+              <select id="item" class="form-select" [ngModel]="itemId()" (ngModelChange)="escolherItem($event)">
+                <option [ngValue]="null">Não usar item do estoque</option>
+                @for (m of medicamentos(); track m.id) {
+                  <option [ngValue]="m.id">{{ m.nome }}{{ m.concentracao ? ' · ' + m.concentracao : '' }}</option>
+                }
+              </select>
+            </div>
+          }
+          <div class="col-12" [class.col-md-6]="tipo() === 'MEDICACAO'">
+            <label class="form-label" for="descricao">{{ tipo() === 'MEDICACAO' ? 'Descrição *' : 'O que fazer *' }}</label>
+            <input
+              id="descricao"
+              class="formControl"
+              maxlength="160"
+              [placeholder]="tipo() === 'PARAMETROS' ? 'Ex.: TPR, mucosas, glicemia e escore de dor' : tipo() === 'FLUIDOTERAPIA' ? 'Ex.: Ringer lactato' : tipo() === 'ALIMENTACAO' ? 'Ex.: Recovery 30 g' : tipo() === 'CUIDADO' ? 'Ex.: Passeio higiênico, troca de curativo' : 'Ex.: Dipirona 500 mg/mL'"
+              [ngModel]="descricao()"
+              (ngModelChange)="descricao.set($event)"
+            />
+          </div>
+          <div class="col-12 col-sm-6">
+            <label class="form-label" for="dose">{{ tipo() === 'FLUIDOTERAPIA' ? 'Taxa / volume' : 'Dose' }}</label>
+            <input id="dose" class="formControl" maxlength="80" [placeholder]="tipo() === 'FLUIDOTERAPIA' ? 'Ex.: 60 mL/h' : 'Ex.: 25 mg/kg (1,25 mL)'" [ngModel]="dose()" (ngModelChange)="dose.set($event)" />
+          </div>
+          <div class="col-12 col-sm-6">
+            <label class="form-label" for="via">Via</label>
+            <input id="via" class="formControl" list="viasPrescricao" maxlength="40" placeholder="Escolha ou digite" [ngModel]="via()" (ngModelChange)="via.set($event)" />
+            <datalist id="viasPrescricao">
+              @for (v of vias; track v) { <option [value]="v"></option> }
+            </datalist>
+          </div>
+        </div>
+
+        <h6 class="secao-prescricao mt-4">Horários</h6>
+        <div class="opcoes-segmentadas mb-3" role="radiogroup" aria-label="Frequência">
+          @for (f of frequencias; track f.valor) {
+            <button type="button" role="radio" [attr.aria-checked]="frequencia() === f.valor" [class.ativa]="frequencia() === f.valor" (click)="frequencia.set(f.valor)">
+              <i [class]="f.icone"></i> {{ f.rotulo }}
+            </button>
+          }
+        </div>
+
+        <div class="row g-3">
+          @if (frequencia() === 'INTERVALO') {
+            <div class="col-12 col-sm-4">
+              <label class="form-label" for="intervalo">Intervalo (horas) *</label>
+              <input id="intervalo" type="number" class="formControl" min="0.25" max="168" step="0.5" list="intervalosPrescricao" [ngModel]="intervaloHoras()" (ngModelChange)="intervaloHoras.set($event)" />
+              <datalist id="intervalosPrescricao">
+                @for (h of intervalos; track h) { <option [value]="h"></option> }
+              </datalist>
+            </div>
+          }
+          <div class="col-12" [class.col-sm-4]="frequencia() === 'INTERVALO'" [class.col-sm-6]="frequencia() !== 'INTERVALO'">
+            <label class="form-label" for="inicio">{{ frequencia() === 'CONTINUA' ? 'Início *' : frequencia() === 'DOSE_UNICA' ? 'Horário *' : 'Primeira dose *' }}</label>
+            <input id="inicio" type="datetime-local" class="formControl" [ngModel]="inicio()" (ngModelChange)="inicio.set($event)" />
+          </div>
+          @if (frequencia() !== 'DOSE_UNICA') {
+            <div class="col-12" [class.col-sm-4]="frequencia() === 'INTERVALO'" [class.col-sm-6]="frequencia() !== 'INTERVALO'">
+              <label class="form-label" for="duracao">Duração (dias)</label>
+              <input id="duracao" type="number" class="formControl" min="1" max="365" placeholder="Sem fim definido" [ngModel]="duracaoDias()" (ngModelChange)="duracaoDias.set($event || null)" />
+            </div>
+          }
+        </div>
+
+        @if (previa(); as pv) {
+          <div class="previa-horarios">
+            <strong><i class="fa-regular fa-calendar me-1"></i>{{ pv.texto }}</strong>
+            @if (pv.horarios.length) {
+              <div class="lista">
+                @for (h of pv.horarios; track $index) {
+                  <span class="dose-chip dose-pendente"><span class="hora"><i class="fa-regular fa-clock"></i> {{ hhmm(h) }}</span><small>{{ ddmm(h) }}</small></span>
+                }
+                @if (pv.resto) { <small class="text-muted">+ {{ pv.resto }}</small> }
+              </div>
+            }
+          </div>
+        }
+
+        <label class="form-label mt-3" for="obsPrescricao">Observações</label>
+        <textarea id="obsPrescricao" class="formControl" rows="2" maxlength="2000" placeholder="Ex.: diluir em 10 mL de NaCl 0,9% e aplicar lentamente" [ngModel]="observacoes()" (ngModelChange)="observacoes.set($event)"></textarea>
+        @if (editando()) {
+          <p class="small text-muted mt-2 mb-0">
+            Com registros no mapa, o início e a frequência não podem mudar: nesse caso, suspenda e crie uma nova prescrição.
+          </p>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="fechar.emit()">Cancelar</button>
+        <button type="button" class="btn btn-primary" [disabled]="salvando()" (click)="salvar()">
+          <i class="fa-solid fa-check me-1"></i> {{ editando() ? 'Salvar alterações' : 'Prescrever' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

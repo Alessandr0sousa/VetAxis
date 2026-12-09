@@ -1,0 +1,27 @@
+.plantao-card {
+  position: sticky; top: 1rem;
+  > header {
+    padding: 0.9rem 1rem 0.75rem; border-bottom: 1px solid var(--va-border);
+    h5 { margin: 0; font-size: 1rem; font-weight: 700; i { color: var(--va-primary); margin-right: 0.35rem; } }
+    small { color: var(--va-text-muted); font-size: 0.75rem; }
+  }
+  > footer {
+    display: flex; flex-direction: column; gap: 0.5rem; padding: 0.85rem 1rem 1rem;
+    small { color: var(--va-text-muted); font-size: 0.75rem; }
+  }
+}
+.plantao-grupo {
+  display: flex; flex-direction: column; gap: 0.35rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--va-border);
+  h6 {
+    margin: 0 0 0.15rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--va-text-muted);
+    &.atrasada { color: #b91c1c; } &.adiada { color: #b45309; }
+  }
+  .vazio { color: var(--va-text-muted); font-size: 0.78rem; }
+}
+.plantao-item {
+  display: flex; flex-direction: column; align-items: flex-start; padding: 0.15rem 0; border: 0; background: none; text-align: left;
+  strong { font-size: 0.84rem; } small { font-size: 0.76rem; color: var(--va-text-muted); }
+  &:hover strong { color: var(--va-primary); }
+}
+.passagem-resumo { font-size: 0.85rem; color: var(--va-text-muted); }
+

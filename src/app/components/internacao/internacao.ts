@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Pet } from '../models/pet';
 import { VeterinarioModel } from '../models/veterinario-model';
 import { PetService } from '@features/pets';
@@ -54,6 +55,7 @@ import {
     InternacaoModalStatus,
     InternacaoModalAlta,
     InternacaoRelatorio,
+    RouterLink,
   ],
   providers: [InternacaoFacade],
   templateUrl: './internacao.html',
@@ -575,7 +577,7 @@ export class Internacao {
     });
   }
 
-  setTab(tab: 'resumo' | 'evolucao' | 'alta'): void {
+  setTab(tab: 'resumo' | 'evolucao' | 'prescricao' | 'alta'): void {
     this.activeTab.set(tab);
     if (tab === 'evolucao') {
       this.carregarEvolucoes(this.evolucoesPage());
