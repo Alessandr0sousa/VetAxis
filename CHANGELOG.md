@@ -8,6 +8,14 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.18.0] - 2026-12-09
+
+Compatível com a API VetAxis 2.18.0.
+
+### Adicionado
+- Tela de Orçamentos (menu Orçamentos) para toda a equipe: cliente do cadastro ou sem cadastro, inclusão de serviços e itens do estoque com preço, desconto, acréscimo e validade; PDF (ver, baixar, compartilhar), envio por e-mail e pelo WhatsApp; aprovação que agenda o atendimento e cria a conta a receber (nos planos com financeiro); recusar, reabrir, duplicar e excluir.
+- Limite de orçamentos por mês do Freemium em Meu plano, Planos e no aviso de plano do Dashboard.
+
 ## [2.17.1] - 2026-12-08
 
 Compatível com a API VetAxis 2.17.1.

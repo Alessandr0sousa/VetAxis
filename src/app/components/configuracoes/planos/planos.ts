@@ -118,6 +118,7 @@ export class Planos implements OnInit {
     if (p.maxServicos !== null) linhas.push(`Até ${p.maxServicos} serviços no catálogo`);
     if (p.maxItensEstoque !== null) linhas.push(`Até ${p.maxItensEstoque} medicamentos e ${p.maxItensEstoque} produtos`);
     if (p.maxAgendamentosMes !== null) linhas.push(`Até ${p.maxAgendamentosMes} agendamentos/mês (consultas e serviços)`);
+    if (p.maxOrcamentosMes !== null) linhas.push(`Até ${p.maxOrcamentosMes} orçamentos/mês`);
     if (p.janelaEscalaDias !== null) {
       linhas.push(`Escala nos próximos ${p.janelaEscalaDias} dias${p.maxDiasEscala !== null ? ` (até ${p.maxDiasEscala} dias)` : ''}`);
     }

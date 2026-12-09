@@ -163,6 +163,15 @@ export const routes: Routes = [
       },
       { path: 'configuracoes/usuarios', redirectTo: 'configuracoes/perfis', pathMatch: 'full' },
 
+      // Orçamentos: toda a equipe, em todos os planos (no Freemium, até 5 por mês)
+      {
+        path: 'orcamentos',
+        title: 'Orçamentos',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN_SISTEMA', 'ADMIN', 'VETERINARIO', 'ATENDENTE'] },
+        loadComponent: () => import('./components/orcamentos/orcamentos').then((m) => m.Orcamentos),
+      },
+
       // Módulos planejados (Financeiro: só ADMIN_SISTEMA enquanto não tiver conteúdo)
       // Financeiro (fora do Freemium): ADMIN e autônomo; o atendente só usa o Faturamento (recebimentos)
       {

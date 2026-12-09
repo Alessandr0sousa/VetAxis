@@ -23,6 +23,8 @@ export interface PlanoCatalogo {
   maxItensEstoque: number | null;
   /** Agendamentos por mês, consultas e serviços somados. */
   maxAgendamentosMes: number | null;
+  /** Orçamentos criados por mês. */
+  maxOrcamentosMes: number | null;
   /** Escala só nos próximos N dias... */
   janelaEscalaDias: number | null;
   /** ...com no máximo N dias com escala. */
@@ -56,6 +58,7 @@ export interface PlanoConta {
     medicamentos: number | null;
     produtos: number | null;
     agendamentosMes: number | null;
+    orcamentosMes: number | null;
     janelaEscalaDias: number | null;
     diasEscala: number | null;
   };
@@ -68,6 +71,7 @@ export interface PlanoConta {
     medicamentos: number;
     produtos: number;
     agendamentosMes: number;
+    orcamentosMes: number;
     diasEscala?: number;
   };
   /** Telas incluídas no plano contratado. */
