@@ -104,7 +104,7 @@
           <small>Localização e dados do imóvel.</small>
         </header>
         <div class="row g-3">
-          <div class="col-6 col-md-3 form-field" formGroupName="endereco">
+          <div class="col-12 col-md-3 form-field" formGroupName="endereco">
             <label for="cep" class="form-label">CEP</label>
             <input
               id="cep"
@@ -121,7 +121,7 @@
             <div class="field-error">CEP inválido.</div>
             }
           </div>
-          <div class="col-6 col-md-7 form-field" formGroupName="endereco">
+          <div class="col-8 col-md-7 form-field" formGroupName="endereco">
             <label for="cidade" class="form-label">Município</label>
             <input
               formControlName="cidade"
@@ -134,7 +134,7 @@
             <div class="field-error">Município é obrigatório.</div>
             }
           </div>
-          <div class="col-12 col-md-2 form-field" formGroupName="endereco">
+          <div class="col-4 col-md-2 form-field" formGroupName="endereco">
             <label for="uf" class="form-label">UF</label>
             <input
               formControlName="uf"
@@ -180,7 +180,7 @@
               type="text"
               class="formControl"
               formControlName="numero"
-              placeholder="Digite o número"
+              placeholder="Nº"
             />
             @if (form.get('endereco.numero')?.invalid && form.get('endereco.numero')?.touched) {
             <div class="field-error">Número é obrigatório.</div>

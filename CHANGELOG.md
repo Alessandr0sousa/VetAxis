@@ -8,6 +8,29 @@ correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.17.1] - 2026-12-08
+
+Compatível com a API VetAxis 2.17.1.
+
+### Corrigido
+- **Layout em smartphones** (revisado em 390 px de largura, tela a tela):
+  - Agenda do dia: hora e paciente na primeira linha e status com as ações embaixo. Antes o nome
+    do pet quebrava letra a letra e o veterinário aparecia cortado.
+  - Tabelas largas: a mensagem de lista vazia ou "Carregando..." começa na borda visível em vez
+    de ficar cortada no meio da tabela.
+  - Banner das telas: mais compacto, e com duas ou mais ações os botões ficam do mesmo tamanho,
+    dois por linha (Estoque, Mapa de execução, Internações).
+  - Filtros do Financeiro e de Perfis de acesso: rótulo em cima do campo, De/Até lado a lado, as
+    setas de mês junto ao título "Período" e o botão de buscar ou apurar no fim.
+  - Dashboard: indicadores em duas colunas e cabeçalhos dos cartões sem a contagem quebrada.
+  - Escala de veterinários: calendário compacto, com cada plantão como uma barrinha (o detalhe
+    fica no painel do dia), e o rótulo do banner volta a ter contraste.
+  - Cadastros de cliente, funcionário e veterinário: CEP na linha inteira, Município ao lado da
+    UF e campo Nº legível.
+  - Conta do Faturamento: a tabela de itens rola na horizontal com a descrição legível, e as
+    observações ficam acima dos totais.
+  - Relatório de caixa: indicadores em duas colunas.
+
 ## [2.17.0] - 2026-12-08
 
 Compatível com a API VetAxis 2.17.0.

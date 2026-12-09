@@ -245,6 +245,32 @@ body {
 
 .agenda-conteudo { padding: 1.25rem 1.5rem 1.5rem; }
 
+/* Celular: banner mais compacto e ações com a mesma largura (duas por linha) */
+@media (max-width: 576px) {
+  .page-banner,
+  .agenda-painel .page-banner { padding: 1.1rem 1rem; }
+
+  .page-banner {
+    .titulo { font-size: 1.35rem; }
+
+    .acoes:has(> .btn + .btn) {
+      width: 100%;
+
+      > .btn {
+        flex: 1 1 40%;
+        min-width: 0;
+        overflow: hidden;
+        padding-inline: 0.5rem;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+
+  .agenda-conteudo { padding: 1rem 0.75rem; }
+}
+
 /* Formulários em painel: cards lado a lado e rodapé com as ações */
 .painel-form-grid {
   display: grid;
@@ -486,6 +512,11 @@ body {
 
 td.empty-state {
   display: table-cell;
+}
+
+/* Tabela larga no celular: a mensagem começa na borda visível em vez de centralizar na largura toda */
+@media (max-width: 576px) {
+  .table-responsive td.empty-state { text-align: left; }
 }
 
 /* --------------------------------------------------------------------------

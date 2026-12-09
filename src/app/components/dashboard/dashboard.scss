@@ -58,7 +58,9 @@
 .panel-header {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 0.4rem 0.75rem;
   padding: 0.85rem 1rem;
 
   h2 {
@@ -81,6 +83,7 @@
   color: var(--va-text-muted);
   font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .info-list {
@@ -164,7 +167,10 @@ li:has(.vet-avatar) .title { text-transform: uppercase; }
 }
 
 @media (max-width: 520px) {
-  .kpi-grid {
-    grid-template-columns: 1fr;
-  }
+  .kpi-grid { gap: 0.6rem; }
+
+  /* Número ímpar de indicadores: o último ocupa a linha inteira */
+  .kpi-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  .kpi-card { padding: 0.75rem 0.85rem; }
 }
