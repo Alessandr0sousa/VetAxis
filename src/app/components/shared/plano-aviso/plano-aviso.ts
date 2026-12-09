@@ -4,12 +4,13 @@ import { PlanoConta, PlanoService } from '@features/planos';
 import { UserProfileService } from '@infrastructure/storage';
 
 /** Limites mostrados além de usuários e pets (só aparecem os que o plano limita). */
-const OUTROS_LIMITES: { chave: 'clientes' | 'servicos' | 'medicamentos' | 'produtos' | 'agendamentosMes' | 'diasEscala'; icone: string; rotulo: string }[] = [
+const OUTROS_LIMITES: { chave: 'clientes' | 'servicos' | 'medicamentos' | 'produtos' | 'agendamentosMes' | 'orcamentosMes' | 'diasEscala'; icone: string; rotulo: string }[] = [
   { chave: 'clientes', icone: 'fa-solid fa-user', rotulo: 'clientes' },
   { chave: 'servicos', icone: 'fa-solid fa-briefcase-medical', rotulo: 'serviços' },
   { chave: 'medicamentos', icone: 'fa-solid fa-pills', rotulo: 'medicamentos' },
   { chave: 'produtos', icone: 'fa-solid fa-box', rotulo: 'produtos' },
   { chave: 'agendamentosMes', icone: 'fa-solid fa-calendar-days', rotulo: 'agendamentos no mês' },
+  { chave: 'orcamentosMes', icone: 'fa-solid fa-file-invoice', rotulo: 'orçamentos no mês' },
   { chave: 'diasEscala', icone: 'fa-solid fa-calendar-check', rotulo: 'dias de escala' },
 ];
 

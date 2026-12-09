@@ -30,6 +30,12 @@
       "ocultoAutonomo": true
     },
     {
+      "label": "Orçamentos",
+      "icon": "fa-solid fa-file-invoice",
+      "routerLink": ["/orcamentos"],
+      "roles": ["ADMIN_SISTEMA", "ADMIN", "VETERINARIO", "ATENDENTE"]
+    },
+    {
       "label": "Escala",
       "icon": "fa-solid fa-calendar-check",
       "routerLink": ["/escala"],

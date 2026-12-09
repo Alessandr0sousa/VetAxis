@@ -1,0 +1,424 @@
+<section class="page">
+ <div class="agenda-painel">
+  <header class="page-banner">
+    <div class="min-w-0">
+      <span class="rotulo">Atendimento</span>
+      <h4 class="titulo">Orçamentos</h4>
+      <p class="subtitulo">Monte o orçamento, envie em PDF ao cliente e, aprovado, transforme em agendamento.</p>
+    </div>
+    <div class="acoes">
+      <button type="button" class="btn btn-destaque" (click)="novo()"><i class="fa-solid fa-plus me-1"></i> Novo orçamento</button>
+    </div>
+  </header>
+
+  <div class="agenda-conteudo">
+    <div class="card">
+      <div class="card-header filtros-painel">
+        <select class="formControl" [ngModel]="filtroStatus()" (ngModelChange)="filtroStatus.set($event); carregar()">
+          <option value="PENDENTE">Aguardando resposta</option>
+          <option value="ABERTO">Abertos</option>
+          <option value="ENVIADO">Enviados</option>
+          <option value="APROVADO">Aprovados</option>
+          <option value="RECUSADO">Recusados</option>
+          <option value="EXPIRADO">Expirados</option>
+          <option value="">Todos</option>
+        </select>
+        <input class="formControl busca" placeholder="Buscar nº, cliente ou pet" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="carregar()" />
+        <label>De <input type="date" class="formControl" [ngModel]="de()" (ngModelChange)="de.set($event)" /></label>
+        <label>Até <input type="date" class="formControl" [ngModel]="ate()" (ngModelChange)="ate.set($event)" /></label>
+        <button type="button" class="btn btn-sm btn-filtro" (click)="carregar()"><i class="fa-solid fa-magnifying-glass me-1"></i> Buscar</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 tabela-painel">
+          <thead>
+            <tr><th>Nº</th><th>Data</th><th>Cliente / pet</th><th>Validade</th><th class="text-end">Total</th><th>Situação</th><th></th></tr>
+          </thead>
+          <tbody>
+            @if (carregando()) {
+              <tr><td colspan="7" class="empty-state"><span class="spinner-border spinner-border-sm"></span> Carregando...</td></tr>
+            } @else {
+              @for (o of orcamentos(); track o.id) {
+                <tr>
+                  <td><a href="" class="fw-bold" (click)="$event.preventDefault(); abrir(o)">{{ o.numeroFormatado }}</a></td>
+                  <td class="text-nowrap">{{ dataBR(o.data) }}</td>
+                  <td>
+                    <strong>{{ o.clienteNome || 'Cliente não informado' }}</strong>
+                    <div class="small text-muted">{{ o.petNome }}</div>
+                  </td>
+                  <td class="text-nowrap">{{ dataBR(o.validade) }}</td>
+                  <td class="text-end text-nowrap fw-bold">{{ reais(o.total) }}</td>
+                  <td><span class="status-chip orcamento-{{ o.status.toLowerCase() }}">{{ rotuloStatus(o.status) }}</span></td>
+                  <td class="text-end text-nowrap acoes">
+                    <button type="button" class="btn btn-sm" title="Ver PDF" (click)="verPdf(o)"><i class="fa-regular fa-file-pdf"></i></button>
+                    <button type="button" class="btn btn-sm" title="Enviar pelo WhatsApp" (click)="whatsapp(o)"><i class="fa-brands fa-whatsapp"></i></button>
+                    <button type="button" class="btn btn-sm" title="Enviar por e-mail" (click)="abrirEmail(o)"><i class="fa-regular fa-envelope"></i></button>
+                    <button type="button" class="btn btn-sm btn-primary" (click)="abrir(o)">Abrir</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="7" class="empty-state">Nenhum orçamento encontrado.</td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPaginas() > 1) {
+        <div class="card-footer paginacao">
+          <span class="small text-muted">{{ total() }} orçamentos</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="pagina() === 0" (click)="carregar(pagina() - 1)">Anterior</button>
+          <span class="small">{{ pagina() + 1 }} / {{ totalPaginas() }}</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="pagina() + 1 >= totalPaginas()" (click)="carregar(pagina() + 1)">Próxima</button>
+        </div>
+      }
+    </div>
+  </div>
+ </div>
+
+  <!-- ======================= Diálogo: orçamento (novo ou edição) ======================= -->
+  @if (edicao(); as e) {
+    <div class="internacao-dialog-overlay">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header modal-escuro">
+            <div>
+              <span class="rotulo">Orçamentos</span>
+              <h5 class="modal-title">{{ e.id ? 'Editar orçamento nº ' + e.numero : 'Novo orçamento' }}</h5>
+            </div>
+            <button type="button" class="btn-fechar" aria-label="Fechar" (click)="edicao.set(null)"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="modal-body">
+            <div class="itens-topo">
+              <h6>Cliente</h6>
+              <div class="btn-group btn-group-sm" role="group" aria-label="Tipo de cliente">
+                <button type="button" class="btn" [class.btn-primary]="e.cadastrado" [class.btn-outline-secondary]="!e.cadastrado" (click)="alternarCadastro(e, true)">Do cadastro</button>
+                <button type="button" class="btn" [class.btn-primary]="!e.cadastrado" [class.btn-outline-secondary]="e.cadastrado" (click)="alternarCadastro(e, false)">Sem cadastro</button>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              @if (e.cadastrado) {
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Cliente</label>
+                  <select class="formControl" [ngModel]="e.clienteId" (ngModelChange)="escolherCliente(e, $event)">
+                    <option [ngValue]="null">Sem cliente (orçamento avulso)</option>
+                    @for (c of clientes(); track c.id) { <option [ngValue]="c.id">{{ c.nome }}</option> }
+                  </select>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Pet</label>
+                  <select class="formControl" [(ngModel)]="e.petId" [disabled]="!e.clienteId">
+                    <option [ngValue]="null">Não informado</option>
+                    @for (p of petsDoCliente(e.clienteId); track p.id) { <option [ngValue]="p.id">{{ p.nome }}{{ p.especie ? ' (' + p.especie + ')' : '' }}</option> }
+                  </select>
+                </div>
+              } @else {
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Nome do cliente</label>
+                  <input class="formControl" [(ngModel)]="e.clienteNome" maxlength="160" placeholder="Opcional" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Nome do pet</label>
+                  <input class="formControl" [(ngModel)]="e.petNome" maxlength="120" placeholder="Opcional" />
+                </div>
+              }
+              <div class="col-12 col-md-6">
+                <label class="form-label">Telefone (WhatsApp)</label>
+                <input class="formControl" [(ngModel)]="e.clienteTelefone" maxlength="30" placeholder="(11) 99999-9999" />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">E-mail</label>
+                <input type="email" class="formControl" [(ngModel)]="e.clienteEmail" maxlength="160" />
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              @if (!autonomo) {
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Veterinário responsável</label>
+                  <select class="formControl" [(ngModel)]="e.veterinarioId">
+                    <option [ngValue]="null">Não informado</option>
+                    @for (v of veterinarios(); track v.id) { <option [ngValue]="v.id">{{ v.nome }}</option> }
+                  </select>
+                </div>
+              }
+              <div class="col-6 col-md-3">
+                <label class="form-label">Data *</label>
+                <input type="date" class="formControl" [(ngModel)]="e.data" />
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label">Válido até *</label>
+                <input type="date" class="formControl" [(ngModel)]="e.validade" />
+              </div>
+            </div>
+
+            <div class="itens-topo">
+              <h6>Itens do orçamento</h6>
+            </div>
+            <div class="inclusao">
+              <input class="formControl" placeholder="Filtrar serviços e itens do estoque" [ngModel]="filtroItem()" (ngModelChange)="filtroItem.set($event)" />
+              <select class="formControl" [ngModel]="opcaoEscolhida()" (ngModelChange)="opcaoEscolhida.set($event)">
+                <option value="">Escolha um serviço ou item do estoque ({{ opcoesFiltradas().length }})</option>
+                @for (o of opcoesFiltradas(); track o.chave) {
+                  <option [value]="o.chave">
+                    {{ o.tipo === 'SERVICO' ? 'Serviço' : 'Estoque' }} · {{ o.nome }}{{ o.detalhe ? ' (' + o.detalhe + ')' : '' }} · {{ o.preco === null ? 'sem preço' : reais(o.preco) }}
+                  </option>
+                }
+              </select>
+              <button type="button" class="btn btn-sm btn-filtro" [disabled]="!opcaoEscolhida()" (click)="incluirItem()"><i class="fa-solid fa-plus me-1"></i> Incluir</button>
+            </div>
+            <div class="itens-caixa">
+            <table class="table table-sm align-middle itens tabela-painel mb-0">
+              <thead><tr><th>Item</th><th class="num">Qtd.</th><th class="num">Valor unit.</th><th class="num">Total</th><th></th></tr></thead>
+              <tbody>
+                @for (i of e.itens; track $index) {
+                  <tr>
+                    <td>
+                      <input class="formControl" [(ngModel)]="i.descricao" maxlength="160" />
+                      <span class="tipo-item">{{ i.tipo === 'SERVICO' ? 'Serviço' : 'Produto / medicamento' }}</span>
+                    </td>
+                    <td class="num"><input type="number" min="0" step="0.001" class="formControl" [(ngModel)]="i.quantidade" (ngModelChange)="atualizarEdicao()" /></td>
+                    <td class="num"><input campoMoeda class="formControl" [(ngModel)]="i.valorUnitario" (ngModelChange)="atualizarEdicao()" /></td>
+                    <td class="num text-nowrap">{{ reais(totalItem(i)) }}</td>
+                    <td><button type="button" class="btn btn-sm btn-remover" title="Remover" (click)="removerItem(i)"><i class="fa-regular fa-trash-can"></i></button></td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="5" class="empty-state">Inclua serviços do catálogo e itens do estoque.</td></tr>
+                }
+              </tbody>
+            </table>
+            </div>
+            <p class="small text-muted mt-1 mb-0">Nada é reservado nem baixado do estoque: a baixa só acontece quando o orçamento aprovado vira atendimento e ele é executado.</p>
+
+            <div class="conta-rodape">
+            <div class="obs">
+              <label class="form-label">Observações (saem no documento)</label>
+              <textarea class="formControl" rows="4" [(ngModel)]="e.observacoes" maxlength="4000" placeholder="Ex.: jejum de 8 horas, formas de pagamento..."></textarea>
+            </div>
+            <div class="totais">
+              <div><span>Subtotal</span><strong>{{ reais(subtotalEdicao()) }}</strong></div>
+              <label><span>Desconto</span><input campoMoeda class="formControl" [(ngModel)]="e.desconto" (ngModelChange)="atualizarEdicao()" /></label>
+              <label><span>Acréscimo</span><input campoMoeda class="formControl" [(ngModel)]="e.acrescimo" (ngModelChange)="atualizarEdicao()" /></label>
+              <div class="total-final"><span>Total</span><strong>{{ reais(totalEdicao(e)) }}</strong></div>
+            </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="edicao.set(null)">Cancelar</button>
+            <button type="button" class="btn btn-primary" [disabled]="salvando()" (click)="salvar()">
+              @if (salvando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+              Salvar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ======================= Diálogo: detalhe ======================= -->
+  @if (detalhe(); as d) {
+    <div class="internacao-dialog-overlay" (click)="detalhe.set(null)">
+      <div class="modal-dialog modal-lg" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+          <div class="modal-header modal-escuro">
+            <div>
+              <span class="rotulo">Orçamento nº {{ d.numeroFormatado }}</span>
+              <h5 class="modal-title">{{ d.clienteNome || 'Cliente não informado' }}{{ d.petNome ? ' · ' + d.petNome : '' }}</h5>
+            </div>
+            <button type="button" class="btn-fechar" aria-label="Fechar" (click)="detalhe.set(null)"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="modal-body">
+            <div class="resumo-orcamento">
+              <span class="status-chip orcamento-{{ d.status.toLowerCase() }}">{{ rotuloStatus(d.status) }}</span>
+              <span>Emissão <strong>{{ dataBR(d.data) }}</strong></span>
+              <span>Válido até <strong>{{ dataBR(d.validade) }}</strong></span>
+              @if (d.veterinarioNome) { <span>Veterinário <strong>{{ d.veterinarioNome }}</strong></span> }
+              @if (d.enviadoEm) { <span class="text-muted">Enviado em {{ dataBR(d.enviadoEm) }}</span> }
+            </div>
+            @if (d.agendamento) {
+              <div class="alert alert-success py-2 small mb-3">
+                <i class="fa-solid fa-calendar-check me-1"></i>
+                Agendado: {{ nomeTipoAgendamento(d.agendamento.tipoAgendamento) }} em {{ dataBR(d.agendamento.dia) }} às {{ d.agendamento.horario }}.
+                @if (d.contaReceberId) { Conta a receber criada no Faturamento. }
+                O estoque é baixado quando o atendimento for executado.
+              </div>
+            }
+            @if (d.status === 'EXPIRADO') {
+              <div class="alert alert-warning py-2 small mb-3">A validade venceu. Edite o orçamento e atualize a validade para enviar ou aprovar de novo.</div>
+            }
+            <table class="table table-sm">
+              <thead><tr><th>Item</th><th class="num">Qtd.</th><th class="num">Valor unit.</th><th class="num">Total</th></tr></thead>
+              <tbody>
+                @for (i of d.itens; track i.id) {
+                  <tr>
+                    <td>{{ i.descricao }}<span class="tipo-item">{{ i.tipo === 'SERVICO' ? 'Serviço' : 'Produto / medicamento' }}</span></td>
+                    <td class="num">{{ i.quantidade }}</td>
+                    <td class="num">{{ reais(i.valorUnitario) }}</td>
+                    <td class="num">{{ reais(i.valorTotal) }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr><td colspan="3" class="num">Subtotal</td><td class="num">{{ reais(d.subtotal) }}</td></tr>
+                @if (d.desconto) { <tr><td colspan="3" class="num">Desconto</td><td class="num">− {{ reais(d.desconto) }}</td></tr> }
+                @if (d.acrescimo) { <tr><td colspan="3" class="num">Acréscimo</td><td class="num">+ {{ reais(d.acrescimo) }}</td></tr> }
+                <tr><th colspan="3" class="num">Total</th><th class="num">{{ reais(d.total) }}</th></tr>
+              </tfoot>
+            </table>
+            @if (d.observacoes) { <p class="small observacoes">{{ d.observacoes }}</p> }
+
+            <div class="envio">
+              <span class="small text-muted">Documento:</span>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="verPdf(d)"><i class="fa-regular fa-file-pdf me-1"></i> Ver PDF</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="baixarPdf(d)"><i class="fa-solid fa-download me-1"></i> Baixar</button>
+              <button type="button" class="btn btn-sm btn-whatsapp" (click)="whatsapp(d)"><i class="fa-brands fa-whatsapp me-1"></i> WhatsApp</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="abrirEmail(d)"><i class="fa-regular fa-envelope me-1"></i> E-mail</button>
+              @if (podeCompartilhar) {
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="compartilhar(d)"><i class="fa-solid fa-share-nodes me-1"></i> Compartilhar</button>
+              }
+            </div>
+          </div>
+          <div class="modal-footer">
+            @if (gestor && d.status !== 'APROVADO') {
+              <button type="button" class="btn btn-outline-danger me-auto" (click)="excluir(d)">Excluir</button>
+            }
+            <button type="button" class="btn btn-outline-secondary" (click)="duplicar(d)">Duplicar</button>
+            @if (pendente(d)) {
+              <button type="button" class="btn btn-outline-secondary" (click)="editar(d)">Editar</button>
+              <button type="button" class="btn btn-outline-danger" (click)="recusar(d)">Recusado</button>
+              @if (d.status !== 'EXPIRADO') {
+                <button type="button" class="btn btn-success" (click)="abrirAprovacao(d)"><i class="fa-solid fa-check me-1"></i> Aprovar e agendar</button>
+              }
+            }
+            @if (d.status === 'RECUSADO') {
+              <button type="button" class="btn btn-outline-secondary" (click)="reabrir(d)">Reabrir</button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ======================= Diálogo: aprovação ======================= -->
+  @if (aprovacao(); as a) {
+    <div class="internacao-dialog-overlay">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header modal-escuro">
+            <div>
+              <span class="rotulo">Orçamento nº {{ a.orcamento.numeroFormatado }} · {{ reais(a.orcamento.total) }}</span>
+              <h5 class="modal-title">Aprovar e agendar</h5>
+            </div>
+            <button type="button" class="btn-fechar" aria-label="Fechar" (click)="aprovacao.set(null)"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-2">
+              @if (!a.orcamento.petId) {
+                <div class="col-12">
+                  <div class="alert alert-info py-2 small mb-1">O orçamento não tem pet do cadastro. Escolha o cliente e o pet para agendar (cadastre-os antes, se forem novos).</div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Cliente *</label>
+                  <select class="formControl" [(ngModel)]="a.clienteId" (ngModelChange)="a.petId = null">
+                    <option [ngValue]="null">Escolha</option>
+                    @for (c of clientes(); track c.id) { <option [ngValue]="c.id">{{ c.nome }}</option> }
+                  </select>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Pet *</label>
+                  <select class="formControl" [(ngModel)]="a.petId" [disabled]="!a.clienteId">
+                    <option [ngValue]="null">Escolha</option>
+                    @for (p of petsDoCliente(a.clienteId); track p.id) { <option [ngValue]="p.id">{{ p.nome }}</option> }
+                  </select>
+                </div>
+              }
+              <div class="col-12 col-md-6">
+                <label class="form-label">Agendar como *</label>
+                <select class="formControl" [(ngModel)]="a.tipoAgendamento">
+                  @for (t of tiposAgendamento(); track t.valor) { <option [value]="t.valor">{{ t.rotulo }}</option> }
+                </select>
+              </div>
+              @if (a.tipoAgendamento === 'SERVICO') {
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Serviço *</label>
+                  <select class="formControl" [(ngModel)]="a.servicoId">
+                    <option [ngValue]="null">Escolha</option>
+                    @for (s of servicosAtivos(); track s.chave) { <option [ngValue]="s.id">{{ s.nome }}</option> }
+                  </select>
+                </div>
+              }
+              @if (a.tipoAgendamento === 'CIRURGIA' || a.tipoAgendamento === 'EXAME') {
+                <div class="col-12 col-md-6">
+                  <label class="form-label">{{ a.tipoAgendamento === 'CIRURGIA' ? 'Tipo da cirurgia' : 'Tipo do exame' }}</label>
+                  <input class="formControl" [(ngModel)]="a.descricao" maxlength="255" />
+                </div>
+              }
+              @if (!autonomo) {
+                <div class="col-12">
+                  <label class="form-label">Veterinário *</label>
+                  <select class="formControl" [(ngModel)]="a.veterinarioId">
+                    <option [ngValue]="null">Escolha</option>
+                    @for (v of veterinarios(); track v.id) { <option [ngValue]="v.id">{{ v.nome }}</option> }
+                  </select>
+                </div>
+              }
+              <div class="col-6">
+                <label class="form-label">Data *</label>
+                <input type="date" class="formControl" [(ngModel)]="a.dia" />
+              </div>
+              <div class="col-6">
+                <label class="form-label">Horário *</label>
+                <input type="time" class="formControl" [(ngModel)]="a.horario" />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Observações do agendamento</label>
+                <textarea class="formControl" rows="2" [(ngModel)]="a.observacoes" maxlength="2000"></textarea>
+              </div>
+              @if (recursos().financeiro) {
+                <div class="col-12">
+                  <label class="form-check">
+                    <input type="checkbox" class="form-check-input" [(ngModel)]="a.gerarConta" />
+                    <span class="form-check-label">Criar a conta a receber com os itens do orçamento</span>
+                  </label>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="aprovacao.set(null)">Cancelar</button>
+            <button type="button" class="btn btn-success" [disabled]="salvando()" (click)="aprovar()">
+              @if (salvando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+              Aprovar e agendar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ======================= Diálogo: e-mail ======================= -->
+  @if (envioEmail(); as m) {
+    <div class="internacao-dialog-overlay">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Enviar orçamento nº {{ m.orcamento.numeroFormatado }} por e-mail</h5>
+            <button type="button" class="btn-close" aria-label="Fechar" (click)="envioEmail.set(null)"></button>
+          </div>
+          <div class="modal-body">
+            <label class="form-label">E-mail *</label>
+            <input type="email" class="formControl mb-2" [(ngModel)]="m.email" maxlength="160" />
+            <label class="form-label">Mensagem (opcional)</label>
+            <textarea class="formControl" rows="3" [(ngModel)]="m.mensagem" maxlength="2000"></textarea>
+            <p class="small text-muted mt-2 mb-0">O PDF do orçamento vai anexado. As respostas do cliente chegam no e-mail da clínica.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="envioEmail.set(null)">Cancelar</button>
+            <button type="button" class="btn btn-primary" [disabled]="salvando()" (click)="enviarEmail()">
+              @if (salvando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+              Enviar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>

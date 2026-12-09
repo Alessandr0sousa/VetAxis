@@ -29,6 +29,10 @@ const LINHAS: Linha[] = [
     valor: (p) => (p.maxAgendamentosMes === null ? 'Sem limite' : `${p.maxAgendamentosMes} por mês`),
   },
   {
+    rotulo: 'Orçamentos', icone: 'fa-solid fa-file-invoice',
+    valor: (p) => (p.maxOrcamentosMes === null ? 'Sem limite' : `${p.maxOrcamentosMes} por mês`),
+  },
+  {
     rotulo: 'Escala', icone: 'fa-solid fa-calendar-check',
     valor: (p) => (p.janelaEscalaDias === null ? 'Sem limite'
       : `Próximos ${p.janelaEscalaDias} dias${p.maxDiasEscala !== null ? ` (até ${p.maxDiasEscala})` : ''}`),
