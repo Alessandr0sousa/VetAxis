@@ -1,3 +1,5 @@
+@use '../../shared/filtros-painel-celular';
+
 .filtros {
   display: flex;
   flex-wrap: wrap;
@@ -112,3 +114,11 @@
 .despesa-aberta { --va-status-bg: #fef3c7; --va-status-fg: #92400e; }
 .despesa-vencida { --va-status-bg: #fee2e2; --va-status-fg: #991b1b; }
 .despesa-paga { --va-status-bg: #dcfce7; --va-status-fg: #166534; }
+
+/* Celular: itens rolam na horizontal e observações ficam acima dos totais */
+@media (max-width: 576px) {
+  .itens-caixa { overflow-x: auto; }
+  .itens { min-width: 640px; }
+  .itens td:first-child { min-width: 190px; }
+  .conta-rodape { grid-template-columns: 1fr; }
+}
