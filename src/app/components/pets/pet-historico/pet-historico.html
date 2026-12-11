@@ -1,4 +1,5 @@
-<section class="page">
+<section [class.page]="!embutido()">
+  @if (!embutido()) {
   <header class="page-header">
     <div class="page-header-main">
       <h4 class="screen-title"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Histórico do pet</h4>
@@ -8,6 +9,7 @@
       <a routerLink="/pets" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i> Voltar</a>
     </div>
   </header>
+  }
 
   @if (carregando()) {
     <div class="empty-state">

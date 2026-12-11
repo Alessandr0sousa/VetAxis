@@ -1,0 +1,176 @@
+<section [class.page]="!embutido()">
+  @if (!embutido()) {
+  <header class="page-header">
+    <div class="page-header-main">
+      <h4 class="screen-title"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Histórico do cliente</h4>
+      <p class="page-subtitle">Atendimentos de todos os pets do cliente e a situação de pagamento de cada um.</p>
+    </div>
+    <div class="page-header-actions">
+      <a routerLink="/clientes" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i> Voltar</a>
+    </div>
+  </header>
+  }
+
+  @if (carregando()) {
+    <div class="empty-state">
+      <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+      <span>Carregando histórico...</span>
+    </div>
+  } @else if (erro()) {
+    <div class="empty-state text-danger">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>Não foi possível carregar o histórico.</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else if (historico(); as h) {
+    <div class="card cliente-card">
+      <div class="cliente-dados">
+        <h5>{{ h.cliente.nome }}</h5>
+        <span>
+          @if (h.cliente.cpf) { <i class="fa-regular fa-id-card"></i> {{ formatarCPF(h.cliente.cpf) }} }
+          @if (h.cliente.telefone) { <i class="fa-solid fa-phone ms-2"></i> {{ formatarTelefone(h.cliente.telefone) }} }
+          @if (h.cliente.email) { <i class="fa-regular fa-envelope ms-2"></i> {{ h.cliente.email }} }
+        </span>
+      </div>
+      <div class="cliente-pets">
+        @for (p of h.pets; track p.id) {
+          <button type="button" class="pet-link" (click)="historicoModal.abrirPet(p.id)" [title]="'Histórico clínico de ' + p.nome">
+            <i class="fa-solid fa-paw"></i> {{ p.nome }}
+            @if (p.especie) { <small>{{ p.especie }}</small> }
+          </button>
+        } @empty {
+          <span class="text-muted">Nenhum pet cadastrado.</span>
+        }
+      </div>
+    </div>
+
+    @if (financeiro(); as f) {
+      <div class="indicadores">
+        <div class="card indicador"><span>Total faturado</span><strong>{{ reais(f.faturado) }}</strong></div>
+        <div class="card indicador"><span>Recebido</span><strong class="positivo">{{ reais(f.recebido) }}</strong></div>
+        <div class="card indicador" [class.alerta]="f.pendente > 0">
+          <span>A receber</span>
+          <strong [class.negativo]="f.pendente > 0">{{ reais(f.pendente) }}</strong>
+          <small>{{ f.contasPendentes }} conta(s) em aberto</small>
+        </div>
+        <div class="card indicador">
+          <span>Não faturados</span>
+          <strong>{{ f.naoFaturados }}</strong>
+          <small>atendimento(s) sem conta</small>
+        </div>
+      </div>
+    }
+
+    <div class="filtros">
+      @if (h.pets.length > 1) {
+        <select class="form-select form-select-sm filtro-pet" aria-label="Filtrar por pet" (change)="selecionarPet($any($event.target).value)">
+          <option value="">Todos os pets</option>
+          @for (p of h.pets; track p.id) {
+            <option [value]="p.id">{{ p.nome }}</option>
+          }
+        </select>
+      }
+
+      @if (financeiro()) {
+        <div class="btn-group btn-group-sm" role="group" aria-label="Situação de pagamento">
+          <button type="button" class="btn" [class.btn-primary]="filtroPagamento() === 'TODOS'" [class.btn-outline-secondary]="filtroPagamento() !== 'TODOS'" (click)="filtroPagamento.set('TODOS')">
+            Todos ({{ contagemPagamento().TODOS }})
+          </button>
+          <button type="button" class="btn" [class.btn-primary]="filtroPagamento() === 'PAGO'" [class.btn-outline-secondary]="filtroPagamento() !== 'PAGO'" (click)="filtroPagamento.set('PAGO')">
+            Pagos ({{ contagemPagamento().PAGO }})
+          </button>
+          <button type="button" class="btn" [class.btn-primary]="filtroPagamento() === 'A_RECEBER'" [class.btn-outline-secondary]="filtroPagamento() !== 'A_RECEBER'" (click)="filtroPagamento.set('A_RECEBER')">
+            Pendentes ({{ contagemPagamento().A_RECEBER }})
+          </button>
+          <button type="button" class="btn" [class.btn-primary]="filtroPagamento() === 'NAO_FATURADO'" [class.btn-outline-secondary]="filtroPagamento() !== 'NAO_FATURADO'" (click)="filtroPagamento.set('NAO_FATURADO')">
+            Não faturados ({{ contagemPagamento().NAO_FATURADO }})
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="historico-resumo">
+      @for (tipo of listaTipos(); track tipo) {
+        <button
+          type="button"
+          class="resumo-chip tipo-{{ tipo.toLowerCase() }}"
+          [class.ativo]="filtroTipo() === tipo"
+          (click)="alternarTipo(tipo)"
+          [title]="filtroTipo() === tipo ? 'Mostrar tudo' : 'Mostrar só ' + tipos[tipo].rotulo.toLowerCase()"
+        >
+          <i [class]="tipos[tipo].icone"></i>
+          <strong>{{ h.resumo[tipo] }}</strong> {{ tipos[tipo].rotulo }}
+        </button>
+      }
+    </div>
+
+    @if (visiveis().length === 0) {
+      <div class="empty-state">
+        <i class="fa-regular fa-folder-open"></i>
+        <span>Nenhum registro para este cliente{{ filtroTipo() || filtroPet() || filtroPagamento() !== 'TODOS' ? ' neste filtro' : '' }}.</span>
+      </div>
+    } @else {
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Pet</th>
+                <th>Atendimento</th>
+                <th>Status</th>
+                @if (financeiro()) {
+                  <th class="text-end">Valor</th>
+                  <th>Pagamento</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of visiveis(); track e.chave) {
+                <tr class="tipo-{{ e.tipo.toLowerCase() }}">
+                  <td class="text-nowrap">
+                    {{ dataBR(e.data) }}
+                    @if (e.horario) { <small class="text-muted d-block">{{ e.horario }}</small> }
+                  </td>
+                  <td>{{ e.pet ?? '—' }}</td>
+                  <td>
+                    <span class="atendimento">
+                      <i [class]="icone(e)"></i>
+                      <span>
+                        {{ e.titulo }}
+                        @if (e.retorno) { <span class="badge text-bg-light ms-1">Retorno</span> }
+                        @if (e.veterinario) { <small class="text-muted d-block">{{ e.veterinario }}</small> }
+                      </span>
+                    </span>
+                  </td>
+                  <td>
+                    @if (e.status) {
+                      <span class="status-chip" [class]="classeStatus(e.status)">{{ rotuloStatus(e.status) }}</span>
+                    }
+                  </td>
+                  @if (financeiro()) {
+                    <td class="text-end text-nowrap">
+                      @if (e.conta; as c) {
+                        {{ reais(c.total) }}
+                        @if (c.restante > 0 && c.recebido > 0) {
+                          <small class="text-muted d-block">falta {{ reais(c.restante) }}</small>
+                        }
+                      } @else {
+                        <span class="text-muted">—</span>
+                      }
+                    </td>
+                    <td>
+                      @if (e.pagamento) {
+                        <span class="pagamento-chip {{ pagamento[e.pagamento].classe }}">{{ pagamento[e.pagamento].rotulo }}</span>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+</section>

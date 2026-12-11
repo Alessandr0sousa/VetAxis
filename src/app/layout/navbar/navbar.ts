@@ -46,7 +46,7 @@ export class Navbar {
         .join(''),
       login: profile?.login || '',
       perfil: ROLE_USUARIO_LABELS[profile?.role as RoleUsuario] ?? profile?.role ?? '',
-      clinica: profile?.autonomo ? 'Veterinário autônomo' : profile?.clinicaNome || 'VetAxis',
+      clinica: profile?.autonomo ? 'Veterinário autônomo' : profile?.clinicaNome || 'Vetlume',
       logo: this.clinicaService.urlLogo(profile?.clinicaLogo) || '/assets/img/marca/icone.png',
       logoDaClinica: !!profile?.clinicaLogo,
       autonomo: !!profile?.autonomo,

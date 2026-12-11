@@ -1,4 +1,10 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+  provideZonelessChangeDetection,
+} from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { routes } from './app.routes';
@@ -6,6 +12,7 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { NoReuseStrategy } from './no-reuse-strategy';
 import { RouteReuseStrategy } from '@angular/router';
 import { authInterceptor } from '@infrastructure/interceptors';
+import { SessaoCompartilhadaService } from '@infrastructure/storage';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,6 +23,8 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([authInterceptor])
     ),
     provideRouter(routes),
+    // Aba nova pega o login de uma aba já aberta antes da primeira navegação
+    provideAppInitializer(() => inject(SessaoCompartilhadaService).iniciar()),
     provideClientHydration(withEventReplay()),
     { provide: RouteReuseStrategy, useClass: NoReuseStrategy }
   ]

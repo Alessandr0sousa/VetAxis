@@ -1,5 +1,5 @@
 ## 🚀 Visão Geral
-O **VetAxis** é uma aplicação desenvolvida em **Angular 20** com foco em gestão veterinária.  
+O **Vetlume** é uma aplicação desenvolvida em **Angular 20** com foco em gestão veterinária.  
 Ela oferece um **menu lateral responsivo** que se adapta ao tamanho da tela e integra diferentes módulos da clínica, como **dashboard, agenda, internações, estoque e financeiro**.
 
 ---
@@ -58,8 +58,8 @@ src/
 
 ### Frontend
 ```bash
-git clone https://github.com/seu-repo/vetaxis.git
-cd vetaxis
+git clone https://github.com/seu-repo/vetlume.git
+cd vetlume
 npm install
 ng serve
 Acesse em:

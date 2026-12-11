@@ -1,9 +1,9 @@
 /**
- * Service worker do VetAxis (necessário para o app ser instalável).
+ * Service worker do Vetlume (necessário para o app ser instalável).
  * Não guarda dados da clínica nem respostas da API: tudo vem sempre da rede.
  * Só quando a navegação falha por falta de internet, mostra a página offline.
  */
-const CACHE = 'vetaxis-offline-v1';
+const CACHE = 'vetlume-offline-v1';
 const OFFLINE = '/offline.html';
 const ARQUIVOS = [OFFLINE, '/assets/img/pwa/icon-192.png'];
 

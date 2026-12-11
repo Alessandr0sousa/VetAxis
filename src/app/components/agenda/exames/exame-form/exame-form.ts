@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { StatusAgendamento } from '@core/models';
+import { atendimentoConcluido } from '@shared/utils';
 import { ConsultasFormAgendamentosModel } from '../../../models/consultas-form-agendametos-model';
 import { AnexosUpload } from '../../../shared/anexos-upload/anexos-upload';
 
@@ -23,6 +24,8 @@ export class ExameForm implements OnInit {
   private fb = inject(FormBuilder);
 
   readonly etapa = signal<EtapaExame>('realizacao');
+  /** Exame já concluído aberto para edição: salva sem mudar o status e sem exigir novo anexo. */
+  readonly concluido = signal(false);
 
   /** Anexos do resultado (só existem na etapa do laudo). */
   private readonly anexosUpload = viewChild(AnexosUpload);
@@ -54,7 +57,8 @@ export class ExameForm implements OnInit {
     this.laudoForm.patchValue({ laudo: valor('laudo') });
 
     const status = String(ag.status || exame.statusExame || '').toUpperCase();
-    this.etapa.set(status === StatusAgendamento.AGUARDANDO_LAUDO ? 'laudo' : 'realizacao');
+    this.concluido.set(atendimentoConcluido(status));
+    this.etapa.set(status === StatusAgendamento.AGUARDANDO_LAUDO || this.concluido() ? 'laudo' : 'realizacao');
   }
 
   /** Etapa 1: registra a coleta do exame; ele passa a aguardar o laudo. */
@@ -63,16 +67,20 @@ export class ExameForm implements OnInit {
       this.realizacao.markAllAsTouched();
       return;
     }
+    if (this.concluido()) {
+      this.etapa.set('laudo');
+      return;
+    }
     this.emitir(StatusAgendamento.AGUARDANDO_LAUDO);
   }
 
-  /** Etapa 2: com o laudo e o resultado anexado, conclui o exame. */
+  /** Etapa 2: com o laudo e o resultado anexado, conclui o exame (ou salva a edição do concluído). */
   concluirExame(): void {
     if (this.laudoForm.invalid) {
       this.laudoForm.markAllAsTouched();
       return;
     }
-    if (this.totalAnexos() === 0) {
+    if (this.totalAnexos() === 0 && !this.concluido()) {
       return;
     }
     this.emitir(StatusAgendamento.REALIZADO);

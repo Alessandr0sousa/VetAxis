@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EstoqueService, ItemEstoque } from '@features/estoque';
 import { PrevisaoVacina, VacinaAlertasService } from '@features/vacinas';
+import { atendimentoConcluido } from '@shared/utils';
 import { ConsultasFormAgendamentosModel } from '../../../models/consultas-form-agendametos-model';
 import { InsumoVacina, VacinaInsumos, insumosIncompletos, insumosParaApi } from '../../../shared/vacina-insumos/vacina-insumos';
 
@@ -208,6 +209,11 @@ export class VacinaForm implements OnInit {
 
   get doseQuantidadeInvalida(): boolean {
     return !!this.estoqueItemId() && !(Number(this.form.value.doseQuantidade) > 0);
+  }
+
+  /** Vacina já aplicada aberta para edição. */
+  get concluida(): boolean {
+    return atendimentoConcluido(this.agendamento?.status);
   }
 
   /** Não dá para salvar: sem vacina do estoque, dose sem quantidade ou insumo incompleto. */

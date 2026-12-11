@@ -34,7 +34,7 @@
       <div class="col-12 d-flex justify-content-end">
         <button type="button" class="btn btn-secondary me-2" (click)="cancelar.emit()">Cancelar</button>
         <button type="submit" class="btn btn-success" [disabled]="form.invalid">
-          <i class="fa-solid fa-check me-1"></i> Concluir serviço
+          <i class="fa-solid fa-check me-1"></i> {{ concluido ? 'Salvar alterações' : 'Concluir serviço' }}
         </button>
       </div>
     </div>

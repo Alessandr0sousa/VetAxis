@@ -24,6 +24,8 @@ export class Exames implements OnInit {
   readonly tipo = TipoAgendamento.EXAME;
   readonly modo = signal<Modo>('lista');
   readonly selecionado = signal<AgendamentoCompleto | undefined>(undefined);
+  /** Edição de um exame já concluído (não muda o status nem exige novo anexo). */
+  readonly editando = signal(false);
   /** Exames de hoje para trás ainda sem laudo (agendados, em atendimento ou coletados): ficam até o laudo. */
   readonly pendentes = signal<AgendamentoCompleto[]>([]);
 
@@ -45,11 +47,19 @@ export class Exames implements OnInit {
 
   voltarParaLista(): void {
     this.selecionado.set(undefined);
+    this.editando.set(false);
     this.modo.set('lista');
     this.carregarPendentes();
   }
 
+  editar(item: AgendamentoCompleto): void {
+    this.editando.set(true);
+    this.selecionado.set(item);
+    this.modo.set('atendimento');
+  }
+
   iniciar(item: AgendamentoCompleto): void {
+    this.editando.set(false);
     const status = StatusAgendamento.INICIADO;
     const atualizado = {
       ...item,
@@ -85,9 +95,11 @@ export class Exames implements OnInit {
     this.agendamentoService.atualizarAgendamento(item).subscribe({
       next: () => {
         this.alertService.success(
-          item.status === StatusAgendamento.AGUARDANDO_LAUDO
-            ? 'Coleta registrada. Use "Laudar" para emitir o laudo e anexar o resultado.'
-            : 'Exame laudado e concluído!',
+          this.editando()
+            ? 'Alterações salvas!'
+            : item.status === StatusAgendamento.AGUARDANDO_LAUDO
+              ? 'Coleta registrada. Use "Laudar" para emitir o laudo e anexar o resultado.'
+              : 'Exame laudado e concluído!',
         );
         this.voltarParaLista();
         this.lista()?.recarregar();

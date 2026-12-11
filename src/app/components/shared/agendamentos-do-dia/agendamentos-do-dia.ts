@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AgendamentoCompleto, TipoAgendamento, TipoAgendamentoLabels } from '@core/models';
 import { AgendamentosService } from '@features/agendamentos';
 import {
+  atendimentoConcluido,
   classeStatus,
   filtrarPorTipo,
   formatarDataBR,
@@ -36,6 +37,8 @@ export class AgendamentosDoDia {
   readonly tituloPendentes = input<string>('Pendentes');
 
   readonly iniciar = output<AgendamentoCompleto>();
+  /** Atendimento já concluído: abre o formulário para edição, sem mudar o status. */
+  readonly editar = output<AgendamentoCompleto>();
   readonly agendar = output<void>();
 
   readonly dia = signal(this.hojeMeiaNoite());
@@ -60,6 +63,7 @@ export class AgendamentosDoDia {
   readonly classeStatus = classeStatus;
   readonly rotuloStatus = rotuloStatus;
   readonly podeIniciar = podeIniciarAtendimento;
+  readonly concluido = atendimentoConcluido;
 
   constructor() {
     effect(() => {

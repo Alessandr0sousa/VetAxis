@@ -25,6 +25,8 @@ export class Consultas {
   readonly tipo = TipoAgendamento.CONSULTA;
   readonly modo = signal<Modo>('lista');
   readonly emAtendimento = signal<AgendamentoCompleto | undefined>(undefined);
+  /** Edição de uma consulta já concluída (não muda o status nem oferece retorno). */
+  readonly editando = signal(false);
   /** Consulta de origem quando o usuário opta por agendar um retorno. */
   readonly retorno = signal<AgendamentoCompleto | undefined>(undefined);
 
@@ -37,10 +39,23 @@ export class Consultas {
   voltarParaLista(): void {
     this.retorno.set(undefined);
     this.emAtendimento.set(undefined);
+    this.editando.set(false);
     this.modo.set('lista');
   }
 
+  editar(item: AgendamentoCompleto): void {
+    this.agendamentoService.buscarPorId(item.id).subscribe({
+      next: (agendamento) => {
+        this.editando.set(true);
+        this.emAtendimento.set(normalizarAgendamento({ ...item, ...agendamento }));
+        this.modo.set('atendimento');
+      },
+      error: () => this.alertService.error('Não foi possível abrir a consulta.'),
+    });
+  }
+
   iniciarConsulta(item: AgendamentoCompleto): void {
+    this.editando.set(false);
     const agendaDto: AgendamentoCompleto = {
       ...item,
       anamnese: item.anamnese || '',
@@ -68,7 +83,15 @@ export class Consultas {
 
   onConsultaConcluida(consulta: AgendamentoCompleto): void {
     this.agendamentoService.atualizarConsulta(consulta).subscribe({
-      next: () => this.perguntarRetorno(consulta),
+      next: () => {
+        if (this.editando()) {
+          this.alertService.success('Alterações salvas!');
+          this.voltarParaLista();
+          this.lista()?.recarregar();
+          return;
+        }
+        this.perguntarRetorno(consulta);
+      },
       // 400 traz a mensagem de negócio (ex.: estoque insuficiente).
       error: (err) => this.alertService.error(err?.error?.message || 'Erro ao salvar consulta.'),
     });

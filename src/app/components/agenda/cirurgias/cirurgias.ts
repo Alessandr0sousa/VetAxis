@@ -23,6 +23,8 @@ export class Cirurgias {
   readonly tipo = TipoAgendamento.CIRURGIA;
   readonly modo = signal<Modo>('lista');
   readonly selecionado = signal<AgendamentoCompleto | undefined>(undefined);
+  /** Edição de um atendimento já concluído (não muda o status). */
+  readonly editando = signal(false);
 
   agendar(): void {
     this.selecionado.set(undefined);
@@ -31,10 +33,18 @@ export class Cirurgias {
 
   voltarParaLista(): void {
     this.selecionado.set(undefined);
+    this.editando.set(false);
     this.modo.set('lista');
   }
 
+  editar(item: AgendamentoCompleto): void {
+    this.editando.set(true);
+    this.selecionado.set(item);
+    this.modo.set('atendimento');
+  }
+
   iniciar(item: AgendamentoCompleto): void {
+    this.editando.set(false);
     const status = StatusAgendamento.INICIADO;
     const atualizado = {
       ...item,
@@ -62,7 +72,7 @@ export class Cirurgias {
   concluir(item: AgendamentoCompleto): void {
     this.agendamentoService.atualizarAgendamento(item).subscribe({
       next: () => {
-        this.alertService.success('Cirurgia finalizada com sucesso!');
+        this.alertService.success(this.editando() ? 'Alterações salvas!' : 'Cirurgia finalizada com sucesso!');
         this.voltarParaLista();
         this.lista()?.recarregar();
       },

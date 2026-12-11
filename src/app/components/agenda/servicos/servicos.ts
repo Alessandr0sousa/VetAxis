@@ -24,6 +24,8 @@ export class AgendaServicos {
   readonly tipo = TipoAgendamento.SERVICO;
   readonly modo = signal<Modo>('lista');
   readonly selecionado = signal<AgendamentoCompleto | undefined>(undefined);
+  /** Edição de um atendimento já concluído (não muda o status). */
+  readonly editando = signal(false);
 
   agendar(): void {
     this.selecionado.set(undefined);
@@ -32,10 +34,18 @@ export class AgendaServicos {
 
   voltarParaLista(): void {
     this.selecionado.set(undefined);
+    this.editando.set(false);
     this.modo.set('lista');
   }
 
+  editar(item: AgendamentoCompleto): void {
+    this.editando.set(true);
+    this.selecionado.set(item);
+    this.modo.set('atendimento');
+  }
+
   iniciar(item: AgendamentoCompleto): void {
+    this.editando.set(false);
     const status = StatusAgendamento.INICIADO;
     const atualizado = {
       ...item,
@@ -63,7 +73,7 @@ export class AgendaServicos {
   concluir(item: AgendamentoCompleto): void {
     this.agendamentoService.atualizarAgendamento(item as any).subscribe({
       next: () => {
-        this.alertService.success('Serviço finalizado com sucesso!');
+        this.alertService.success(this.editando() ? 'Alterações salvas!' : 'Serviço finalizado com sucesso!');
         this.voltarParaLista();
         this.lista()?.recarregar();
       },

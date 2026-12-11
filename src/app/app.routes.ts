@@ -40,6 +40,13 @@ export const routes: Routes = [
         loadComponent: () => import('./components/pets/pets').then((m) => m.Pets),
       },
       {
+        path: 'clientes/:id/historico',
+        title: 'Histórico do cliente',
+        canActivate: [planoGuard('historicoPet')],
+        loadComponent: () =>
+          import('./components/clientes/cliente-historico/cliente-historico').then((m) => m.ClienteHistoricoPage),
+      },
+      {
         path: 'pets/:id/historico',
         title: 'Histórico do pet',
         canActivate: [planoGuard('historicoPet')],

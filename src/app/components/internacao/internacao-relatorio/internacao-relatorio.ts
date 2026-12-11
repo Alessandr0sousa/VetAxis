@@ -62,7 +62,7 @@ export class InternacaoRelatorio {
   readonly clinica = (() => {
     const p = this.perfil.getUserProfile();
     return {
-      nome: p?.autonomo ? p?.nome || 'Veterinário autônomo' : p?.clinicaNome || 'VetAxis',
+      nome: p?.autonomo ? p?.nome || 'Veterinário autônomo' : p?.clinicaNome || 'Vetlume',
       logo: this.clinicaService.urlLogo(p?.clinicaLogo) || '/assets/img/marca/icone.png',
     };
   })();

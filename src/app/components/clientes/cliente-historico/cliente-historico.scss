@@ -1,0 +1,126 @@
+.tipo-consulta { --cor: #2563eb; }
+.tipo-exame { --cor: #0d9488; }
+.tipo-cirurgia { --cor: #dc2626; }
+.tipo-vacina { --cor: #16a34a; }
+.tipo-servico { --cor: #7c3aed; }
+.tipo-internacao { --cor: #ea580c; }
+.tipo-avulsa { --cor: #64748b; }
+
+.cliente-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+
+  h5 { margin: 0 0 0.25rem; font-weight: 600; }
+  .cliente-dados span { font-size: 0.85rem; color: #64748b; }
+}
+
+.cliente-pets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pet-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  text-decoration: none;
+  background: #fff;
+  color: #334155;
+
+  small { color: #94a3b8; }
+  &:hover { border-color: #0f766e; color: #0f766e; }
+}
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.85rem 1rem;
+
+  span { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: #64748b; }
+  strong { font-size: 1.25rem; }
+  small { font-size: 0.75rem; color: #94a3b8; }
+  .positivo { color: #15803d; }
+  .negativo { color: #b45309; }
+  &.alerta { border-color: #fcd34d; }
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.filtro-pet { width: auto; min-width: 180px; }
+
+.historico-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.resumo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #475569;
+  font-size: 0.82rem;
+
+  i { color: var(--cor, #64748b); }
+  &:hover { border-color: var(--cor); }
+
+  &.ativo {
+    background: var(--cor);
+    border-color: var(--cor);
+    color: #fff;
+
+    i { color: #fff; }
+  }
+}
+
+tbody tr { border-left: 3px solid var(--cor); }
+
+.atendimento {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+
+  > i { color: var(--cor); margin-top: 0.2rem; }
+}
+
+.pagamento-chip {
+  display: inline-flex;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &.pago { background: #dcfce7; color: #15803d; }
+  &.parcial { background: #fef3c7; color: #b45309; }
+  &.pendente { background: #fee2e2; color: #b91c1c; }
+  &.nao-faturado { background: #f1f5f9; color: #475569; }
+}

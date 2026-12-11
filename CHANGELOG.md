@@ -1,12 +1,28 @@
 # Changelog
 
-Todas as mudanças relevantes do frontend VetAxis. O formato segue o
+Todas as mudanças relevantes do frontend Vetlume. O formato segue o
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [versionamento semântico](https://semver.org/lang/pt-BR/): mudanças incompatíveis (como a
 exigência de uma nova versão da API) sobem a versão *major*, novos recursos a *minor* e
-correções a *patch*. O frontend e a API VetAxis compartilham a mesma numeração.
+correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeração.
 
 ## [Não lançado]
+
+## [2.19.0] - 2026-12-11
+
+Compatível com a API Vetlume 2.19.0.
+
+### Adicionado
+- Histórico do cliente (botão "Histórico" na lista de clientes, em modal): atendimentos de todos os pets com data, pet, veterinário, status, valor e situação do pagamento (pago, pago em parte, pendente, não faturado). Mostra os totais faturado, recebido e a receber e filtra por pet, tipo de atendimento e situação. Clicar num pet abre o histórico clínico dele no mesmo modal, com volta para o cliente.
+- Atendimentos concluídos (consultas, vacinas, exames, cirurgias e serviços) podem ser editados: o cartão do dia ganha o botão "Editar", que abre o formulário sem mudar o status. O exame concluído abre no laudo e não exige novo anexo; a consulta editada não pergunta pelo retorno.
+
+### Alterado
+- O produto passa a se chamar **Vetlume** (antes VetAxis): título da página, app instalável (manifesto), tela de login, menu, tela sem conexão e relatórios. Logo, logo monocromático e arte institucional refeitos com o novo nome, mantendo o símbolo e as cores.
+- Nomes técnicos também passam para Vetlume: projeto Angular e pacote `vetlume` (o build sai em `dist/vetlume`), API de produção em https://vetlume.api.amscorp.com.br, cache do app instalável, canal de sessão entre abas e eventos de instalação.
+- O histórico do pet abre num modal sobre a tela atual (no "Ver histórico" do atendimento e na lista de pets), sem sair do atendimento nem abrir outra aba.
+
+### Corrigido
+- Abas novas do Vetlume abriam na tela de login. Agora a aba nova herda o login de uma aba já aberta, e sair numa aba sai de todas. Fechadas todas as abas, a sessão acaba, como antes.
 
 ## [2.18.0] - 2026-12-09
 

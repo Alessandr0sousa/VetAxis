@@ -1,4 +1,4 @@
-# VetAxis (Angular SPA) na hospedagem Apache da HostGator
+# Vetlume (Angular SPA) na hospedagem Apache da HostGator
 <IfModule mod_rewrite.c>
     RewriteEngine On
 

@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { ApiService } from '../../../api-services/api.service';
 import { Cliente } from '../../../components/models/cliente';
 import { Page } from '../../../components/models/page';
+import { ClienteHistorico } from '../models/cliente-historico.model';
 
 @Injectable({ providedIn: 'root' })
 export class ClientesService extends ApiService {
@@ -19,6 +20,11 @@ export class ClientesService extends ApiService {
 
   buscarPorId(id: number): Observable<Cliente> {
     return this.get<Cliente>(`${this.endpoint}/${id}`);
+  }
+
+  /** Atendimentos de todos os pets do cliente, com a situação de pagamento. */
+  historico(id: number): Observable<ClienteHistorico> {
+    return this.get<ClienteHistorico>(`${this.endpoint}/${id}/historico`);
   }
 
   salvar(cliente: Cliente): Observable<Cliente> {
