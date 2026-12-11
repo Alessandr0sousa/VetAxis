@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AgendamentoCompleto, StatusAgendamento } from '@core/models';
+import { atendimentoConcluido } from '@shared/utils';
 
 /** Conclusão de um serviço agendado: registra as observações e marca como realizado. */
 @Component({
@@ -21,6 +22,11 @@ export class ServicoAtendimento implements OnInit {
 
   ngOnInit(): void {
     this.form.patchValue({ observacoes: this.agendamento?.servico?.observacoes ?? '' });
+  }
+
+  /** Serviço já realizado aberto para edição. */
+  get concluido(): boolean {
+    return atendimentoConcluido(this.agendamento?.status);
   }
 
   moeda(v: number | null | undefined): string {

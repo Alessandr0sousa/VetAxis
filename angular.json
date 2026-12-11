@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "vetaxis": {
+    "vetlume": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -75,10 +75,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "vetaxis:build:production"
+              "buildTarget": "vetlume:build:production"
             },
             "development": {
-              "buildTarget": "vetaxis:build:development"
+              "buildTarget": "vetlume:build:development"
             }
           },
           "defaultConfiguration": "development"

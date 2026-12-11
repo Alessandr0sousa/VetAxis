@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { AgendamentoCompleto } from '@core/models';
 import { AnexoService } from '@features/agendamentos';
@@ -97,8 +97,14 @@ function dataHoraBR(iso?: string | null): string {
   styleUrl: './pet-historico.scss',
 })
 export class PetHistoricoPage implements OnInit {
-  /** Parâmetro da rota pets/:id/historico. */
-  private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+  /** Pet a mostrar (no modal); na rota pets/:id/historico vem do parâmetro. */
+  readonly petId = input<number | null>(null);
+  /** Dentro do modal: sem o cabeçalho da página. */
+  readonly embutido = input(false);
+  private readonly rota = inject(ActivatedRoute);
+  private get id(): number {
+    return this.petId() ?? Number(this.rota.snapshot.paramMap.get('id'));
+  }
 
   private readonly petService = inject(PetService);
   private readonly anexoService = inject(AnexoService);

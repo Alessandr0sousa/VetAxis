@@ -1,4 +1,4 @@
 export const environment = {
-  apiUrl: 'https://vetaxis.api.amscorp.com.br',
+  apiUrl: 'https://vetlume.api.amscorp.com.br',
   production: true,
 };

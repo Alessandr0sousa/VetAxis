@@ -5,6 +5,7 @@
     <main class="content" [class.collapsed]="layout.sidebarCollapsed()">
       <router-outlet></router-outlet>
     </main>
+    <app-historico-modal />
   } @else {
     <router-outlet></router-outlet>
   }

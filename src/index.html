@@ -2,10 +2,10 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>VetAxis</title>
+    <title>Vetlume</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="VetAxis — gestão para clínicas veterinárias" />
+    <meta name="description" content="Vetlume — gestão para clínicas veterinárias" />
     <meta name="theme-color" content="#0f172a" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="apple-touch-icon" href="assets/img/marca/apple-touch-icon.png" />
@@ -13,14 +13,14 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="VetAxis" />
+    <meta name="apple-mobile-web-app-title" content="Vetlume" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <script>
       // O navegador oferece a instalação antes do Angular carregar: guarda o pedido para o botão "Instalar app".
       window.addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault();
-        window.__vetaxisInstalar = e;
-        window.dispatchEvent(new Event('vetaxis:instalacao-disponivel'));
+        window.__vetlumeInstalar = e;
+        window.dispatchEvent(new Event('vetlume:instalacao-disponivel'));
       });
       if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
         window.addEventListener('load', function () {

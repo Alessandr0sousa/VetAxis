@@ -71,10 +71,18 @@ export function parseDataBR(valor: string | null | undefined): Date | null {
   return Number.isNaN(data.getTime()) ? null : data;
 }
 
+/** Status de atendimento concluído (o backend aceita os sinônimos de dados antigos, ex.: APLICADA). */
+const STATUS_CONCLUIDOS = ['REALIZADO', 'REALIZADA', 'APLICADO', 'APLICADA', 'CONCLUIDO', 'CONCLUIDA', 'FINALIZADO', 'FINALIZADA', 'ATENDIDO', 'ATENDIDA'];
+
+/** Atendimento concluído: não é mais iniciado, mas continua editável. */
+export function atendimentoConcluido(status: string | null | undefined): boolean {
+  return STATUS_CONCLUIDOS.includes(String(status ?? '').toUpperCase());
+}
+
 /** Status a partir dos quais o atendimento não pode mais ser iniciado. */
 export function podeIniciarAtendimento(status: string | null | undefined): boolean {
   const s = String(status ?? '').toUpperCase();
-  return s !== 'CANCELADO' && s !== 'REALIZADO';
+  return s !== 'CANCELADO' && !atendimentoConcluido(s);
 }
 
 export const STATUS_LABELS: Record<string, string> = {

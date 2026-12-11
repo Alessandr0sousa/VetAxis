@@ -8,10 +8,10 @@ interface PedidoInstalacao extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-type JanelaVetAxis = Window & { __vetaxisInstalar?: PedidoInstalacao | null };
+type JanelaVetlume = Window & { __vetlumeInstalar?: PedidoInstalacao | null };
 
 /**
- * Instalação do VetAxis como aplicativo (PWA).
+ * Instalação do Vetlume como aplicativo (PWA).
  * - Android/Chrome/Edge: usa o pedido de instalação do navegador.
  * - iPhone/iPad (Safari não tem esse pedido): mostra como adicionar à Tela de Início.
  * Some quando o app já está instalado (aberto em modo standalone).
@@ -26,31 +26,31 @@ export class InstalacaoAppService {
 
   constructor() {
     if (!this.navegador) return;
-    const janela = window as JanelaVetAxis;
-    const atualizar = () => this.disponivel.set(!this.instalado() && (!!janela.__vetaxisInstalar || this.ios()));
+    const janela = window as JanelaVetlume;
+    const atualizar = () => this.disponivel.set(!this.instalado() && (!!janela.__vetlumeInstalar || this.ios()));
     atualizar();
-    window.addEventListener('vetaxis:instalacao-disponivel', atualizar);
+    window.addEventListener('vetlume:instalacao-disponivel', atualizar);
     window.addEventListener('appinstalled', () => {
-      janela.__vetaxisInstalar = null;
+      janela.__vetlumeInstalar = null;
       this.disponivel.set(false);
     });
   }
 
   async instalar(): Promise<void> {
-    const janela = window as JanelaVetAxis;
-    const pedido = janela.__vetaxisInstalar;
+    const janela = window as JanelaVetlume;
+    const pedido = janela.__vetlumeInstalar;
     if (pedido) {
       await pedido.prompt();
       const { outcome } = await pedido.userChoice;
-      janela.__vetaxisInstalar = null;
+      janela.__vetlumeInstalar = null;
       this.disponivel.set(false);
-      if (outcome === 'accepted') this.alert.success('O VetAxis foi instalado no seu aparelho.');
+      if (outcome === 'accepted') this.alert.success('O Vetlume foi instalado no seu aparelho.');
       return;
     }
     if (this.ios()) {
       this.alert.info(
         'No Safari, toque no botão Compartilhar (quadrado com a seta para cima) e escolha "Adicionar à Tela de Início".',
-        'Instalar o VetAxis',
+        'Instalar o Vetlume',
       );
     }
   }

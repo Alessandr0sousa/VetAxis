@@ -1,8 +1,8 @@
-# Arquitetura Baseline - VetAxis
+# Arquitetura Baseline - Vetlume
 
 ## Visão Geral
 
-Esta é a arquitetura baseline do projeto VetAxis, organizada em camadas para facilitar manutenção, testabilidade e escalabilidade.
+Esta é a arquitetura baseline do projeto Vetlume, organizada em camadas para facilitar manutenção, testabilidade e escalabilidade.
 
 ## Estrutura de Pastas
 

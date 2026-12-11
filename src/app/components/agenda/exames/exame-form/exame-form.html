@@ -58,7 +58,11 @@
           <div class="col-12 d-flex justify-content-end">
             <button type="button" class="btn btn-secondary me-2" (click)="onCancelar()">Cancelar</button>
             <button type="submit" class="btn btn-primary">
-              <i class="fa-solid fa-vial-circle-check me-1"></i> Registrar coleta
+              @if (concluido()) {
+                <i class="fa-solid fa-arrow-right me-1"></i> Voltar ao laudo
+              } @else {
+                <i class="fa-solid fa-vial-circle-check me-1"></i> Registrar coleta
+              }
             </button>
           </div>
         </div>
@@ -90,7 +94,7 @@
           <div class="mb-3 col-md-12">
             <label class="form-label mb-1">Resultado do exame *</label>
             <app-anexos-upload [agendamentoId]="agendamento?.id"></app-anexos-upload>
-            @if (totalAnexos() === 0) {
+            @if (totalAnexos() === 0 && !concluido()) {
               <small class="text-muted">Anexe o resultado (PDF ou imagem) para concluir o exame.</small>
             }
           </div>
@@ -100,14 +104,14 @@
               <i class="fa-solid fa-pen me-1"></i> Corrigir coleta
             </button>
             <div>
-              <button type="button" class="btn btn-secondary me-2" (click)="onCancelar()">Laudar depois</button>
+              <button type="button" class="btn btn-secondary me-2" (click)="onCancelar()">{{ concluido() ? 'Cancelar' : 'Laudar depois' }}</button>
               <button
                 type="submit"
                 class="btn btn-success"
-                [disabled]="laudoForm.invalid || totalAnexos() === 0"
-                [title]="laudoForm.invalid || totalAnexos() === 0 ? 'Informe o laudo e anexe o resultado' : ''"
+                [disabled]="laudoForm.invalid || (totalAnexos() === 0 && !concluido())"
+                [title]="laudoForm.invalid || (totalAnexos() === 0 && !concluido()) ? 'Informe o laudo e anexe o resultado' : ''"
               >
-                <i class="fa-solid fa-circle-check me-1"></i> Concluir exame
+                <i class="fa-solid fa-circle-check me-1"></i> {{ concluido() ? 'Salvar alterações' : 'Concluir exame' }}
               </button>
             </div>
           </div>

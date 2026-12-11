@@ -6,10 +6,11 @@ import { AuthTokenService, NavigationStateService } from '@infrastructure/storag
 import { LayoutService } from './layout/layout.service';
 import { MenuPrincipal } from './layout/menu-principal/menu-principal';
 import { Navbar } from './layout/navbar/navbar';
+import { HistoricoModal } from './components/shared/historico-modal/historico-modal';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, MenuPrincipal, Navbar],
+  imports: [RouterOutlet, MenuPrincipal, Navbar, HistoricoModal],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

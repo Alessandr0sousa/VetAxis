@@ -1,4 +1,6 @@
 import { Component, inject } from '@angular/core';
+import { HistoricoModalService } from '../shared/historico-modal/historico-modal.service';
+import { RecursosDoPlanoService } from '@features/planos';
 import { contemTexto, formatarCPF, formatarTelefone } from '@shared/utils';
 import { GenericList } from '../shared/generic-list/generic-list';
 import { Cliente } from './../models/cliente';
@@ -15,6 +17,8 @@ import { Columns } from '../models/columns';
 })
 export class Clientes {
   clienteService = inject(ClientesService);
+  private readonly historico = inject(HistoricoModalService);
+  private readonly plano = inject(RecursosDoPlanoService);
   clienteForm = ClienteForm;
   icone = 'fa-solid fa-user-plus';
 
@@ -32,6 +36,15 @@ export class Clientes {
           icon: 'fa-regular fa-pen-to-square',
           title: 'Editar',
           callback: '',
+        },
+        {
+          type: 'historico',
+          class: 'btn btn-sm',
+          icon: 'fa-solid fa-clock-rotate-left',
+          title: 'Histórico',
+          callback: (c: Cliente) => this.historico.abrirCliente(c.id!),
+          // O Freemium não inclui o histórico
+          visivel: () => this.plano.recursos().historicoPet,
         },
       ]
     }

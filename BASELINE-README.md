@@ -2,7 +2,7 @@
 
 ## ✅ O Que Foi Criado
 
-A arquitetura baseline do VetAxis foi implementada seguindo princípios de **separação de responsabilidades**, **organização por features** e **manutenibilidade**.
+A arquitetura baseline do Vetlume foi implementada seguindo princípios de **separação de responsabilidades**, **organização por features** e **manutenibilidade**.
 
 ### 📁 Estrutura Implementada
 

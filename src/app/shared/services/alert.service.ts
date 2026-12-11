@@ -89,4 +89,18 @@ export class AlertService {
       return result.isConfirmed;
     });
   }
+
+  /** Pede um texto (null se cancelar). */
+  prompt(rotulo: string, title: string, valorInicial = ''): Promise<string | null> {
+    return this.fireWithModalPause({
+      title,
+      input: 'text',
+      inputLabel: rotulo,
+      inputValue: valorInicial,
+      showCancelButton: true,
+      confirmButtonText: 'Confirmar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#3085d6',
+    }).then((result) => (result.isConfirmed ? String(result.value ?? '') : null));
+  }
 }

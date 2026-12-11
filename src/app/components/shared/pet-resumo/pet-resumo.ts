@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import type { Pet } from '@core/models';
 import { RecursosDoPlanoService } from '@features/planos';
+import { HistoricoModalService } from '../historico-modal/historico-modal.service';
 
 /** Cabeçalho de atendimento com os dados do pet e do tutor. */
 @Component({
   selector: 'app-pet-resumo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
   template: `
     @let p = pet();
     <section class="pet-resumo card">
@@ -19,10 +18,10 @@ import { RecursosDoPlanoService } from '@features/planos';
             <span class="text-muted small">{{ p.especie || 'Espécie não informada' }}{{ p.raca ? ' · ' + p.raca : '' }}</span>
           </div>
           @if (comHistorico() && p.id) {
-            <a class="btn btn-sm btn-outline-secondary ms-auto" [routerLink]="['/pets', p.id, 'historico']" target="_blank"
-              title="Abre o histórico do pet em uma nova aba">
+            <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" (click)="historico.abrirPet(p.id)"
+              title="Mostra o histórico do pet sem sair do atendimento">
               <i class="fa-solid fa-clock-rotate-left me-1"></i> Ver histórico
-            </a>
+            </button>
           }
           <span class="status-chip" [class.ms-auto]="!comHistorico() || !p.id" [class]="p.status ? 'status-confirmado' : 'status-cancelado'">
             {{ p.status ? 'Ativo' : 'Inativo' }}
@@ -69,6 +68,7 @@ export class PetResumo {
   /** Mostra o link "Ver histórico" (desligado na própria tela de histórico). */
   readonly linkHistorico = input(true);
   private readonly plano = inject(RecursosDoPlanoService);
+  readonly historico = inject(HistoricoModalService);
   /** O link só aparece se o plano da conta inclui o histórico (o Freemium não inclui). */
   readonly comHistorico = computed(() => this.linkHistorico() && this.plano.recursos().historicoPet);
 

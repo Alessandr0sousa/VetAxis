@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { HistoricoModalService } from '../shared/historico-modal/historico-modal.service';
 import { contemTexto } from '@shared/utils';
 import { Columns } from '../models/columns';
 import { PetService } from '@features/pets';
@@ -17,7 +17,7 @@ import { PetForm } from './pet-form/pet-form';
 })
 export class Pets {
   petService = inject(PetService);
-  private readonly router = inject(Router);
+  private readonly historico = inject(HistoricoModalService);
   private readonly plano = inject(RecursosDoPlanoService);
   petForm = PetForm;
   icone = 'fa-solid fa-paw';
@@ -42,7 +42,7 @@ export class Pets {
           class: 'btn btn-sm',
           icon: 'fa-solid fa-clock-rotate-left',
           title: 'Histórico',
-          callback: (p: Pet) => this.router.navigate(['/pets', p.id, 'historico']),
+          callback: (p: Pet) => this.historico.abrirPet(p.id!),
           // O Freemium não inclui o histórico do pet
           visivel: () => this.plano.recursos().historicoPet,
         },
