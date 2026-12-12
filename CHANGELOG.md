@@ -8,6 +8,11 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Adicionado
+- Nota fiscal de serviço (NFS-e pela Focus NFe) no detalhe da conta em Faturamento: emissão com valor e discriminação ajustáveis, situação (processando, autorizada, com erro, cancelada), PDF, atualização, envio por e-mail e cancelamento com motivo (só ADMIN). Na lista de contas, a marca da NFS-e aparece ao lado da situação.
+- Tela Financeiro › Notas fiscais (ADMIN e atendente): lista com filtros, detalhe com os erros da prefeitura, PDF e XML.
+- Configuração fiscal (só ADMIN): ambiente, padrão (Nacional ou da prefeitura), dados do prestador, tributação (regime, LC 116, códigos, ISS), texto padrão, emissão automática ao quitar a conta e envio do certificado A1 para a Focus NFe. Também aceita os tokens de uma conta própria da clínica na Focus.
+
 ## [2.19.0] - 2026-12-11
 
 Compatível com a API Vetlume 2.19.0.

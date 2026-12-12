@@ -111,6 +111,36 @@
   border-bottom: 1px solid var(--va-border);
 }
 
+.nota-processando { --va-status-bg: #dbeafe; --va-status-fg: #1e40af; }
+.nota-autorizada { --va-status-bg: #dcfce7; --va-status-fg: #166534; }
+.nota-erro { --va-status-bg: #fee2e2; --va-status-fg: #991b1b; }
+.nota-cancelada { --va-status-bg: #e5e7eb; --va-status-fg: #374151; }
+
+.nota-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--va-status-fg);
+  background: var(--va-status-bg);
+}
+
+.nota-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--va-border);
+  border-radius: 8px;
+  background: var(--va-surface-soft);
+}
+
 .despesa-aberta { --va-status-bg: #fef3c7; --va-status-fg: #92400e; }
 .despesa-vencida { --va-status-bg: #fee2e2; --va-status-fg: #991b1b; }
 .despesa-paga { --va-status-bg: #dcfce7; --va-status-fg: #166534; }

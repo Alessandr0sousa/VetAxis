@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { FormsModule } from '@angular/forms';
 import {
   AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, FORMAS_PAGAMENTO, FinanceiroService, FormaPagamento,
-  ItemConta, ROTULO_STATUS_CONTA, StatusConta, dataBR, hojeISO, reais, somarDias,
+  ItemConta, PreviaNotaFiscal, ROTULO_STATUS_CONTA, StatusConta, dataBR, hojeISO, reais, somarDias,
 } from '@features/financeiro';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
@@ -26,6 +26,14 @@ interface Edicao {
   itens: ItemConta[];
   recebido: number;
   semPreco: boolean;
+}
+
+/** Emissão da NFS-e de uma conta (prévia ajustável). */
+interface EmissaoNota {
+  conta: Conta;
+  previa: PreviaNotaFiscal;
+  valor: number;
+  discriminacao: string;
 }
 
 interface Recebendo {
@@ -89,6 +97,7 @@ export class FinanceiroFaturamento implements OnInit {
   readonly edicao = signal<Edicao | null>(null);
   readonly recebendo = signal<Recebendo | null>(null);
   readonly detalhe = signal<Conta | null>(null);
+  readonly emissao = signal<EmissaoNota | null>(null);
   readonly salvando = signal(false);
 
   readonly subtotalEdicao = computed(() => {
@@ -207,6 +216,84 @@ export class FinanceiroFaturamento implements OnInit {
       },
       error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível estornar.'),
     });
+  }
+
+  // ======================= Nota fiscal (NFS-e) =======================
+  abrirEmissao(conta: Conta): void {
+    this.service.previaNotaFiscal(conta.id).subscribe({
+      next: (previa) => this.emissao.set({ conta, previa, valor: previa.valor, discriminacao: previa.discriminacao }),
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível preparar a nota fiscal.'),
+    });
+  }
+
+  confirmarEmissao(): void {
+    const e = this.emissao();
+    if (!e) return;
+    if (!(Number(e.valor) > 0) || !e.discriminacao.trim()) {
+      this.alert.warning('Informe o valor e a discriminação do serviço.');
+      return;
+    }
+    this.salvando.set(true);
+    this.service.emitirNotaFiscal(e.conta.id, { valor: Number(e.valor), discriminacao: e.discriminacao.trim() }).subscribe({
+      next: (nota) => {
+        this.salvando.set(false);
+        this.emissao.set(null);
+        this.alert.success(nota.status === 'AUTORIZADA' ? 'Nota fiscal autorizada.' : 'Nota enviada para a prefeitura. A autorização pode levar alguns minutos.');
+        this.reabrirDetalhe(e.conta.id);
+      },
+      error: (err) => {
+        this.salvando.set(false);
+        this.emissao.set(null);
+        this.alert.error(err?.error?.message ?? 'Não foi possível emitir a nota fiscal.');
+        this.reabrirDetalhe(e.conta.id);
+      },
+    });
+  }
+
+  atualizarNota(conta: Conta): void {
+    const nota = conta.notaFiscal;
+    if (!nota) return;
+    this.service.atualizarNotaFiscal(nota.id).subscribe({
+      next: (n) => {
+        if (n.status === 'PROCESSANDO') this.alert.info('A prefeitura ainda está processando a nota.');
+        this.reabrirDetalhe(conta.id);
+      },
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível consultar a nota.'),
+    });
+  }
+
+  async cancelarNota(conta: Conta): Promise<void> {
+    const nota = conta.notaFiscal;
+    if (!nota) return;
+    const justificativa = await this.alert.prompt('Motivo do cancelamento (mínimo de 15 caracteres)', `Cancelar a NFS-e nº ${nota.numero ?? ''}`);
+    if (!justificativa) return;
+    if (justificativa.trim().length < 15) {
+      this.alert.warning('O motivo do cancelamento precisa ter pelo menos 15 caracteres.');
+      return;
+    }
+    this.service.cancelarNotaFiscal(nota.id, justificativa.trim()).subscribe({
+      next: () => {
+        this.alert.success('Nota fiscal cancelada.');
+        this.reabrirDetalhe(conta.id);
+      },
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível cancelar a nota.'),
+    });
+  }
+
+  async enviarNota(conta: Conta): Promise<void> {
+    const nota = conta.notaFiscal;
+    if (!nota) return;
+    const email = await this.alert.prompt('E-mail do cliente', 'Enviar a nota fiscal por e-mail');
+    if (!email?.trim()) return;
+    this.service.enviarNotaFiscal(nota.id, [email.trim()]).subscribe({
+      next: () => this.alert.success('A nota será enviada por e-mail em instantes.'),
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível enviar a nota.'),
+    });
+  }
+
+  private reabrirDetalhe(contaId: number): void {
+    this.service.conta(contaId).subscribe({ next: (c) => this.detalhe.set(c) });
+    this.carregarContas(this.pagina());
   }
 
   // ======================= Edição da conta =======================

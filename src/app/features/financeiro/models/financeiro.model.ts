@@ -109,6 +109,8 @@ export interface ContaResumo {
   status: StatusConta;
   /** Entrou numa comissão fechada: não pode ser alterada nem cancelada. */
   comissaoFechada?: boolean;
+  /** Última NFS-e emitida para a conta. */
+  notaFiscal?: NotaFiscalResumo | null;
 }
 
 export interface Conta extends ContaResumo {
@@ -257,6 +259,108 @@ export interface LinhaComissao {
   percentual: number;
   comissao: number;
   fechamentoId: number | null;
+}
+
+// ---- NFS-e (Focus NFe)
+export type StatusNotaFiscal = 'PROCESSANDO' | 'AUTORIZADA' | 'ERRO' | 'CANCELADA';
+export type AmbienteFiscal = 'HOMOLOGACAO' | 'PRODUCAO';
+export type PadraoNfse = 'NACIONAL' | 'MUNICIPAL';
+
+export const ROTULO_STATUS_NOTA: Record<StatusNotaFiscal, string> = {
+  PROCESSANDO: 'Processando', AUTORIZADA: 'Autorizada', ERRO: 'Com erro', CANCELADA: 'Cancelada',
+};
+
+export const REGIMES_TRIBUTARIOS: { valor: number; rotulo: string }[] = [
+  { valor: 1, rotulo: 'Simples Nacional' },
+  { valor: 2, rotulo: 'Simples Nacional (excesso de sublimite)' },
+  { valor: 4, rotulo: 'MEI' },
+  { valor: 3, rotulo: 'Regime normal (lucro presumido ou real)' },
+];
+
+export const REGIMES_ESPECIAIS: { valor: string; rotulo: string }[] = [
+  { valor: '', rotulo: 'Nenhum' },
+  { valor: '1', rotulo: 'Microempresa municipal' },
+  { valor: '2', rotulo: 'Estimativa' },
+  { valor: '3', rotulo: 'Sociedade de profissionais' },
+  { valor: '4', rotulo: 'Cooperativa' },
+  { valor: '5', rotulo: 'MEI – Simples Nacional' },
+  { valor: '6', rotulo: 'ME/EPP – Simples Nacional' },
+];
+
+export interface NotaFiscalResumo {
+  id: number;
+  status: StatusNotaFiscal;
+  statusRotulo: string;
+  numero: string | null;
+  urlPdf: string | null;
+  ambiente: AmbienteFiscal;
+}
+
+export interface ErroNotaFiscal {
+  codigo?: string;
+  mensagem?: string;
+  correcao?: string;
+}
+
+export interface NotaFiscal extends NotaFiscalResumo {
+  contaId: number | null;
+  contaDescricao: string | null;
+  referencia: string;
+  padrao: PadraoNfse;
+  valor: number;
+  discriminacao: string;
+  tomadorNome: string | null;
+  tomadorDocumento: string | null;
+  tomadorEmail: string | null;
+  codigoVerificacao: string | null;
+  url: string | null;
+  urlXml: string | null;
+  erros: ErroNotaFiscal[];
+  emitidaEm: string | null;
+  canceladaEm: string | null;
+  justificativaCancelamento: string | null;
+  criadaEm: string;
+}
+
+/** GET /financeiro/contas/{id}/nota-fiscal */
+export interface PreviaNotaFiscal {
+  contaId: number;
+  valor: number;
+  discriminacao: string;
+  tomadorNome: string | null;
+  tomadorDocumento: string | null;
+  tomadorEmail: string | null;
+  ambiente: AmbienteFiscal;
+  avisos: string[];
+}
+
+export interface ConfiguracaoFiscal {
+  configurada?: boolean;
+  ativo: boolean;
+  ambiente: AmbienteFiscal;
+  padrao: PadraoNfse;
+  cnpj: string | null;
+  razaoSocial: string | null;
+  inscricaoMunicipal: string | null;
+  codigoMunicipio: string | null;
+  regimeTributario: number;
+  regimeEspecialTributacao: string | null;
+  itemListaServico: string | null;
+  codigoTributarioMunicipio: string | null;
+  codigoTributacaoNacional: string | null;
+  codigoCnae: string | null;
+  aliquotaIss: number;
+  issRetido: boolean;
+  discriminacaoPadrao: string | null;
+  emissaoAutomatica: boolean;
+  temTokenHomologacao?: boolean;
+  temTokenProducao?: boolean;
+  certificadoValidoAte?: string | null;
+  endereco?: { cidade: string | null; uf: string | null; completo: boolean };
+  avisos?: string[];
+  /** Só no envio (conta própria na Focus); nunca volta da API. */
+  tokenHomologacao?: string | null;
+  tokenProducao?: string | null;
 }
 
 export interface Pagina<T> {

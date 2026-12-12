@@ -1,0 +1,38 @@
+.erros-nota {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem 0.5rem 1.75rem;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.85rem;
+}
+
+.discriminacao {
+  white-space: pre-line;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--va-border);
+  border-radius: 8px;
+  background: var(--va-surface-soft);
+  font-size: 0.85rem;
+}
+
+.secao-config {
+  margin: 1.25rem 0 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--va-border);
+  font-weight: 700;
+
+  &:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+}
+
+.certificado-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.link-dados { font-size: 0.8rem; }
