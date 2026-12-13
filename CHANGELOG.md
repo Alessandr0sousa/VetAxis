@@ -8,6 +8,10 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Alterado
+
+- A "Escala de veterinários" passa a se chamar **Escala da equipe** e aceita também os funcionários ativos, cada pessoa com a sua cor. O Dashboard e a Internação continuam olhando só os plantões de veterinários.
+
 ## [2.20.1] - 2026-12-13
 
 Compatível com a API Vetlume 2.20.1.

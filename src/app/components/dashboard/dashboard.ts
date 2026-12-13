@@ -115,7 +115,8 @@ export class Dashboard implements OnInit, OnDestroy {
 
         this.veterinariosDisponiveisHoje.set(
           this.extrairVeterinariosDisponiveisHoje(
-            escalaMes.content ?? [],
+            // Só os plantões de veterinários (a escala também tem funcionários)
+            (escalaMes.content ?? []).flatMap((e) => (e.veterinarioId ? [{ ...e, veterinarioId: e.veterinarioId }] : [])),
             dataAtual.getDate(),
             mapaVeterinarios,
           ),

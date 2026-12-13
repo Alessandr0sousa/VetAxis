@@ -365,7 +365,9 @@ export class Internacao {
       const controle = this.evolucaoForm.controls.veterinarioId;
       if (!this.modalNovaEvolucao() || controle.dirty) return;
 
-      const plantao = veterinarioDePlantao(listas.flat(), agora, this.selected()?.veterinarioId);
+      // Só os plantões de veterinários (a escala também tem funcionários)
+      const turnos = listas.flat().flatMap((e) => (e.veterinarioId ? [{ ...e, veterinarioId: e.veterinarioId }] : []));
+      const plantao = veterinarioDePlantao(turnos, agora, this.selected()?.veterinarioId);
       if (plantao && this.veterinarios().some((v) => Number(v.id) === plantao)) {
         controle.setValue(plantao);
       }
