@@ -11,6 +11,11 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 ### Adicionado
 - Botão "Continuar com o Google" na tela de login (aparece quando `googleClientId` está configurado). Quem já tem usuário com o mesmo e-mail entra direto.
 - Tela de cadastro para quem ainda não tem conta: escolhe entre clínica (nome e CNPJ; 30 dias de Clínica Essencial) e veterinário autônomo (CPF, CRMV e telefone; plano gratuito) e já entra no sistema.
+- Escala de veterinários: os plantões já cadastrados podem ser editados (início e fim) e excluídos (ADMIN) no painel do dia, em cards. Dia com 4 horários também abre, só para editar.
+- Cada pessoa da escala tem a sua cor nos plantões do calendário e no painel do dia, com legenda de quem tem plantão no mês.
+
+### Corrigido
+- Cadastro do pet: o campo Raça mostra as opções da espécie assim que ela é escolhida (antes a lista abria vazia no primeiro clique). Sem espécie, mostra todas as raças.
 
 ## [2.19.0] - 2026-12-11
 
