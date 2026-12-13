@@ -288,6 +288,20 @@
               </ng-container>
             }
             @default {
+              @if (tiposConsulta().length || tipoConsultaForaDaTabela()) {
+                <div class="col-12 col-md-6 form-field" formGroupName="consulta">
+                  <label for="consulta-tipo" class="form-label">Tipo de consulta</label>
+                  <select id="consulta-tipo" class="formControl" formControlName="tipo">
+                    <option value="">Consulta padrão</option>
+                    @for (t of tiposConsulta(); track t.nome) {
+                      <option [value]="t.nome">{{ t.nome }}</option>
+                    }
+                    @if (tipoConsultaForaDaTabela(); as fora) {
+                      <option [value]="fora">{{ fora }} (fora da tabela)</option>
+                    }
+                  </select>
+                </div>
+              }
               <div class="col-12 form-field" formGroupName="consulta">
                 <label for="anamnese" class="form-label">Anamnese / motivo *</label>
                 <textarea id="anamnese" rows="3" class="formControl" formControlName="anamnese"></textarea>

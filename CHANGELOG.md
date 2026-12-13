@@ -16,6 +16,8 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 - A "Escala de veterinários" passa a se chamar **Escala da equipe** e aceita também os funcionários ativos, cada pessoa com a sua cor. O Dashboard e a Internação continuam olhando só os plantões de veterinários.
 
+- Tabela de preços: botão **Tipo de consulta** no cartão Consulta, para cadastrar tipos (ex.: Domiciliar, Emergência) com o preço de cada um. No agendamento da consulta, o campo "Tipo de consulta" aparece quando a clínica tem tipos cadastrados.
+
 ## [2.20.1] - 2026-12-13
 
 Compatível com a API Vetlume 2.20.1.

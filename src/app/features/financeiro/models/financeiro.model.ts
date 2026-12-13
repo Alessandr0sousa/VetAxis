@@ -10,7 +10,12 @@ export type SituacaoDespesa = 'ABERTA' | 'VENCIDA' | 'PAGA';
  * "Preço por item" (na internação: diária padrão e planos de internação, valores por dia).
  */
 export const TIPOS_PRECO: { valor: TipoPreco; rotulo: string; dicaItem: string; rotuloPadrao?: string; rotuloItem?: string; sufixo?: string }[] = [
-  { valor: 'CONSULTA', rotulo: 'Consulta', dicaItem: '' },
+  {
+    valor: 'CONSULTA',
+    rotulo: 'Consulta',
+    dicaItem: 'Tipo de consulta (ex.: Domiciliar, Emergência)',
+    rotuloItem: 'Tipo de consulta',
+  },
   { valor: 'RETORNO', rotulo: 'Retorno', dicaItem: '' },
   { valor: 'EXAME', rotulo: 'Exame', dicaItem: 'Tipo do exame (ex.: Hemograma)' },
   { valor: 'VACINA', rotulo: 'Vacina', dicaItem: 'Nome da vacina (ex.: V10)' },
