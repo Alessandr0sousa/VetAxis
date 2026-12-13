@@ -148,7 +148,7 @@ export const routes: Routes = [
       // Escala (menu principal)
       {
         path: 'escala',
-        title: 'Escala de veterinários',
+        title: 'Escala da equipe',
         canActivate: [roleGuard],
         data: { roles: PERFIS_EQUIPE },
         loadComponent: () =>

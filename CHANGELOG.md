@@ -12,6 +12,9 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 - Páginas públicas de Política de Privacidade (`/privacidade`) e Termos de Uso (`/termos`), sem login, com links na tela de entrada e o aviso de concordância na criação de conta. São os links exigidos pelo Google para publicar o login com Google.
 
 - Tabela de preços: os serviços cadastrados aparecem num cartão "Serviços", com o preço do catálogo editável ali mesmo.
+### Alterado
+
+- A "Escala de veterinários" passa a se chamar **Escala da equipe** e aceita também os funcionários ativos, cada pessoa com a sua cor. O Dashboard e a Internação continuam olhando só os plantões de veterinários.
 
 ## [2.20.1] - 2026-12-13
 

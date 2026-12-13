@@ -6,6 +6,7 @@ import { UserProfileService } from '@infrastructure/storage';
 import { PERFIS_ADMIN } from '@infrastructure/guards';
 import { VeterinarioModel } from '../../models/veterinario-model';
 import { VeterinarioService } from '@features/veterinarios';
+import { FuncionarioService } from '@features/funcionarios';
 import {
   EscalaVeterinariosItem,
   EscalaVeterinariosService,
@@ -18,6 +19,22 @@ type DiaEscala = {
 };
 
 type CelulaCalendario = DiaEscala | null;
+
+/** Pessoa da equipe que pode entrar na escala: veterinário ou funcionário. */
+type PessoaEscala = {
+  /** 'v:ID' (veterinário) ou 'f:ID' (funcionário). */
+  chave: string;
+  tipo: 'veterinario' | 'funcionario';
+  id: number;
+  nome: string;
+  /** Texto da lista de escolha: "Nome · Veterinário" ou "Nome · Cargo". */
+  rotulo: string;
+};
+
+/** Chave da pessoa de um horário da escala. */
+function chaveDoItem(item: EscalaVeterinariosItem): string {
+  return item.funcionarioId ? `f:${item.funcionarioId}` : `v:${item.veterinarioId}`;
+}
 
 /** Cores dos plantões: cada pessoa da escala tem a sua (fundo, borda e texto). */
 const CORES_ESCALA = [
@@ -40,13 +57,15 @@ const CORES_ESCALA = [
 })
 export class VeterinariosConfig implements OnInit {
   private veterinarioService = inject(VeterinarioService);
+  private funcionarioService = inject(FuncionarioService);
   private escalaService = inject(EscalaVeterinariosService);
   private alertService = inject(AlertService);
   private fb = inject(FormBuilder);
   private userProfileService = inject(UserProfileService);
 
   readonly veterinarios = signal<VeterinarioModel[]>([]);
-  readonly veterinarioSelecionado = signal<VeterinarioModel | null>(null);
+  readonly funcionarios = signal<{ id: number; nome: string; cargo: string }[]>([]);
+  readonly pessoaSelecionada = signal<PessoaEscala | null>(null);
   readonly anoSelecionado = signal<number | null>(null);
   readonly mesSelecionado = signal<number | null>(null);
   readonly escalasMes = signal<EscalaVeterinariosItem[]>([]);
@@ -123,26 +142,30 @@ export class VeterinariosConfig implements OnInit {
     return mapa;
   });
 
-  readonly veterinariosMap = computed(() => {
-    const mapa = new Map<number, string>();
-    for (const vet of this.veterinarios()) {
-      mapa.set(vet.id!, vet.nome ?? '');
-    }
-    return mapa;
-  });
+  /** Equipe que pode entrar na escala: veterinários e depois funcionários. */
+  readonly pessoas = computed<PessoaEscala[]>(() => [
+    ...this.veterinarios().map((v) => ({
+      chave: `v:${v.id}`, tipo: 'veterinario' as const, id: v.id!, nome: v.nome ?? '', rotulo: `${v.nome ?? ''} · Veterinário`,
+    })),
+    ...this.funcionarios().map((f) => ({
+      chave: `f:${f.id}`, tipo: 'funcionario' as const, id: f.id, nome: f.nome, rotulo: `${f.nome} · ${f.cargo || 'Funcionário'}`,
+    })),
+  ]);
 
-  /** Cor de cada veterinário (pela ordem da lista, para ficar igual em todos os meses). */
-  readonly coresPorVeterinario = computed(() => {
-    const mapa = new Map<number, (typeof CORES_ESCALA)[number]>();
-    this.veterinarios().forEach((vet, i) => mapa.set(vet.id!, CORES_ESCALA[i % CORES_ESCALA.length]));
+  readonly pessoasMap = computed(() => new Map(this.pessoas().map((p) => [p.chave, p])));
+
+  /** Cor de cada pessoa (pela ordem da lista, para ficar igual em todos os meses). */
+  readonly coresPorPessoa = computed(() => {
+    const mapa = new Map<string, (typeof CORES_ESCALA)[number]>();
+    this.pessoas().forEach((p, i) => mapa.set(p.chave, CORES_ESCALA[i % CORES_ESCALA.length]));
     return mapa;
   });
 
   /** Legenda: quem tem plantão no mês, com a sua cor. */
   readonly legendaMes = computed(() => {
-    const ids = [...new Set(this.escalasMes().map((e) => e.veterinarioId))];
-    return ids
-      .map((id) => ({ id, nome: this.getNomeVeterinario(id), cor: this.corDoVeterinario(id) }))
+    const chaves = [...new Set(this.escalasMes().map(chaveDoItem))];
+    return chaves
+      .map((chave) => ({ id: chave, nome: this.nomeDaChave(chave), cor: this.corDaChave(chave) }))
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   });
 
@@ -150,8 +173,14 @@ export class VeterinariosConfig implements OnInit {
   /** Plantão cadastrado sendo gravado (id). */
   readonly salvandoPlantao = signal<number | null>(null);
 
-  corDoVeterinario(veterinarioId: number): (typeof CORES_ESCALA)[number] {
-    return this.coresPorVeterinario().get(veterinarioId) ?? CORES_ESCALA[veterinarioId % CORES_ESCALA.length];
+  /** Cor da pessoa do horário. */
+  corDoItem(item: EscalaVeterinariosItem): (typeof CORES_ESCALA)[number] {
+    return this.corDaChave(chaveDoItem(item));
+  }
+
+  private corDaChave(chave: string): (typeof CORES_ESCALA)[number] {
+    const id = Number(chave.slice(2)) || 0;
+    return this.coresPorPessoa().get(chave) ?? CORES_ESCALA[id % CORES_ESCALA.length];
   }
 
   /** Grava os horários alterados de um plantão já cadastrado. */
@@ -180,7 +209,7 @@ export class VeterinariosConfig implements OnInit {
 
   async excluirPlantao(item: EscalaVeterinariosItem): Promise<void> {
     const ok = await this.alertService.confirm(
-      `Excluir o plantão de ${this.getNomeVeterinario(item.veterinarioId)} das ${item.horaInicio} às ${item.horaFim}?`,
+      `Excluir o plantão de ${this.getNomePessoa(item)} das ${item.horaInicio} às ${item.horaFim}?`,
       'Excluir plantão',
     );
     if (!ok) return;
@@ -206,8 +235,8 @@ export class VeterinariosConfig implements OnInit {
   }
 
   readonly form: FormGroup = this.fb.group({
-    veterinarioNome: [''],
-    veterinarioId: [null, Validators.required],
+    pessoaNome: [''],
+    pessoaChave: [null, Validators.required],
     ano: [null, Validators.required],
     mesNome: [''],
     mes: [null, Validators.required],
@@ -225,6 +254,7 @@ export class VeterinariosConfig implements OnInit {
     this.mesSelecionado.set(mesAtual);
     this.form.patchValue({ ano: anoAtual, mes: mesAtual, mesNome: mesLabel, clinicaId: this.userProfileService.getClinicaId() });
     this.carregarVeterinarios();
+    this.carregarFuncionarios();
     this.carregarEscalasMes();
     // Abre com o dia de hoje no painel de edição
     this.toggleDia(hoje.getDate());
@@ -234,15 +264,19 @@ export class VeterinariosConfig implements OnInit {
     return this.form.get('dias') as FormArray;
   }
 
-  onVeterinarioInput(valor: string): void {
-    const nome = valor.trim().toLowerCase();
-    const encontrado = this.veterinarios().find(
-      (vet) => vet.nome?.toLowerCase() === nome,
-    );
-    this.veterinarioSelecionado.set(encontrado ?? null);
+  /** Escolha na lista ("Nome · Cargo") ou o nome digitado, quando só uma pessoa tem esse nome. */
+  onPessoaInput(valor: string): void {
+    const texto = valor.trim().toLowerCase();
+    const pessoas = this.pessoas();
+    let encontrada = pessoas.find((p) => p.rotulo.toLowerCase() === texto);
+    if (!encontrada) {
+      const mesmoNome = pessoas.filter((p) => p.nome.toLowerCase() === texto);
+      encontrada = mesmoNome.length === 1 ? mesmoNome[0] : undefined;
+    }
+    this.pessoaSelecionada.set(encontrada ?? null);
     this.form.patchValue({
-      veterinarioNome: valor,
-      veterinarioId: encontrado?.id ?? null,
+      pessoaNome: valor,
+      pessoaChave: encontrada?.chave ?? null,
     });
   }
 
@@ -271,13 +305,18 @@ export class VeterinariosConfig implements OnInit {
     return this.escalasPorDia().get(diaNumero) ?? [];
   }
 
-  getNomeVeterinario(veterinarioId: number): string {
-    const nomeCompleto = this.veterinariosMap().get(veterinarioId) ?? 'Veterinário não encontrado';
-    return this.formatarNomeAbreviado(nomeCompleto);
+  /** Nome abreviado da pessoa do horário (veterinário ou funcionário). */
+  getNomePessoa(item: EscalaVeterinariosItem): string {
+    return this.nomeDaChave(chaveDoItem(item));
+  }
+
+  private nomeDaChave(chave: string): string {
+    const nome = this.pessoasMap().get(chave)?.nome;
+    return nome ? this.formatarNomeAbreviado(nome) : 'Pessoa não encontrada';
   }
 
   private formatarNomeAbreviado(nomeCompleto: string): string {
-    if (!nomeCompleto || nomeCompleto === 'Veterinário não encontrado') {
+    if (!nomeCompleto) {
       return nomeCompleto;
     }
 
@@ -327,7 +366,7 @@ export class VeterinariosConfig implements OnInit {
       next: (data) => this.escalasMes.set(data.content ?? []),
       error: () => {
         this.escalasMes.set([]);
-        this.alertService.error('Erro ao carregar escala dos veterinarios.');
+        this.alertService.error('Erro ao carregar a escala da equipe.');
       },
     });
   }
@@ -336,6 +375,19 @@ export class VeterinariosConfig implements OnInit {
     this.veterinarioService.listar(0, 200).subscribe({
       next: (data) => (this.veterinarios.set(data.content ?? [])),
       error: () => this.alertService.error('Erro ao carregar veterinarios'),
+    });
+  }
+
+  /** Funcionários ativos (o autônomo não tem funcionários: a lista fica vazia). */
+  private carregarFuncionarios(): void {
+    this.funcionarioService.listar(0, 200).subscribe({
+      next: (data) =>
+        this.funcionarios.set(
+          (data.content ?? [])
+            .filter((f) => f.id && f.status !== false)
+            .map((f) => ({ id: f.id!, nome: f.nome ?? '', cargo: f.cargo ?? '' })),
+        ),
+      error: () => this.funcionarios.set([]),
     });
   }
 
@@ -513,7 +565,7 @@ export class VeterinariosConfig implements OnInit {
           this.diasForm.removeAt(0);
         }
         this.diaEmEdicao.set(null);
-        // Recarregar escalas do veterinário e período selecionado
+        // Recarregar a escala do período selecionado
         this.mostrarEscalasCarregadas.set(true);
         this.carregarEscalasMes();
       },
@@ -525,11 +577,13 @@ export class VeterinariosConfig implements OnInit {
   private montarPayload(): {
     mes: number;
     ano: number;
-    veterinarioId: number;
+    veterinarioId: number | null;
+    funcionarioId: number | null;
     clinicaId: number;
     dias: { dia: number; horarios: { horaInicio: string; horaFim: string }[] }[];
   } {
-    const { ano, mes, veterinarioId } = this.form.value;
+    const { ano, mes, pessoaChave } = this.form.value;
+    const pessoa = this.pessoasMap().get(pessoaChave);
     const clinicaId = this.userProfileService.getClinicaId();
     const dias = this.diasForm.controls.map((control) => {
       // Linhas em branco (início e fim vazios) são ignoradas
@@ -549,7 +603,8 @@ export class VeterinariosConfig implements OnInit {
     return {
       mes,
       ano,
-      veterinarioId,
+      veterinarioId: pessoa?.tipo === 'veterinario' ? pessoa.id : null,
+      funcionarioId: pessoa?.tipo === 'funcionario' ? pessoa.id : null,
       clinicaId,
       dias,
     };
