@@ -135,3 +135,38 @@
   background: #ffedd5;
   color: #c2410c;
 }
+
+// Outras clínicas (um login, várias clínicas)
+.acessos-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--va-border);
+  }
+}
+
+.acesso-nome {
+  flex: 1 1 12rem;
+  font-weight: 600;
+}
+
+.acesso-perfil {
+  width: auto;
+}
+
+.acesso-novo {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  .form-select {
+    flex: 1 1 12rem;
+  }
+}

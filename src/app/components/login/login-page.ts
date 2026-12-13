@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AutenticacaoService } from '@core/services';
-import { AuthTokenService, UserProfileService } from '@infrastructure/storage';
 import { AuthResponse } from '../../models/auth-response.model';
 import { Login } from './login';
 
@@ -16,8 +15,6 @@ import { Login } from './login';
 export class LoginPage {
   private readonly authService = inject(AutenticacaoService);
   private readonly router = inject(Router);
-  private readonly tokenService = inject(AuthTokenService);
-  private readonly userProfileService = inject(UserProfileService);
 
   readonly form = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -49,20 +46,28 @@ export class LoginPage {
     });
   }
 
-  private handleLoginSuccess(response: AuthResponse): void {
-    this.tokenService.setToken(response.token);
-    this.userProfileService.setUserProfile({
-      id: response.id,
-      nome: response.nome,
-      login: response.login,
-      role: response.role,
-      clinicaId: response.clinicaId,
-      clinicaNome: response.clinicaNome,
-      clinicaLogo: response.clinicaLogo,
-      autonomo: !!response.autonomo,
-      veterinarioId: response.veterinarioId ?? null,
+  /** Login pelo Google: entra ou, sem conta, segue para o cadastro com o mesmo token. */
+  onGoogle(credential: string): void {
+    this.loading.set(true);
+    this.errorMessage.set(null);
+    this.authService.entrarComGoogle(credential).subscribe({
+      next: (r) => {
+        if (r.cadastroNecessario) {
+          this.loading.set(false);
+          void this.router.navigate(['/cadastro'], { state: { credential, nome: r.nome, email: r.email } });
+          return;
+        }
+        this.handleLoginSuccess(r);
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.errorMessage.set(err?.error?.message ?? 'Não foi possível entrar com o Google. Tente de novo.');
+      },
     });
+  }
 
+  private handleLoginSuccess(response: AuthResponse): void {
+    this.authService.iniciarSessao(response);
     this.loading.set(false);
     this.form.reset();
     void this.router.navigateByUrl('/dashboard');

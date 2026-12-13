@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { Router } from '@angular/router';
 import { ApiService } from '../../api-services/api.service';
 import { AuthTokenService, SessaoCompartilhadaService, UserProfileService } from '@infrastructure/storage';
-import { AuthResponse } from '../../models/auth-response.model';
+import { AuthResponse, CadastroGooglePayload, GoogleLoginResponse } from '../../models/auth-response.model';
 
 @Injectable({
   providedIn: 'root',
@@ -23,6 +23,38 @@ export class AutenticacaoService extends ApiService {
   autenticar(email: string, senha: string): Observable<AuthResponse> {
     const payload = { login: email, password: senha };
     return this.post<AuthResponse>(this.endpoint, payload);
+  }
+
+  /** Entra pelo Google; sem conta, a resposta traz cadastroNecessario com nome e e-mail. */
+  entrarComGoogle(credential: string): Observable<GoogleLoginResponse> {
+    return this.post<GoogleLoginResponse>('login/google', { credential });
+  }
+
+  /** Cria a clínica ou a conta do veterinário autônomo a partir da conta Google e já entra. */
+  cadastrarComGoogle(dados: CadastroGooglePayload): Observable<AuthResponse> {
+    return this.post<AuthResponse>('cadastro/google', dados);
+  }
+
+  /** Guarda o token e o perfil do usuário que acabou de entrar. */
+  iniciarSessao(response: AuthResponse): void {
+    this.tokenService.setToken(response.token);
+    this.userProfileService.setUserProfile({
+      id: response.id,
+      nome: response.nome,
+      login: response.login,
+      role: response.role,
+      clinicaId: response.clinicaId,
+      clinicaNome: response.clinicaNome,
+      clinicaLogo: response.clinicaLogo,
+      autonomo: !!response.autonomo,
+      veterinarioId: response.veterinarioId ?? null,
+      clinicas: response.clinicas ?? [],
+    });
+  }
+
+  /** Abre a sessão em outra clínica do usuário (a escolhida passa a abrir nos próximos logins). */
+  trocarClinica(clinicaId: number): Observable<AuthResponse> {
+    return this.post<AuthResponse>('auth/clinica', { clinicaId });
   }
 
   logout(): void {

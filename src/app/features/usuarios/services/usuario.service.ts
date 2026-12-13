@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { Page } from '../../../components/models/page';
-import { FiltroUsuarios, Usuario, UsuarioPayload } from '../models/usuario.model';
+import { FiltroUsuarios, RoleUsuario, Usuario, UsuarioPayload } from '../models/usuario.model';
 
 /** CRUD de usuários de todas as clínicas (rotas restritas ao ADMIN_SISTEMA). */
 @Injectable({ providedIn: 'root' })
@@ -35,5 +35,18 @@ export class UsuarioService {
 
   excluir(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
+  /** Dá ou altera o acesso do usuário a outra clínica (um login, várias clínicas). */
+  definirAcesso(
+    id: number,
+    clinicaId: number,
+    dados: { role: RoleUsuario; ativo: boolean; confirmarCobrancaExtra?: boolean },
+  ): Observable<Usuario> {
+    return this.http.put<Usuario>(`${this.url}/${id}/clinicas/${clinicaId}`, dados);
+  }
+
+  removerAcesso(id: number, clinicaId: number): Observable<Usuario> {
+    return this.http.delete<Usuario>(`${this.url}/${id}/clinicas/${clinicaId}`);
   }
 }

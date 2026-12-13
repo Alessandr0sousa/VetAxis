@@ -10,3 +10,74 @@
   [mensagemAposSalvar]="mensagemAposSalvar"
 >
 </app-generic-list>
+
+@if (acessoVet(); as vet) {
+  <div class="internacao-dialog-overlay" (click)="fecharAcesso()">
+    <div class="modal-dialog modal-sm" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fa-solid fa-key me-2"></i>Acesso ao Vetlume</h5>
+          <button type="button" class="btn-close" aria-label="Fechar" (click)="fecharAcesso()"></button>
+        </div>
+        <div class="modal-body">
+          <p class="fw-semibold mb-2">{{ vet.nome }}</p>
+          @if (acesso(); as a) {
+            @switch (a.situacao) {
+              @case ('SEM_CONTA') {
+                <p class="mb-0">
+                  Ainda não tem conta no Vetlume. Quando ele criar a conta (pode ser como veterinário autônomo, pelo Google),
+                  volte aqui para liberar o acesso a esta clínica.
+                </p>
+              }
+              @case ('PRINCIPAL') {
+                <p class="mb-0">A conta dele já é desta clínica: ele entra normalmente.</p>
+              }
+              @case ('SEM_ACESSO') {
+                <p>
+                  Já tem conta no Vetlume. Liberando o acesso, ele entra com o mesmo login que já usa e escolhe esta clínica
+                  no menu do usuário, sem conta nova. Ele vê só os dados desta clínica, como Veterinário.
+                </p>
+                <p class="small text-muted mb-0">O acesso conta como um usuário do plano da clínica.</p>
+              }
+              @case ('ATIVO') {
+                <p class="mb-0">
+                  <span class="badge bg-success me-1">Ativo</span> Entra nesta clínica com a conta dele, como Veterinário.
+                </p>
+              }
+              @case ('INATIVO') {
+                <p class="mb-0"><span class="badge bg-secondary me-1">Suspenso</span> O acesso a esta clínica está suspenso.</p>
+              }
+            }
+          } @else {
+            <div class="text-center py-3"><span class="spinner-border spinner-border-sm"></span></div>
+          }
+        </div>
+        @if (acesso(); as a) {
+          <div class="modal-footer">
+            @if (a.situacao === 'SEM_ACESSO') {
+              <button type="button" class="btn btn-primary" [disabled]="acessoCarregando()" (click)="definirAcesso(true)">
+                <i class="fa-solid fa-unlock me-1"></i> Liberar acesso
+              </button>
+            }
+            @if (a.situacao === 'ATIVO') {
+              <button type="button" class="btn btn-outline-secondary" [disabled]="acessoCarregando()" (click)="definirAcesso(false)">
+                Suspender
+              </button>
+            }
+            @if (a.situacao === 'INATIVO') {
+              <button type="button" class="btn btn-primary" [disabled]="acessoCarregando()" (click)="definirAcesso(true)">
+                Reativar
+              </button>
+            }
+            @if (a.situacao === 'ATIVO' || a.situacao === 'INATIVO') {
+              <button type="button" class="btn btn-outline-danger" [disabled]="acessoCarregando()" (click)="removerAcesso()">
+                Retirar acesso
+              </button>
+            }
+            <button type="button" class="btn btn-light" (click)="fecharAcesso()">Fechar</button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

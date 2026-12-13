@@ -16,6 +16,12 @@ export const routes: Routes = [
     canActivate: [loginRedirectGuard],
     loadComponent: () => import('./components/login/login-page').then((m) => m.LoginPage),
   },
+  {
+    path: 'cadastro',
+    title: 'Criar conta',
+    canActivate: [loginRedirectGuard],
+    loadComponent: () => import('./components/cadastro/cadastro-google').then((m) => m.CadastroGooglePage),
+  },
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   {
     path: '',
