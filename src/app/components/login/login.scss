@@ -1,10 +1,16 @@
 .login-shell {
   width: 100vw;
-  min-height: 100dvh;
+  /* html/body não rolam (as telas internas têm rolagem própria): a tela de entrada rola sozinha,
+     senão o fim do formulário some em telas baixas ou com zoom. */
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: center;
+  /* "safe": se o conteúdo for maior que a tela, começa do topo em vez de cortar em cima */
+  align-items: center; /* navegadores antigos */
+  align-items: safe center;
   justify-items: center;
   background:
     radial-gradient(circle at 15% 20%, rgba(15, 118, 110, 0.18), transparent 40%),
