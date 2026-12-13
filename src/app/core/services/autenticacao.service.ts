@@ -48,7 +48,13 @@ export class AutenticacaoService extends ApiService {
       clinicaLogo: response.clinicaLogo,
       autonomo: !!response.autonomo,
       veterinarioId: response.veterinarioId ?? null,
+      clinicas: response.clinicas ?? [],
     });
+  }
+
+  /** Abre a sessão em outra clínica do usuário (a escolhida passa a abrir nos próximos logins). */
+  trocarClinica(clinicaId: number): Observable<AuthResponse> {
+    return this.post<AuthResponse>('auth/clinica', { clinicaId });
   }
 
   logout(): void {

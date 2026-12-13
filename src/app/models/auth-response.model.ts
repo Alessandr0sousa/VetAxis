@@ -1,3 +1,13 @@
+/** Clínica que o usuário pode abrir (um login, várias clínicas). */
+export interface ClinicaAcesso {
+  id: number;
+  nome: string;
+  role: string;
+  /** Conta pessoal de veterinário autônomo. */
+  autonomo: boolean;
+  logo: string | null;
+}
+
 export interface AuthResponse {
   token: string;
   /** Id do usuário (backends mais antigos não enviam). */
@@ -13,6 +23,8 @@ export interface AuthResponse {
   autonomo?: boolean;
   /** Cadastro profissional do autônomo (null se ainda não tem CPF/CRMV). */
   veterinarioId?: number | null;
+  /** Todas as clínicas que o usuário pode abrir (a atual inclusa). */
+  clinicas?: ClinicaAcesso[];
 }
 
 /** POST /login/google: sessão aberta ou, sem conta, os dados para o cadastro. */

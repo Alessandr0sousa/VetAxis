@@ -127,6 +127,28 @@
   }
 }
 
+.user-dropdown-secao {
+  padding: 0.6rem 1rem 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--va-text-muted);
+}
+
+.user-dropdown-item small {
+  font-weight: 400;
+}
+
+.user-dropdown-item:disabled {
+  opacity: 0.6;
+}
+
+.user-dropdown-divisor {
+  border-top: 1px solid var(--va-border);
+  margin: 0.25rem 0;
+}
+
 .avatar-foto {
   object-fit: cover;
   background: #fff;

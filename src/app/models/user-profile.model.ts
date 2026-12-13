@@ -1,3 +1,5 @@
+import type { ClinicaAcesso } from './auth-response.model';
+
 export interface UserProfile {
   /** Ausente em sessões salvas antes do backend enviar o id. */
   id?: number;
@@ -13,4 +15,6 @@ export interface UserProfile {
   veterinarioId?: number | null;
   /** Data URL do logo da clínica (ou null). */
   clinicaLogo: string | null;
+  /** Clínicas que o usuário pode abrir (troca pelo menu do usuário). */
+  clinicas?: ClinicaAcesso[];
 }

@@ -47,6 +47,25 @@
           <small>{{ user().login }}</small>
           <small>{{ user().clinica }}</small>
         </div>
+        @if (outrasClinicas().length) {
+          <div class="user-dropdown-secao">Trocar de clínica</div>
+          @for (c of outrasClinicas(); track c.id) {
+            <button
+              type="button"
+              class="user-dropdown-item"
+              role="menuitem"
+              [disabled]="trocandoClinica()"
+              (click)="trocarClinica(c)"
+            >
+              <i class="fa-solid" [class.fa-user-doctor]="c.autonomo" [class.fa-house-medical]="!c.autonomo"></i>
+              <span class="d-flex flex-column text-start">
+                <span>{{ c.rotulo }}</span>
+                <small class="text-muted">{{ c.perfil }}</small>
+              </span>
+            </button>
+          }
+          <div class="user-dropdown-divisor"></div>
+        }
         @if (user().autonomo) {
           <button type="button" class="user-dropdown-item" role="menuitem" (click)="abrirFoto()">
             <i class="fa-regular fa-image"></i> Minha foto
