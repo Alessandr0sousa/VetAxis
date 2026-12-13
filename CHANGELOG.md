@@ -8,6 +8,10 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.20.1] - 2026-12-13
+
+Compatível com a API Vetlume 2.20.1.
+
 ### Alterado
 - Sessão por inatividade: enquanto o sistema é usado, a sessão não vence mais (o token é renovado antes de expirar); depois de 5 minutos sem nenhuma atividade (em nenhuma aba aberta), ela é encerrada e todas as abas voltam para o login, com aviso. Antes a sessão acabava 60 minutos após o login, mesmo em uso.
 
