@@ -63,3 +63,9 @@
     .formControl { width: 100px; text-align: right; }
   }
 }
+
+/* Serviços do catálogo: nome e categoria à esquerda, preço à direita */
+.cartao-servicos {
+  .nome-servico { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .inativo { opacity: 0.6; }
+}

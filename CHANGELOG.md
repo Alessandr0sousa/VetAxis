@@ -8,6 +8,10 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Adicionado
+
+- Tabela de preços: os serviços cadastrados aparecem num cartão "Serviços", com o preço do catálogo editável ali mesmo.
+
 ## [2.20.1] - 2026-12-13
 
 Compatível com a API Vetlume 2.20.1.
