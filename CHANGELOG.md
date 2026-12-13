@@ -8,6 +8,10 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Alterado
+
+- Espécies do pet: **Canino** e **Felino** no lugar de Cachorro e Gato (como na ficha de internação). Digitar "gato" ou "cachorro" ainda mostra as raças certas.
+
 ## [2.20.1] - 2026-12-13
 
 Compatível com a API Vetlume 2.20.1.
