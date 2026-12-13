@@ -8,6 +8,10 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Corrigido
+
+- Meu plano: o botão **Já paguei** passa a conferir o pagamento no Asaas e muda o plano na hora, em vez de só recarregar a tela.
+
 ## [2.21.1] - 2026-12-13
 
 ### Corrigido

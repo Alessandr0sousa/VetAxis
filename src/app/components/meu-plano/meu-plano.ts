@@ -61,7 +61,7 @@ export class MeuPlano implements OnInit {
   readonly linhas = LINHAS;
   readonly dados = signal<AssinaturaConta | null>(null);
   readonly carregando = signal(true);
-  readonly enviando = signal<CodigoPlano | 'cancelar' | null>(null);
+  readonly enviando = signal<CodigoPlano | 'cancelar' | 'sincronizar' | null>(null);
   readonly erro = signal(false);
   cpfCnpj = '';
 
@@ -80,6 +80,27 @@ export class MeuPlano implements OnInit {
       error: () => {
         this.erro.set(true);
         this.carregando.set(false);
+      },
+    });
+  }
+
+  /** Confere o pagamento no Asaas (não depende do aviso automático chegar). */
+  jaPaguei(): void {
+    const solicitado = this.dados()?.assinatura.planoSolicitadoRotulo;
+    this.enviando.set('sincronizar');
+    this.service.sincronizarAssinatura().subscribe({
+      next: (d) => {
+        this.dados.set(d);
+        this.enviando.set(null);
+        if (d.assinatura.planoSolicitado) {
+          this.alert.info('O Asaas ainda não confirmou o pagamento. Se você acabou de pagar, tente de novo em alguns minutos.');
+        } else {
+          this.alert.success(`Pagamento confirmado: o plano ${solicitado ?? ''} já está ativo.`.replace('  ', ' '));
+        }
+      },
+      error: (err) => {
+        this.enviando.set(null);
+        this.alert.error(err?.error?.message ?? 'Não foi possível conferir o pagamento agora.');
       },
     });
   }
