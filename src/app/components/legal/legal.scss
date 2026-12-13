@@ -1,6 +1,9 @@
 :host {
   display: block;
-  min-height: 100vh;
+  /* html/body não rolam: a página rola sozinha (o texto é longo) */
+  height: 100dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
   background: #f4f7f6;
   padding: 2rem 1rem 3rem;
 }

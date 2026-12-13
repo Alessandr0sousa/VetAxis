@@ -8,6 +8,10 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Corrigido
+
+- Telas de entrada, criação de conta, Privacidade e Termos ganham rolagem própria: em telas baixas ou com zoom, o fim do formulário (e do texto) ficava cortado sem barra de rolagem.
+
 ## [2.21.0] - 2026-12-13
 
 ### Adicionado
