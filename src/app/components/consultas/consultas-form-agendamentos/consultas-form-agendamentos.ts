@@ -33,6 +33,7 @@ import { AgendaCalendario } from '../../shared/agenda-calendario/agenda-calendar
 import { AnexosUpload } from '../../shared/anexos-upload/anexos-upload';
 import { InsumoVacina, VacinaInsumos, insumosIncompletos, insumosParaApi } from '../../shared/vacina-insumos/vacina-insumos';
 import { ConsultasList } from '../consultas-list/consultas-list';
+import { FinanceiroService } from '@features/financeiro';
 
 type HorarioDisponivel = {
   horario: string;
@@ -97,6 +98,7 @@ export class ConsultasFormAgendamentos implements OnInit {
   private readonly userProfileService = inject(UserProfileService);
   private readonly estoqueService = inject(EstoqueService);
   private readonly servicoService = inject(ServicoService);
+  private readonly financeiroService = inject(FinanceiroService);
   private readonly authService = inject(AutenticacaoService);
 
   readonly tipoAgendamentoEnum = TipoAgendamento;
@@ -125,6 +127,8 @@ export class ConsultasFormAgendamentos implements OnInit {
 
   /** Serviços ativos do catálogo (agendamento de serviço). */
   readonly servicosCatalogo = signal<ServicoModel[]>([]);
+  /** Tipos de consulta da tabela de preços (Financeiro › Tabela de preços). */
+  readonly tiposConsulta = signal<{ nome: string; valor: number }[]>([]);
   readonly servicoSelecionadoId = signal<number | null>(null);
   /** Serviço do agendamento em edição (pode estar inativo no catálogo). */
   private servicoAgendado: { servicoId: number; nome?: string; preco?: number } | null = null;
@@ -227,6 +231,7 @@ export class ConsultasFormAgendamentos implements OnInit {
       .subscribe(() => this.agora.set(new Date()));
     if (this.tipoAgendamento === TipoAgendamento.VACINA) this.carregarVacinasEstoque();
     if (this.tipoAgendamento === TipoAgendamento.SERVICO) this.carregarServicos();
+    if (this.tipoAgendamento === TipoAgendamento.CONSULTA) this.carregarTiposConsulta();
 
     if (this.dto) {
       this.preencherComAgendamento(this.dto, false);
@@ -290,6 +295,7 @@ export class ConsultasFormAgendamentos implements OnInit {
       peso: [0, [Validators.required, Validators.min(0)]],
       consultaOrigem: [null],
       consulta: this.fb.group({
+        tipo: [''],
         anamnese: [''],
         status: [StatusAgendamento.AGENDADO],
       }),
@@ -401,6 +407,19 @@ export class ConsultasFormAgendamentos implements OnInit {
       this.carregarEscalaVeterinario(vet.id!);
       this.carregarAgendamentosDoDia();
     }
+  }
+
+  private carregarTiposConsulta(): void {
+    this.financeiroService
+      .tiposDeConsulta()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (tipos) => this.tiposConsulta.set(tipos ?? []), error: () => this.tiposConsulta.set([]) });
+  }
+
+  /** Tipo gravado na consulta que não está mais na tabela de preços (para continuar aparecendo). */
+  tipoConsultaForaDaTabela(): string | null {
+    const atual = String(this.form?.get('consulta.tipo')?.value ?? '').trim();
+    return atual && !this.tiposConsulta().some((t) => t.nome === atual) ? atual : null;
   }
 
   private carregarServicos(): void {
@@ -717,7 +736,11 @@ export class ConsultasFormAgendamentos implements OnInit {
       this.form.patchValue({
         dia,
         horario: origem.horario ?? '',
-        consulta: { anamnese: origem.anamnese ?? '', status: origem.status ?? StatusAgendamento.AGENDADO },
+        consulta: {
+          tipo: (o.consulta ? o.consulta.tipo : o.tipo) ?? '',
+          anamnese: origem.anamnese ?? '',
+          status: origem.status ?? StatusAgendamento.AGENDADO,
+        },
         exame: { tipo: exame.tipo ?? '', descricao: exame.descricao ?? '', materialColetado: exame.materialColetado ?? '' },
         cirurgia: {
           tipo: cirurgia.tipo ?? '',

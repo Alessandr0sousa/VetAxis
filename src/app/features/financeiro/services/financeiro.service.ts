@@ -18,6 +18,11 @@ export class FinanceiroService {
     return this.http.get<Preco[]>(`${this.url}/precos`);
   }
 
+  /** Tipos de consulta da tabela de preços (GET /consultas/tipos, liberado para a equipe). */
+  tiposDeConsulta(): Observable<{ nome: string; valor: number }[]> {
+    return this.http.get<{ nome: string; valor: number }[]>(`${environment.apiUrl}/consultas/tipos`);
+  }
+
   salvarPrecos(precos: Preco[]): Observable<Preco[]> {
     return this.http.put<Preco[]>(`${this.url}/precos`, { precos });
   }

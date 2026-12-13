@@ -8,6 +8,10 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Adicionado
+
+- Tabela de preços: botão **Tipo de consulta** no cartão Consulta, para cadastrar tipos (ex.: Domiciliar, Emergência) com o preço de cada um. No agendamento da consulta, o campo "Tipo de consulta" aparece quando a clínica tem tipos cadastrados.
+
 ## [2.20.1] - 2026-12-13
 
 Compatível com a API Vetlume 2.20.1.
