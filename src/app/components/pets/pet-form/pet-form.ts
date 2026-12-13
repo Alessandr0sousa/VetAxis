@@ -78,10 +78,15 @@ export class PetForm implements OnInit, OnChanges {
     }
   }
 
-  /** Raças da espécie (sem diferenciar maiúsculas); sem espécie reconhecida, todas as raças. */
+  /**
+   * Raças da espécie (sem diferenciar maiúsculas; "gato"/"cachorro" valem como Felino/Canino);
+   * sem espécie reconhecida, todas as raças.
+   */
   private atualizarRacas(valor: unknown): void {
-    const texto = String(valor ?? '').trim().toLowerCase();
-    const especie = this.especies.find((e) => e.toLowerCase() === texto);
+    const texto = String(valor ?? '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const popular: Record<string, string> = { gato: 'felino', gata: 'felino', cachorro: 'canino', cachorra: 'canino', cao: 'canino' };
+    const alvo = popular[texto] ?? texto;
+    const especie = this.especies.find((e) => e.toLowerCase() === alvo);
     this.racasSelecionadas.set(especie ? getRacasPorEspecie(especie) : RACAS_TODAS);
   }
 

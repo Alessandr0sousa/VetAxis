@@ -3,10 +3,12 @@ import { Injectable } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { ApiService } from '../../../api-services/api.service';
 
+/** Escala da equipe: cada horário é de um veterinário OU de um funcionário. */
 export type EscalaVeterinariosPayload = {
   mes: number;
   ano: number;
-  veterinarioId: number;
+  veterinarioId?: number | null;
+  funcionarioId?: number | null;
   clinicaId: number;
   dias: { dia: number; horarios: { horaInicio: string; horaFim: string }[] }[];
 };
@@ -19,7 +21,8 @@ export type EscalaVeterinariosItem = {
   dia: number;
   horaInicio: string;
   horaFim: string;
-  veterinarioId: number;
+  veterinarioId: number | null;
+  funcionarioId?: number | null;
   clinicaId: number;
 };
 
@@ -38,11 +41,12 @@ export class EscalaVeterinariosService extends ApiService {
   }
 
   salvar(payload: EscalaVeterinariosPayload): Observable<void> {
-    const veterinarioId = Number(payload?.veterinarioId);
+    const veterinarioId = Number(payload?.veterinarioId) || null;
+    const funcionarioId = Number(payload?.funcionarioId) || null;
     const clinicaId = Number(payload?.clinicaId);
 
-    if (!Number.isFinite(veterinarioId) || veterinarioId <= 0) {
-      return throwError(() => new Error('ID do veterinário é obrigatório'));
+    if (!veterinarioId === !funcionarioId) {
+      return throwError(() => new Error('Informe o veterinário ou o funcionário da escala'));
     }
 
     if (!Number.isFinite(clinicaId) || clinicaId <= 0) {
@@ -52,6 +56,7 @@ export class EscalaVeterinariosService extends ApiService {
     return this.post<void>(`${this.endpoint}/lote`, {
       ...payload,
       veterinarioId,
+      funcionarioId,
       clinicaId,
     });
   }
@@ -59,7 +64,8 @@ export class EscalaVeterinariosService extends ApiService {
   /** Altera um plantão já cadastrado (dia e horários). */
   atualizar(item: EscalaVeterinariosItem, horaInicio: string, horaFim: string): Observable<EscalaVeterinariosItem> {
     return this.put<EscalaVeterinariosItem>(`${this.endpoint}/${item.id}`, {
-      veterinarioId: item.veterinarioId,
+      veterinarioId: item.veterinarioId ?? null,
+      funcionarioId: item.funcionarioId ?? null,
       ano: item.ano,
       mes: item.mes,
       dia: item.dia,

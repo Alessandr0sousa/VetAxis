@@ -2,8 +2,8 @@
   <header class="page-banner">
     <div class="min-w-0">
       <span class="rotulo">Agenda clínica</span>
-      <h4 class="titulo">Escala de veterinários</h4>
-      <p class="subtitulo">Consulte os plantões do mês e edite os horários por dia.</p>
+      <h4 class="titulo">Escala da equipe</h4>
+      <p class="subtitulo">Plantões de veterinários e funcionários: consulte o mês e edite os horários por dia.</p>
     </div>
   </header>
 
@@ -12,23 +12,23 @@
     <section class="card filtros-escala">
       <div class="row g-3">
         <div class="col-12 col-md-6">
-          <label for="vet" class="form-label">Veterinário</label>
+          <label for="pessoa" class="form-label">Pessoa da equipe</label>
           <div class="campo-select">
             <input
-              id="vet"
+              id="pessoa"
               type="text"
               class="formControl"
-              list="vet-list"
-              formControlName="veterinarioNome"
-              placeholder="Selecione o veterinário"
+              list="pessoa-list"
+              formControlName="pessoaNome"
+              placeholder="Selecione o veterinário ou funcionário"
               autocomplete="off"
-              (input)="onVeterinarioInput($any($event.target).value)"
+              (input)="onPessoaInput($any($event.target).value)"
             />
             <i class="fa-solid fa-chevron-down"></i>
           </div>
-          <datalist id="vet-list">
-            @for (vet of veterinarios(); track vet.id) {
-              <option [value]="vet.nome"></option>
+          <datalist id="pessoa-list">
+            @for (p of pessoas(); track p.chave) {
+              <option [value]="p.rotulo"></option>
             }
           </datalist>
         </div>
@@ -123,9 +123,9 @@
                   </span>
 
                   @for (escala of getEscalasDoDia(dia.diaNumero); track escala.id) {
-                    @let cor = corDoVeterinario(escala.veterinarioId);
+                    @let cor = corDoItem(escala);
                     <span class="escala-item" [style.--fundo]="cor.fundo" [style.--texto]="cor.texto" [style.--borda]="cor.borda">
-                      <span class="escala-nome">{{ getNomeVeterinario(escala.veterinarioId) }}</span>
+                      <span class="escala-nome">{{ getNomePessoa(escala) }}</span>
                       <span class="escala-hora">{{ escala.horaInicio }}–{{ escala.horaFim }}</span>
                     </span>
                   }
@@ -152,9 +152,9 @@
               @if (getEscalasDoDia(dia).length) {
                 <h6>Plantões cadastrados</h6>
                 @for (escala of getEscalasDoDia(dia); track escala.id) {
-                  @let cor = corDoVeterinario(escala.veterinarioId);
+                  @let cor = corDoItem(escala);
                   <div class="plantao-card" [style.background]="cor.fundo" [style.border-left-color]="cor.borda">
-                    <span class="plantao-nome" [style.color]="cor.texto">{{ getNomeVeterinario(escala.veterinarioId) }}</span>
+                    <span class="plantao-nome" [style.color]="cor.texto">{{ getNomePessoa(escala) }}</span>
                     <div class="plantao-horas">
                       <input #ini type="text" inputmode="numeric" class="formControl" maxlength="5" placeholder="HH:mm"
                         [value]="escala.horaInicio" (input)="mascararHora($event)" aria-label="Início" />

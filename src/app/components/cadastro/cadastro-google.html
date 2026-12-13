@@ -77,7 +77,11 @@
             Criar conta e entrar
           }
         </button>
-        <a class="btn btn-link w-100 mt-2" routerLink="/login" [replaceUrl]="true">Cancelar</a>
+        <p class="cadastro-legal">
+          Ao criar a conta, você concorda com os <a routerLink="/termos" target="_blank">Termos de Uso</a> e a
+          <a routerLink="/privacidade" target="_blank">Política de Privacidade</a>.
+        </p>
+        <a class="btn btn-link w-100 mt-1" routerLink="/login" [replaceUrl]="true">Cancelar</a>
       </form>
     }
   </div>

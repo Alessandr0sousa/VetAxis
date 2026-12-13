@@ -8,6 +8,19 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.21.0] - 2026-12-13
+
+### Adicionado
+
+- Páginas públicas de Política de Privacidade (`/privacidade`) e Termos de Uso (`/termos`), sem login, com links na tela de entrada e o aviso de concordância na criação de conta. São os links exigidos pelo Google para publicar o login com Google.
+- Tabela de preços: botão **Tipo de consulta** no cartão Consulta, para cadastrar tipos (ex.: Domiciliar, Emergência) com o preço de cada um. No agendamento da consulta, o campo "Tipo de consulta" aparece quando a clínica tem tipos cadastrados.
+- Tabela de preços: os serviços cadastrados aparecem num cartão "Serviços", com o preço do catálogo editável ali mesmo.
+
+### Alterado
+
+- A "Escala de veterinários" passa a se chamar **Escala da equipe** e aceita também os funcionários ativos, cada pessoa com a sua cor. O Dashboard e a Internação continuam olhando só os plantões de veterinários.
+- Espécies do pet: **Canino** e **Felino** no lugar de Cachorro e Gato (como na ficha de internação). Digitar "gato" ou "cachorro" ainda mostra as raças certas.
+
 ## [2.20.1] - 2026-12-13
 
 Compatível com a API Vetlume 2.20.1.
