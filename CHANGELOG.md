@@ -8,6 +8,10 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.20.0] - 2026-12-13
+
+Compatível com a API Vetlume 2.20.0.
+
 ### Adicionado
 - Botão "Continuar com o Google" na tela de login (aparece quando `googleClientId` está configurado). Quem já tem usuário com o mesmo e-mail entra direto.
 - Tela de cadastro para quem ainda não tem conta: escolhe entre clínica (nome e CNPJ; 30 dias de Clínica Essencial) e veterinário autônomo (CPF, CRMV e telefone; plano gratuito) e já entra no sistema.
