@@ -1,11 +1,14 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Pet } from '../../models/pet';
 import { ClientesService } from '@features/clientes';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
 import { Cliente } from '../../models/cliente';
-import { Especie, Pelagem, Temperamento, getRacasPorEspecie } from '../../models/enum-model';
+import { Especie, Pelagem, Racas, Temperamento, getRacasPorEspecie } from '../../models/enum-model';
+
+const RACAS_TODAS = [...new Set(Racas.map((r) => r.nome))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
 @Component({
   selector: 'app-pet-form',
@@ -28,7 +31,7 @@ export class PetForm implements OnInit, OnChanges {
   pelagens = Object.values(Pelagem);
   temperamentos = Object.values(Temperamento);
 
-  readonly racasSelecionadas = signal<string[]>([]);
+  readonly racasSelecionadas = signal<string[]>(RACAS_TODAS);
 
   constructor(
     private fb: FormBuilder,
@@ -51,6 +54,13 @@ export class PetForm implements OnInit, OnChanges {
       cliente: [null, Validators.required],
       clienteNome: ['', Validators.required],
     });
+
+    // A lista de raças acompanha a espécie assim que ela é escolhida (no "change", que só dispara
+    // ao sair do campo, o clique em Raça abria a lista ainda vazia).
+    this.petForm
+      .get('especie')!
+      .valueChanges.pipe(takeUntilDestroyed())
+      .subscribe((valor) => this.atualizarRacas(valor));
   }
 
   ngOnInit(): void {
@@ -63,15 +73,16 @@ export class PetForm implements OnInit, OnChanges {
         ...this.dto,
         clienteNome: this.dto.cliente?.nome ?? '',
       });
-      this.onEspecieChange(String(this.dto.especie ?? ''));
     } else {
       this.petForm.reset();
     }
   }
 
-  onEspecieChange(valor: string) {
-    const especie = valor as Especie;
-    this.racasSelecionadas.set(getRacasPorEspecie(especie));
+  /** Raças da espécie (sem diferenciar maiúsculas); sem espécie reconhecida, todas as raças. */
+  private atualizarRacas(valor: unknown): void {
+    const texto = String(valor ?? '').trim().toLowerCase();
+    const especie = this.especies.find((e) => e.toLowerCase() === texto);
+    this.racasSelecionadas.set(especie ? getRacasPorEspecie(especie) : RACAS_TODAS);
   }
 
   onClienteSelecionado(event: Event) {

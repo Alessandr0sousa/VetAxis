@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AlertService } from '@shared/services';
 import { UserProfileService } from '@infrastructure/storage';
+import { PERFIS_ADMIN } from '@infrastructure/guards';
 import { VeterinarioModel } from '../../models/veterinario-model';
 import { VeterinarioService } from '@features/veterinarios';
 import {
@@ -17,6 +18,18 @@ type DiaEscala = {
 };
 
 type CelulaCalendario = DiaEscala | null;
+
+/** Cores dos plantões: cada pessoa da escala tem a sua (fundo, borda e texto). */
+const CORES_ESCALA = [
+  { fundo: '#e3f3ec', borda: '#2f8f6f', texto: '#1f5f4f' },
+  { fundo: '#e6efff', borda: '#3b6fd8', texto: '#23468f' },
+  { fundo: '#fff1dc', borda: '#d98a1c', texto: '#8a5208' },
+  { fundo: '#f6e6fb', borda: '#9b4fc0', texto: '#65287f' },
+  { fundo: '#ffe6e9', borda: '#d24a5f', texto: '#8c2333' },
+  { fundo: '#e0f6f8', borda: '#1f9fb0', texto: '#11616c' },
+  { fundo: '#f3f6dc', borda: '#8a9a1f', texto: '#55600f' },
+  { fundo: '#eee9e3', borda: '#8a6a4b', texto: '#56402b' },
+];
 
 @Component({
   selector: 'app-veterinarios-config',
@@ -117,6 +130,80 @@ export class VeterinariosConfig implements OnInit {
     }
     return mapa;
   });
+
+  /** Cor de cada veterinário (pela ordem da lista, para ficar igual em todos os meses). */
+  readonly coresPorVeterinario = computed(() => {
+    const mapa = new Map<number, (typeof CORES_ESCALA)[number]>();
+    this.veterinarios().forEach((vet, i) => mapa.set(vet.id!, CORES_ESCALA[i % CORES_ESCALA.length]));
+    return mapa;
+  });
+
+  /** Legenda: quem tem plantão no mês, com a sua cor. */
+  readonly legendaMes = computed(() => {
+    const ids = [...new Set(this.escalasMes().map((e) => e.veterinarioId))];
+    return ids
+      .map((id) => ({ id, nome: this.getNomeVeterinario(id), cor: this.corDoVeterinario(id) }))
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  });
+
+  readonly podeExcluirPlantao = this.userProfileService.possuiPerfil(PERFIS_ADMIN);
+  /** Plantão cadastrado sendo gravado (id). */
+  readonly salvandoPlantao = signal<number | null>(null);
+
+  corDoVeterinario(veterinarioId: number): (typeof CORES_ESCALA)[number] {
+    return this.coresPorVeterinario().get(veterinarioId) ?? CORES_ESCALA[veterinarioId % CORES_ESCALA.length];
+  }
+
+  /** Grava os horários alterados de um plantão já cadastrado. */
+  salvarPlantao(item: EscalaVeterinariosItem, horaInicio: string, horaFim: string): void {
+    const hora = /^([01]\d|2[0-3]):[0-5]\d$/;
+    if (!hora.test(horaInicio) || !hora.test(horaFim)) {
+      this.alertService.warning('Informe início e fim no formato HH:mm.');
+      return;
+    }
+    if (horaInicio === item.horaInicio && horaFim === item.horaFim) return;
+    this.salvandoPlantao.set(item.id);
+    this.escalaService.atualizar(item, horaInicio, horaFim).subscribe({
+      next: (atualizado) => {
+        this.salvandoPlantao.set(null);
+        this.escalasMes.update((lista) =>
+          lista.map((e) => (e.id === item.id ? { ...e, horaInicio: atualizado?.horaInicio ?? horaInicio, horaFim: atualizado?.horaFim ?? horaFim } : e)),
+        );
+        this.alertService.success('Horário atualizado.');
+      },
+      error: (err) => {
+        this.salvandoPlantao.set(null);
+        this.alertService.error(err?.error?.message || 'Erro ao atualizar o horário.');
+      },
+    });
+  }
+
+  async excluirPlantao(item: EscalaVeterinariosItem): Promise<void> {
+    const ok = await this.alertService.confirm(
+      `Excluir o plantão de ${this.getNomeVeterinario(item.veterinarioId)} das ${item.horaInicio} às ${item.horaFim}?`,
+      'Excluir plantão',
+    );
+    if (!ok) return;
+    this.salvandoPlantao.set(item.id);
+    this.escalaService.excluir(item.id).subscribe({
+      next: () => {
+        this.salvandoPlantao.set(null);
+        this.escalasMes.update((lista) => lista.filter((e) => e.id !== item.id));
+        this.alertService.success('Plantão excluído.');
+      },
+      error: (err) => {
+        this.salvandoPlantao.set(null);
+        this.alertService.error(err?.error?.message || 'Erro ao excluir o plantão.');
+      },
+    });
+  }
+
+  /** Máscara HH:mm nos horários dos plantões cadastrados. */
+  mascararHora(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digitos = input.value.replace(/\D/g, '').slice(0, 4);
+    input.value = digitos.length > 2 ? `${digitos.slice(0, 2)}:${digitos.slice(2)}` : digitos;
+  }
 
   readonly form: FormGroup = this.fb.group({
     veterinarioNome: [''],
@@ -270,17 +357,13 @@ export class VeterinariosConfig implements OnInit {
       return;
     }
 
-    const escalasExistentes = this.getEscalasDoDia(diaNumero).length;
-
-    if (escalasExistentes >= 4) {
-      this.alertService.warning('Este dia já possui 4 horários cadastrados. Não é possível adicionar mais.');
-      return;
-    }
+    // Dia já com 4 horários: abre só para editar os plantões cadastrados, sem horário novo.
+    const cheio = this.getEscalasDoDia(diaNumero).length >= 4;
 
     this.diasForm.push(
       this.fb.group({
         dia: [diaNumero, Validators.required],
-        horarios: this.fb.array([this.criarHorario()]),
+        horarios: this.fb.array(cheio ? [] : [this.criarHorario()]),
       }),
     );
     this.diaEmEdicao.set(diaNumero);
