@@ -8,6 +8,9 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Adicionado
+- Páginas públicas de Política de Privacidade (`/privacidade`) e Termos de Uso (`/termos`), sem login, com links na tela de entrada e o aviso de concordância na criação de conta. São os links exigidos pelo Google para publicar o login com Google.
+
 ## [2.20.1] - 2026-12-13
 
 Compatível com a API Vetlume 2.20.1.

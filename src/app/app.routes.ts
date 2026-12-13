@@ -22,6 +22,17 @@ export const routes: Routes = [
     canActivate: [loginRedirectGuard],
     loadComponent: () => import('./components/cadastro/cadastro-google').then((m) => m.CadastroGooglePage),
   },
+  // Páginas públicas (sem login): links da tela de consentimento do Google.
+  {
+    path: 'privacidade',
+    title: 'Política de Privacidade',
+    loadComponent: () => import('./components/legal/privacidade').then((m) => m.PrivacidadePage),
+  },
+  {
+    path: 'termos',
+    title: 'Termos de Uso',
+    loadComponent: () => import('./components/legal/termos').then((m) => m.TermosPage),
+  },
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   {
     path: '',
