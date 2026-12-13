@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AutenticacaoService } from '@core/services';
 import { ClinicaService } from '@features/clinicas';
@@ -6,6 +6,7 @@ import { PerfilService } from '@features/perfil';
 import { ROLE_USUARIO_LABELS, RoleUsuario } from '@features/usuarios';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService, InstalacaoAppService } from '@shared/services';
+import { ClinicaAcesso } from '../../models/auth-response.model';
 import { LayoutService } from '../layout.service';
 
 @Component({
@@ -26,8 +27,22 @@ export class Navbar {
   private readonly perfilService = inject(PerfilService);
   readonly layout = inject(LayoutService);
   readonly instalacao = inject(InstalacaoAppService);
+  private readonly document = inject(DOCUMENT);
 
   readonly menuUsuarioAberto = signal(false);
+  readonly trocandoClinica = signal(false);
+
+  /** As outras clínicas em que o usuário também entra (um login, várias clínicas). */
+  readonly outrasClinicas = computed(() => {
+    const profile = this.userProfileService.getUserProfile();
+    return (profile?.clinicas ?? [])
+      .filter((c) => c.id !== profile?.clinicaId)
+      .map((c) => ({
+        ...c,
+        rotulo: c.autonomo ? 'Minha conta de autônomo' : c.nome,
+        perfil: ROLE_USUARIO_LABELS[c.role as RoleUsuario] ?? c.role,
+      }));
+  });
 
   // Foto do veterinário autônomo
   readonly fotoAberta = signal(false);
@@ -110,6 +125,22 @@ export class Navbar {
         this.alertService.success('Foto removida.');
       },
       error: (err) => this.alertService.error(err?.error?.message || 'Erro ao remover a foto.'),
+    });
+  }
+
+  /** Abre a sessão na outra clínica e recarrega o sistema nela (nada da clínica anterior fica na tela). */
+  trocarClinica(clinica: ClinicaAcesso): void {
+    if (this.trocandoClinica()) return;
+    this.trocandoClinica.set(true);
+    this.authService.trocarClinica(clinica.id).subscribe({
+      next: (response) => {
+        this.authService.iniciarSessao(response);
+        this.document.location.assign('/dashboard');
+      },
+      error: (err) => {
+        this.trocandoClinica.set(false);
+        this.alertService.error(err?.error?.message || 'Não foi possível abrir esta clínica.');
+      },
     });
   }
 

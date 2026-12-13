@@ -12,7 +12,7 @@ import {
 import { Subject, debounceTime } from 'rxjs';
 import { Clinica, ClinicaService } from '@features/clinicas';
 import { EspecialidadeVeterinaria } from '../../models/veterinario-model';
-import { ROLE_USUARIO_LABELS, RoleUsuario, Usuario, UsuarioPayload, UsuarioService } from '@features/usuarios';
+import { AcessoClinicaUsuario, ROLE_USUARIO_LABELS, RoleUsuario, Usuario, UsuarioPayload, UsuarioService } from '@features/usuarios';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
 
@@ -66,6 +66,9 @@ export class Usuarios {
     label,
   }));
   readonly roleLabel = (role: string) => ROLE_USUARIO_LABELS[role as RoleUsuario] ?? role;
+  /** Perfis que podem ser dados num acesso a outra clínica. */
+  readonly nomesAcessos = (u: Usuario) => (u.acessos ?? []).map((a) => a.clinicaNome).join(', ');
+  readonly perfisAcesso = this.roles.filter((r) => ['ADMIN', 'VETERINARIO', 'ATENDENTE'].includes(r.valor));
   readonly senhaMin = SENHA_MIN;
   readonly semClinica = SEM_CLINICA;
   readonly especialidades = Object.values(EspecialidadeVeterinaria);
@@ -284,6 +287,89 @@ export class Usuarios {
   fecharForm(): void {
     this.formAberto.set(false);
     this.editando.set(null);
+  }
+
+  // ------------------------------------------- acessos a outras clínicas (um login, várias clínicas)
+
+  readonly novoAcessoClinica = signal<number | null>(null);
+  readonly novoAcessoRole = signal<RoleUsuario>('VETERINARIO');
+  readonly salvandoAcesso = signal(false);
+
+  /** Clínicas que ainda podem receber acesso: nem a principal nem as que ele já tem. */
+  readonly clinicasParaAcesso = computed(() => {
+    const u = this.editando();
+    if (!u) return [];
+    return this.clinicas().filter((c) => c.id !== u.clinicaId && !(u.acessos ?? []).some((a) => a.clinicaId === c.id));
+  });
+
+  onNovoAcessoClinica(valor: string): void {
+    this.novoAcessoClinica.set(valor ? Number(valor) : null);
+  }
+
+  onNovoAcessoRole(valor: string): void {
+    this.novoAcessoRole.set(valor as RoleUsuario);
+  }
+
+  adicionarAcesso(): void {
+    const clinicaId = this.novoAcessoClinica();
+    if (!clinicaId) {
+      this.alert.warning('Escolha a clínica.');
+      return;
+    }
+    this.gravarAcesso(clinicaId, { role: this.novoAcessoRole(), ativo: true }, 'Acesso liberado.');
+  }
+
+  alterarPerfilAcesso(acesso: AcessoClinicaUsuario, role: string): void {
+    this.gravarAcesso(acesso.clinicaId, { role: role as RoleUsuario, ativo: acesso.ativo }, 'Perfil alterado.');
+  }
+
+  alternarAcesso(acesso: AcessoClinicaUsuario): void {
+    this.gravarAcesso(acesso.clinicaId, { role: acesso.role, ativo: !acesso.ativo }, acesso.ativo ? 'Acesso suspenso.' : 'Acesso reativado.');
+  }
+
+  async removerAcesso(acesso: AcessoClinicaUsuario): Promise<void> {
+    const u = this.editando();
+    if (!u || !(await this.alert.confirm(`Retirar o acesso de ${u.nome} à clínica ${acesso.clinicaNome}?`, 'Retirar acesso'))) return;
+    this.salvandoAcesso.set(true);
+    this.service.removerAcesso(u.id, acesso.clinicaId).subscribe({
+      next: (atualizado) => this.aposAcesso(atualizado, 'Acesso retirado.'),
+      error: (err: HttpErrorResponse) => {
+        this.salvandoAcesso.set(false);
+        this.alert.error(this.mensagemErro(err, 'Erro ao retirar o acesso.'));
+      },
+    });
+  }
+
+  /** Grava o acesso; passando dos usuários do plano da clínica, pede a confirmação da cobrança extra. */
+  private gravarAcesso(
+    clinicaId: number,
+    dados: { role: RoleUsuario; ativo: boolean; confirmarCobrancaExtra?: boolean },
+    sucesso: string,
+  ): void {
+    const u = this.editando();
+    if (!u) return;
+    this.salvandoAcesso.set(true);
+    this.service.definirAcesso(u.id, clinicaId, dados).subscribe({
+      next: (atualizado) => this.aposAcesso(atualizado, sucesso),
+      error: async (err: HttpErrorResponse) => {
+        this.salvandoAcesso.set(false);
+        if (err.status === 409 && err.error?.detalhes?.codigo === 'COBRANCA_USUARIO_EXTRA') {
+          if (await this.alert.confirm(`${err.error.message} Confirmar?`, 'Usuário extra')) {
+            this.gravarAcesso(clinicaId, { ...dados, confirmarCobrancaExtra: true }, sucesso);
+          }
+          return;
+        }
+        this.alert.error(this.mensagemErro(err, 'Erro ao salvar o acesso.'));
+      },
+    });
+  }
+
+  private aposAcesso(atualizado: Usuario, mensagem: string): void {
+    this.salvandoAcesso.set(false);
+    this.editando.update((u) => (u ? { ...u, acessos: atualizado.acessos ?? [] } : u));
+    this.novoAcessoClinica.set(null);
+    this.alert.success(mensagem);
+    this.carregar(this.pagina());
   }
 
   salvar(): void {
