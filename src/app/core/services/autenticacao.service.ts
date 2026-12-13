@@ -37,6 +37,12 @@ export class AutenticacaoService extends ApiService {
 
   /** Guarda o token e o perfil do usuário que acabou de entrar. */
   iniciarSessao(response: AuthResponse): void {
+    // Recomeça a contagem de inatividade (compartilhada entre as abas).
+    try {
+      localStorage.setItem('vetlume-ultima-atividade', String(Date.now()));
+    } catch {
+      /* armazenamento indisponível */
+    }
     this.tokenService.setToken(response.token);
     this.userProfileService.setUserProfile({
       id: response.id,
@@ -50,6 +56,11 @@ export class AutenticacaoService extends ApiService {
       veterinarioId: response.veterinarioId ?? null,
       clinicas: response.clinicas ?? [],
     });
+  }
+
+  /** Token novo na mesma clínica (a sessão continua enquanto o usuário está ativo). */
+  renovarSessao(): Observable<AuthResponse> {
+    return this.post<AuthResponse>('auth/renovar', {});
   }
 
   /** Abre a sessão em outra clínica do usuário (a escolhida passa a abrir nos próximos logins). */
