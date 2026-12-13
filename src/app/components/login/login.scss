@@ -78,6 +78,36 @@
   font-size: 1rem;
 }
 
+.login-separador {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+  color: #6c757d;
+  font-size: 0.85rem;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid #e5e7eb;
+  }
+}
+
+/* O Google desenha o botão aqui dentro (iframe) */
+.login-google {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.login-google-dica {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
 @media (max-width: 900px) {
   .login-shell {
     grid-template-columns: 1fr;

@@ -14,3 +14,21 @@ export interface AuthResponse {
   /** Cadastro profissional do autônomo (null se ainda não tem CPF/CRMV). */
   veterinarioId?: number | null;
 }
+
+/** POST /login/google: sessão aberta ou, sem conta, os dados para o cadastro. */
+export type GoogleLoginResponse =
+  | ({ cadastroNecessario: false } & AuthResponse)
+  | { cadastroNecessario: true; nome: string; email: string };
+
+/** POST /cadastro/google */
+export interface CadastroGooglePayload {
+  credential: string;
+  tipo: 'CLINICA' | 'AUTONOMO';
+  nome: string;
+  nomeClinica?: string;
+  cnpj?: string;
+  telefone?: string;
+  cpf?: string;
+  crmv?: string;
+  especialidade?: string;
+}
