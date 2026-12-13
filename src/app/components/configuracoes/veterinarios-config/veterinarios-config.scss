@@ -102,10 +102,11 @@
   flex-direction: column;
   padding: 0.15rem 0.35rem;
   border-radius: 4px;
-  background: #e3f3ec;
+  border-left: 3px solid var(--borda, #2f8f6f);
+  background: var(--fundo, #e3f3ec);
   font-size: 0.66rem;
   line-height: 1.25;
-  color: #1f5f4f;
+  color: var(--texto, #1f5f4f);
 }
 
 .escala-nome {
@@ -192,8 +193,68 @@
     padding: 0;
     overflow: hidden;
     font-size: 0;
-    background: #5fae8f;
+    background: var(--borda, #5fae8f);
   }
 
   .em-edicao-rotulo { display: none; }
+}
+
+// Uma cor por pessoa da escala
+.legenda-pessoas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: -0.25rem 0 0.75rem;
+}
+
+.legenda-pessoa {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+
+  i {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+  }
+}
+
+.plantao-card {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-left: 4px solid;
+  border-radius: 8px;
+}
+
+.plantao-nome {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.plantao-horas {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  .formControl {
+    width: 5.2rem;
+    background: #fff;
+  }
+
+  span {
+    font-size: 0.8rem;
+  }
+}
+
+.plantao-acoes {
+  display: flex;
+  gap: 0.4rem;
 }

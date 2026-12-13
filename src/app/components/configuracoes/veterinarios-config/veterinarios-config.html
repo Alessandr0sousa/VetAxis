@@ -84,8 +84,16 @@
         <section class="card calendario-card">
           <header class="calendario-topo">
             <h5>{{ tituloMes() }}</h5>
-            <span class="legenda"><i></i> Plantão registrado</span>
           </header>
+          @if (legendaMes().length) {
+            <div class="legenda-pessoas">
+              @for (p of legendaMes(); track p.id) {
+                <span class="legenda-pessoa" [style.background]="p.cor.fundo" [style.color]="p.cor.texto" [style.border-color]="p.cor.borda">
+                  <i [style.background]="p.cor.borda"></i>{{ p.nome }}
+                </span>
+              }
+            </div>
+          }
 
           <div class="calendario-header">
             @for (diaSemana of diasSemana; track diaSemana) {
@@ -115,7 +123,8 @@
                   </span>
 
                   @for (escala of getEscalasDoDia(dia.diaNumero); track escala.id) {
-                    <span class="escala-item">
+                    @let cor = corDoVeterinario(escala.veterinarioId);
+                    <span class="escala-item" [style.--fundo]="cor.fundo" [style.--texto]="cor.texto" [style.--borda]="cor.borda">
                       <span class="escala-nome">{{ getNomeVeterinario(escala.veterinarioId) }}</span>
                       <span class="escala-hora">{{ escala.horaInicio }}–{{ escala.horaFim }}</span>
                     </span>
@@ -140,7 +149,36 @@
             </header>
 
             <div class="painel-corpo">
-              <h6>Horários do dia</h6>
+              @if (getEscalasDoDia(dia).length) {
+                <h6>Plantões cadastrados</h6>
+                @for (escala of getEscalasDoDia(dia); track escala.id) {
+                  @let cor = corDoVeterinario(escala.veterinarioId);
+                  <div class="plantao-card" [style.background]="cor.fundo" [style.border-left-color]="cor.borda">
+                    <span class="plantao-nome" [style.color]="cor.texto">{{ getNomeVeterinario(escala.veterinarioId) }}</span>
+                    <div class="plantao-horas">
+                      <input #ini type="text" inputmode="numeric" class="formControl" maxlength="5" placeholder="HH:mm"
+                        [value]="escala.horaInicio" (input)="mascararHora($event)" aria-label="Início" />
+                      <span>às</span>
+                      <input #fim type="text" inputmode="numeric" class="formControl" maxlength="5" placeholder="HH:mm"
+                        [value]="escala.horaFim" (input)="mascararHora($event)" aria-label="Fim" />
+                    </div>
+                    <div class="plantao-acoes">
+                      <button type="button" class="btn btn-sm btn-primary" [disabled]="salvandoPlantao() === escala.id"
+                        (click)="salvarPlantao(escala, ini.value, fim.value)">
+                        <i class="fa-solid fa-check me-1"></i>Salvar
+                      </button>
+                      @if (podeExcluirPlantao) {
+                        <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="salvandoPlantao() === escala.id"
+                          (click)="excluirPlantao(escala)" title="Excluir plantão">
+                          <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              }
+
+              <h6 class="mt-3">Novos horários</h6>
               @if (grupo) {
                 @for (horario of getHorarios(grupo).controls; track $index) {
                   <div class="horario-item" [formGroup]="$any(horario)">

@@ -56,6 +56,23 @@ export class EscalaVeterinariosService extends ApiService {
     });
   }
 
+  /** Altera um plantão já cadastrado (dia e horários). */
+  atualizar(item: EscalaVeterinariosItem, horaInicio: string, horaFim: string): Observable<EscalaVeterinariosItem> {
+    return this.put<EscalaVeterinariosItem>(`${this.endpoint}/${item.id}`, {
+      veterinarioId: item.veterinarioId,
+      ano: item.ano,
+      mes: item.mes,
+      dia: item.dia,
+      horaInicio,
+      horaFim,
+    });
+  }
+
+  /** Exclui um plantão (só ADMIN). */
+  excluir(id: number): Observable<void> {
+    return this.delete<void>(`${this.endpoint}/${id}`);
+  }
+
   buscar(
     ano: number,
     mes: number,
