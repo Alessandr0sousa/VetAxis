@@ -4,7 +4,7 @@
     <div class="min-w-0">
       <span class="rotulo">Financeiro</span>
       <h4 class="titulo">Tabela de preços</h4>
-      <p class="subtitulo">Preenche o valor ao faturar (ajustável na conta). Serviços usam o preço do catálogo.</p>
+      <p class="subtitulo">Preenche o valor ao faturar (ajustável na conta). O preço dos serviços é o do catálogo.</p>
     </div>
     <div class="acoes">
       <button type="button" class="btn btn-claro" [disabled]="salvando() || !alterado()" (click)="salvar()">
@@ -67,6 +67,23 @@
           </div>
         </div>
       }
+
+      <div class="cartao-preco cartao-servicos">
+        <h5>Serviços</h5>
+        @for (s of servicos(); track s.id) {
+          <div class="linha" [class.inativo]="!s.ativo">
+            <span class="nome-servico">
+              {{ s.nome }}
+              <small class="text-muted d-block">{{ s.categoria }}@if (!s.ativo) { · inativo }</small>
+            </span>
+            <span class="valor">
+              R$ <input campoMoeda class="formControl" [attr.aria-label]="'Preço de ' + s.nome" [(ngModel)]="s.preco" (ngModelChange)="mudou()" />
+            </span>
+          </div>
+        } @empty {
+          <p class="text-muted small mb-0">Nenhum serviço cadastrado. Cadastre em Cadastros › Serviços.</p>
+        }
+      </div>
     </div>
   }
   </div>

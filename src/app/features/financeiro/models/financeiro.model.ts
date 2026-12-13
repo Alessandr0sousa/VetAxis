@@ -51,6 +51,15 @@ export interface Preco {
   valor: number;
 }
 
+/** Serviço do catálogo com o preço de venda, na tabela de preços. */
+export interface PrecoServico {
+  id: number;
+  nome: string;
+  categoria: string;
+  preco: number;
+  ativo: boolean;
+}
+
 /** Atendimento (ou internação com alta) ainda sem conta. */
 export interface AtendimentoAFaturar {
   agendamentoId: number | null;

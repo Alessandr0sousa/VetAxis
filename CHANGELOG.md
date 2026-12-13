@@ -11,6 +11,8 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 ### Adicionado
 - Páginas públicas de Política de Privacidade (`/privacidade`) e Termos de Uso (`/termos`), sem login, com links na tela de entrada e o aviso de concordância na criação de conta. São os links exigidos pelo Google para publicar o login com Google.
 
+- Tabela de preços: os serviços cadastrados aparecem num cartão "Serviços", com o preço do catálogo editável ali mesmo.
+
 ## [2.20.1] - 2026-12-13
 
 Compatível com a API Vetlume 2.20.1.

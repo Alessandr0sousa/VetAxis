@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EstoqueService, ItemEstoque } from '@features/estoque';
-import { FinanceiroService, Preco, TIPOS_PRECO, TipoPreco } from '@features/financeiro';
+import { FinanceiroService, Preco, PrecoServico, TIPOS_PRECO, TipoPreco } from '@features/financeiro';
 import { AlertService } from '@shared/services';
 import { CampoMoedaDirective } from '@shared/directives';
 
@@ -13,7 +13,8 @@ interface Linha extends Preco {
 /**
  * Tabela de preços: preço padrão de cada tipo de atendimento e, se quiser, preços por item
  * (tipo de exame, vacina do estoque, tipo de cirurgia). O valor vem preenchido ao faturar e pode
- * ser ajustado na conta. Serviços usam o preço do catálogo (Cadastros › Serviços).
+ * ser ajustado na conta. Os serviços cadastrados (Cadastros › Serviços) aparecem com o preço do
+ * catálogo, que pode ser ajustado aqui mesmo.
  * As vacinas são escolhidas entre as do estoque (o preço casa pelo nome da vacina aplicada).
  */
 @Component({
@@ -36,6 +37,10 @@ export class FinanceiroPrecos implements OnInit {
   readonly alterado = signal(false);
   /** Vacinas do estoque (medicamentos ativos de categoria Vacina). */
   readonly vacinas = signal<ItemEstoque[]>([]);
+  /** Serviços do catálogo; o preço editado aqui é gravado no próprio catálogo. */
+  readonly servicos = signal<PrecoServico[]>([]);
+  /** Preço original de cada serviço, para enviar só os que mudaram. */
+  private precoOriginal = new Map<number, number>();
 
   /** Linhas de cada tipo: a padrão (sem nome) primeiro. */
   readonly porTipo = computed(() => {
@@ -50,6 +55,7 @@ export class FinanceiroPrecos implements OnInit {
       next: (page) => this.vacinas.set(page.content ?? []),
       error: () => this.vacinas.set([]),
     });
+    this.carregarServicos();
     this.service.precos().subscribe({
       next: (precos) => {
         const linhas = precos.map((p) => this.linha(p));
@@ -102,6 +108,16 @@ export class FinanceiroPrecos implements OnInit {
     this.alterado.set(true);
   }
 
+  private carregarServicos(): void {
+    this.service.precosServicos().subscribe({
+      next: (servicos) => {
+        this.precoOriginal = new Map(servicos.map((s) => [s.id, Number(s.preco) || 0]));
+        this.servicos.set(servicos.map((s) => ({ ...s })));
+      },
+      error: () => this.servicos.set([]),
+    });
+  }
+
   adicionar(tipo: TipoPreco): void {
     this.linhas.update((ls) => [...ls, this.linha({ tipo, nome: '', valor: 0 })]);
     this.alterado.set(true);
@@ -126,9 +142,13 @@ export class FinanceiroPrecos implements OnInit {
     const precos: Preco[] = linhas
       .filter((l) => l.nome || Number(l.valor) > 0)
       .map((l) => ({ tipo: l.tipo, nome: l.nome ? l.nome.trim() : null, valor: Number(l.valor) || 0 }));
+    const servicos = this.servicos()
+      .map((s) => ({ id: s.id, preco: Number(s.preco) || 0 }))
+      .filter((s) => s.preco !== this.precoOriginal.get(s.id));
     this.salvando.set(true);
-    this.service.salvarPrecos(precos).subscribe({
+    this.service.salvarPrecos(precos, servicos).subscribe({
       next: () => {
+        for (const s of servicos) this.precoOriginal.set(s.id, s.preco);
         this.salvando.set(false);
         this.alterado.set(false);
         this.alert.success('Tabela de preços salva.');

@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
-  ApuracaoComissoes, AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, Despesa, Pagina, Preco, PreviaConta,
+  ApuracaoComissoes, AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, Despesa, Pagina, Preco, PrecoServico, PreviaConta,
   FechamentoComissao, LinhaComissao, RecebimentoPayload, RegraComissao, RegraComissaoPayload, RelatorioCaixa,
 } from '../models/financeiro.model';
 
@@ -18,8 +18,14 @@ export class FinanceiroService {
     return this.http.get<Preco[]>(`${this.url}/precos`);
   }
 
-  salvarPrecos(precos: Preco[]): Observable<Preco[]> {
-    return this.http.put<Preco[]>(`${this.url}/precos`, { precos });
+  /** Serviços do catálogo com o preço de venda. */
+  precosServicos(): Observable<PrecoServico[]> {
+    return this.http.get<PrecoServico[]>(`${this.url}/precos/servicos`);
+  }
+
+  /** Salva a tabela e, se vierem, os preços dos serviços do catálogo. */
+  salvarPrecos(precos: Preco[], servicos?: Pick<PrecoServico, 'id' | 'preco'>[]): Observable<Preco[]> {
+    return this.http.put<Preco[]>(`${this.url}/precos`, servicos?.length ? { precos, servicos } : { precos });
   }
 
   // ---- Faturamento
