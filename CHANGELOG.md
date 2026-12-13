@@ -11,6 +11,8 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 ### Corrigido
 
 - Meu plano: o botão **Já paguei** passa a conferir o pagamento no Asaas e muda o plano na hora, em vez de só recarregar a tela.
+- Meu plano: com pagamento aguardando, a tela confere sozinha no Asaas a cada 20 s (por até 15 min) e ao voltar para a aba, e avisa quando o plano muda.
+- Tela de entrada: o botão "Continuar com o Google" não aparecia na primeira carga com SSR (a hidratação descartava o botão desenhado); agora ele é desenhado de novo se sumir.
 
 ## [2.21.1] - 2026-12-13
 

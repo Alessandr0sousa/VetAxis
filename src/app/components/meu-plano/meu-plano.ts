@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal, DestroyRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AssinaturaConta, CodigoPlano, PlanoCatalogo } from '@features/planos';
 import { PlanoService } from '@features/planos';
@@ -65,8 +65,45 @@ export class MeuPlano implements OnInit {
   readonly erro = signal(false);
   cpfCnpj = '';
 
+  private readonly destroyRef = inject(DestroyRef);
+  private conferencia?: ReturnType<typeof setInterval>;
+  private conferenciaInicio = 0;
+  private readonly aoVoltar = () => {
+    if (document.visibilityState === 'visible') this.conferirSozinho();
+  };
+
   ngOnInit(): void {
     this.carregar();
+    if (typeof document === 'undefined') return; // SSR: sem conferência automática
+    this.conferenciaInicio = Date.now();
+    // Pagamento aguardando: confere sozinho no Asaas a cada 20 s (por até 15 min) e quando a
+    // pessoa volta para esta aba (depois de pagar a fatura em outra).
+    this.conferencia = setInterval(() => {
+      if (Date.now() - this.conferenciaInicio < 15 * 60_000) this.conferirSozinho();
+    }, 20_000);
+    document.addEventListener('visibilitychange', this.aoVoltar);
+    window.addEventListener('focus', this.aoVoltar);
+    this.destroyRef.onDestroy(() => {
+      clearInterval(this.conferencia);
+      document.removeEventListener('visibilitychange', this.aoVoltar);
+      window.removeEventListener('focus', this.aoVoltar);
+    });
+  }
+
+  /** Conferência silenciosa: só avisa quando o pagamento é confirmado e o plano muda. */
+  private conferirSozinho(): void {
+    const d = this.dados();
+    if (!d?.assinatura.planoSolicitado || this.enviando()) return;
+    const solicitado = d.assinatura.planoSolicitadoRotulo;
+    this.service.sincronizarAssinatura().subscribe({
+      next: (novo) => {
+        this.dados.set(novo);
+        if (!novo.assinatura.planoSolicitado) {
+          this.alert.success(`Pagamento confirmado: o plano ${solicitado ?? ''} já está ativo.`.replace('  ', ' '));
+        }
+      },
+      error: () => undefined,
+    });
   }
 
   carregar(): void {
@@ -123,6 +160,7 @@ export class MeuPlano implements OnInit {
       next: (novo) => {
         this.dados.set(novo);
         this.enviando.set(null);
+        this.conferenciaInicio = Date.now();
         this.abrirFatura(novo.assinatura.faturaUrl);
       },
       error: (err) => {
@@ -156,6 +194,7 @@ export class MeuPlano implements OnInit {
   }
 
   abrirFatura(url: string | null): void {
+    this.conferenciaInicio = Date.now(); // pagando agora: volta a conferir sozinho
     if (url) window.open(url, '_blank', 'noopener');
   }
 
