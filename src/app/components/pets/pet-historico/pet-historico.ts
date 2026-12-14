@@ -148,6 +148,8 @@ export class PetHistoricoPage implements OnInit {
   readonly filtro = signal<Tipo | null>(null);
   /** Mostrando a lista de anexos (no lugar da linha do tempo). */
   readonly verAnexos = signal(false);
+  /** Aba da ficha: linha do tempo ou documentos (termos e declarações). */
+  readonly aba = signal<'historico' | 'documentos'>('historico');
   readonly gerandoFicha = signal(false);
   /** Receituários e solicitações (vêm do bloco de documentos). */
   readonly documentos = signal<DocumentoPet[]>([]);
