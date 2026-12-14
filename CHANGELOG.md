@@ -8,6 +8,8 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.22.0] - 2026-12-14
+
 ### Adicionado
 
 - Ficha do paciente: aba **Documentos** com termos padrão (autorização para internação, anestesia, procedimento cirúrgico, alta a pedido/evasão, eutanásia, destinação do corpo e transfusão) e os modelos da clínica. **Gerar** abre o documento já preenchido com os dados do paciente, do tutor e da clínica, para revisar, **imprimir sem salvar** ou **salvar** (fica em Anexos). Toda a equipe gera termos, inclusive a atendente. O veterinário e a data escolhidos no documento saem no PDF (no texto e na assinatura), mesmo se forem trocados depois. O ADMIN e o veterinário autônomo criam modelos e editam os existentes, com botões para inserir os dados automáticos; um termo padrão editado pode voltar ao texto original.
@@ -15,24 +17,23 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 - Relatório de internamento (evolução): campos **Peso atual**, **Qual alimento** (ex.: Recovery, AIG, ração gastrointestinal), **Quantas vezes** na urina e nas fezes e **Vômito** (se Sim: conteúdo, quantas vezes e aspecto). Aparecem também no detalhe e no relatório da internação.
 - Consulta: botões **Receituário** (já vem com a prescrição digitada) e **Solicitação** (preenchida pelo veterinário), com o veterinário da consulta; os documentos feitos na consulta aparecem nela e em Anexos.
 - Receituário: opção **Comum** ou **Controlada** (controle especial, em duas vias). Na controlada aparecem a **sequência** (automática), o **MAPA** (já vem com o último usado) e o **ano**.
-
-### Alterado
-
-- Faturamento: o modal **Receber** não oferece mais **Boleto** (as despesas continuam aceitando). Recebimentos antigos em boleto continuam aparecendo normalmente.
-
-### Corrigido
-
-- Editar consulta ou cirurgia já realizada volta a trazer o que foi preenchido (anamnese, exame físico, diagnóstico, tratamento, prescrição; tipo, descrição, anestesia e relato da cirurgia). Os dados vinham da API agrupados no atendimento e o formulário não os lia.
-- Escala da equipe: o limite de 4 horários por dia passa a contar só a pessoa escolhida (antes somava toda a equipe e travava no 4º card).
-
 - Histórico do pet: botão **Imprimir ficha**, que abre em PDF a ficha completa do paciente (dados do paciente e do tutor, atendimentos, internações, receituários e solicitações) com o timbre da clínica.
 - Ficha do paciente: bloco **Receituários e solicitações** (a solicitação serve para exames e outros procedimentos), feitos com ou sem atendimento, com PDF no timbre da clínica (logo, dados, tutor, paciente e assinatura do veterinário com CRMV). Eles ficam em **Anexos** no histórico do pet: o chip Anexos agora abre a lista de todos os anexos do paciente (arquivos dos atendimentos, receituários e solicitações), com editar e excluir nos documentos. É obrigatório escolher o veterinário que assina (no autônomo, é ele mesmo). A atendente vê e imprime; ADMIN e veterinário criam, editam e excluem.
 - Menu do usuário: **Logo da clínica** para o ADMIN da clínica (antes só o administrador do sistema trocava). A logo vai no topo do sistema e nos PDFs (orçamento, receituário e solicitação). O autônomo continua com "Minha foto".
 
 ### Alterado
 
+- Faturamento: o modal **Receber** não oferece mais **Boleto** (as despesas continuam aceitando). Recebimentos antigos em boleto continuam aparecendo normalmente.
 - A sessão passa a encerrar após **15 minutos** sem atividade (antes, 5).
 - O orçamento em PDF usa o mesmo timbre do receituário e da solicitação (no autônomo: nome, CPF e CRMV do veterinário).
+
+### Corrigido
+
+- Editar consulta ou cirurgia já realizada volta a trazer o que foi preenchido (anamnese, exame físico, diagnóstico, tratamento, prescrição; tipo, descrição, anestesia e relato da cirurgia). Os dados vinham da API agrupados no atendimento e o formulário não os lia.
+- Escala da equipe: o limite de 4 horários por dia passa a contar só a pessoa escolhida (antes somava toda a equipe e travava no 4º card).
+- Meu plano: o botão **Já paguei** passa a conferir o pagamento no Asaas e muda o plano na hora, em vez de só recarregar a tela.
+- Meu plano: com pagamento aguardando, a tela confere sozinha no Asaas a cada 20 s (por até 15 min) e ao voltar para a aba, e avisa quando o plano muda.
+- Tela de entrada: o botão "Continuar com o Google" não aparecia na primeira carga com SSR (a hidratação descartava o botão desenhado); agora ele é desenhado de novo se sumir.
 
 ## [2.21.1] - 2026-12-13
 
