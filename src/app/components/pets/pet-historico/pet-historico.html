@@ -26,18 +26,6 @@
     <app-pet-resumo [pet]="h.pet" titulo="Histórico" [linkHistorico]="false"></app-pet-resumo>
     <app-pet-documentos [petId]="petDaFicha()" (alterados)="documentos.set($event)"></app-pet-documentos>
 
-    <div class="abas-ficha" role="tablist">
-      <button type="button" role="tab" [class.ativa]="aba() === 'historico'" [attr.aria-selected]="aba() === 'historico'" (click)="aba.set('historico')">
-        <i class="fa-solid fa-clock-rotate-left me-1"></i> Histórico
-      </button>
-      <button type="button" role="tab" [class.ativa]="aba() === 'documentos'" [attr.aria-selected]="aba() === 'documentos'" (click)="aba.set('documentos')">
-        <i class="fa-solid fa-file-signature me-1"></i> Documentos
-      </button>
-    </div>
-
-    @if (aba() === 'documentos') {
-      <app-pet-modelos-documento (gerar)="gerarDocumento($event)"></app-pet-modelos-documento>
-    } @else {
 
     <div class="historico-resumo">
       @for (tipo of listaTipos; track tipo) {
@@ -57,9 +45,8 @@
         type="button"
         class="resumo-chip tipo-anexos"
         [class.ativo]="verAnexos()"
-        [disabled]="anexos().length === 0"
         (click)="alternarAnexos()"
-        [title]="verAnexos() ? 'Mostrar tudo' : 'Mostrar só os anexos (inclui receituários, solicitações e documentos)'"
+        [title]="verAnexos() ? 'Mostrar tudo' : 'Anexos e documentos padrão (termos de internação, anestesia, evasão...)'"
       >
         <i class="fa-solid fa-paperclip"></i> <strong>{{ anexos().length }}</strong> Anexos
       </button>
@@ -72,7 +59,11 @@
     </div>
 
     @if (verAnexos()) {
-      <ul class="anexos-lista card">
+      <app-pet-modelos-documento (gerar)="gerarDocumento($event)"></app-pet-modelos-documento>
+      @if (anexos().length === 0) {
+        <p class="text-muted small">Nenhum anexo ainda. Os documentos gerados acima e os arquivos dos atendimentos aparecem aqui.</p>
+      }
+      <ul class="anexos-lista card" [hidden]="anexos().length === 0">
         @for (a of anexos(); track a.chave) {
           <li>
             <button type="button" class="anexo-item" (click)="abrirItem(a)" [title]="'Abrir ' + a.nome">
@@ -83,7 +74,7 @@
               </span>
               <i class="fa-solid fa-arrow-up-right-from-square anexo-abrir"></i>
             </button>
-            @if (a.documento && podeEditarDocumentos) {
+            @if (a.documento && (podeEditarDocumentos || (atendente && a.documento.tipo === 'TERMO'))) {
               <button type="button" class="btn btn-sm btn-link" (click)="editarDocumento(a.documento)" title="Editar">
                 <i class="fa-solid fa-pen"></i>
               </button>
@@ -167,7 +158,6 @@
           </li>
         }
       </ol>
-    }
     }
   }
 </section>

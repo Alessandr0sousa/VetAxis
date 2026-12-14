@@ -195,23 +195,3 @@
 .anexo-abrir { color: #94a3b8; font-size: 0.8rem; }
 
 .imprimir-ficha { margin-left: auto; }
-
-.abas-ficha {
-  display: flex;
-  gap: 0.25rem;
-  margin: 0.5rem 0 1rem;
-  border-bottom: 1px solid #e2e8f0;
-
-  button {
-    padding: 0.5rem 1rem;
-    border: 0;
-    border-bottom: 3px solid transparent;
-    background: none;
-    color: #64748b;
-    font-weight: 600;
-    margin-bottom: -1px;
-
-    &:hover { color: var(--va-primary); }
-    &.ativa { color: var(--va-primary); border-bottom-color: var(--va-primary); }
-  }
-}

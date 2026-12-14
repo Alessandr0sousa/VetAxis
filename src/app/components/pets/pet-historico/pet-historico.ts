@@ -138,6 +138,8 @@ export class PetHistoricoPage implements OnInit {
   private readonly blocoDocumentos = viewChild(PetDocumentos);
   /** ADMIN e veterinário editam e excluem receituários e solicitações. */
   readonly podeEditarDocumentos = inject(UserProfileService).possuiPerfil(['ADMIN_SISTEMA', 'ADMIN', 'VETERINARIO']);
+  /** A atendente gera, edita e exclui termos e declarações (não receituários). */
+  readonly atendente = inject(UserProfileService).possuiPerfil(['ATENDENTE']);
   private readonly alert = inject(AlertService);
 
   readonly historico = signal<PetHistorico | null>(null);
@@ -146,8 +148,6 @@ export class PetHistoricoPage implements OnInit {
   readonly filtro = signal<Tipo | null>(null);
   /** Mostrando a lista de anexos (no lugar da linha do tempo). */
   readonly verAnexos = signal(false);
-  /** Aba da ficha: linha do tempo ou documentos (termos e declarações). */
-  readonly aba = signal<'historico' | 'documentos'>('historico');
   readonly gerandoFicha = signal(false);
   /** Receituários e solicitações (vêm do bloco de documentos). */
   readonly documentos = signal<DocumentoPet[]>([]);

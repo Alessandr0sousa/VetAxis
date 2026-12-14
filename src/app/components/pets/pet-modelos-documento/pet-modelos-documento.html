@@ -1,8 +1,8 @@
 <section class="card modelos">
   <div class="modelos-topo">
     <div>
-      <h6><i class="fa-solid fa-file-signature"></i> Documentos</h6>
-      <p class="form-text m-0">Termos e declarações já preenchidos com os dados do paciente e do tutor, para imprimir e, se quiser, guardar na ficha.</p>
+      <h6><i class="fa-solid fa-file-signature"></i> Documentos padrão</h6>
+      <p class="form-text m-0">Termos e declarações já preenchidos com os dados do paciente e do tutor, para imprimir e, se quiser, guardar nos anexos.</p>
     </div>
     @if (podeGerenciar) {
       <button type="button" class="btn btn-sm btn-outline-primary" (click)="novo()">
@@ -41,9 +41,6 @@
         </li>
       }
     </ul>
-    @if (!podeGerar) {
-      <p class="form-text mb-0">Os documentos gerados aparecem em Anexos, no histórico.</p>
-    }
   }
 </section>
 

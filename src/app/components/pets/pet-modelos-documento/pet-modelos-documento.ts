@@ -38,8 +38,8 @@ export class PetModelosDocumento {
   readonly salvando = signal(false);
   private readonly texto = viewChild<ElementRef<HTMLTextAreaElement>>('texto');
 
-  /** Geram documentos: ADMIN e veterinário (como os receituários). */
-  readonly podeGerar = this.perfil.possuiPerfil(['ADMIN_SISTEMA', 'ADMIN', 'VETERINARIO']);
+  /** Geram documentos: toda a equipe (a atendente também, para os termos de admissão etc.). */
+  readonly podeGerar = this.perfil.possuiPerfil(['ADMIN_SISTEMA', 'ADMIN', 'VETERINARIO', 'ATENDENTE']);
   /** Mantêm os modelos: ADMIN da clínica e o veterinário autônomo. */
   readonly podeGerenciar = this.perfil.possuiPerfil(['ADMIN_SISTEMA', 'ADMIN']) || !!this.perfil.getUserProfile()?.autonomo;
 
