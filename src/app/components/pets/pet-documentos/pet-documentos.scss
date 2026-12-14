@@ -20,6 +20,38 @@
   gap: 0.5rem;
 }
 
+.documentos-atendimento {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+
+  li { display: flex; align-items: center; }
+}
+
+.modelo-receita {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    cursor: pointer;
+
+    small { color: #6c757d; }
+
+    &.ativo { border-color: var(--va-primary); background: #eef6f4; font-weight: 600; }
+  }
+}
+
 .invalido { border-color: #dc3545 !important; }
 
 .documento-dialog {

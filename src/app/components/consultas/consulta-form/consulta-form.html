@@ -136,6 +136,14 @@
         </fieldset>
       </div>
 
+      <!-- Receituário (com a prescrição) e solicitação, em PDF -->
+      @if (petDaConsulta && agendamento?.id) {
+        <div class="col-12">
+          <app-pet-documentos [petId]="petDaConsulta" [agendamentoId]="agendamento?.id ?? null"
+            [veterinarioId]="veterinarioDaConsulta" [prescricao]="form.get('consulta.prescricao')?.value"></app-pet-documentos>
+        </div>
+      }
+
       <!-- Anexos -->
       <div class="col-12">
         <app-anexos-upload [agendamentoId]="agendamento?.id" formControlName="anexos"></app-anexos-upload>

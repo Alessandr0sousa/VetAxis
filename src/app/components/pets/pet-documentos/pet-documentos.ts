@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DocumentoPet, DocumentoPetService, TipoDocumentoPet } from '@features/pets';
+import { DocumentoPet, DocumentoPetService, ModeloReceita, TipoDocumentoPet } from '@features/pets';
 import { VeterinarioService } from '@features/veterinarios';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
@@ -8,6 +8,7 @@ import { AlertService } from '@shared/services';
 interface Rascunho {
   id: number | null;
   tipo: TipoDocumentoPet;
+  modelo: ModeloReceita;
   titulo: string;
   /** aaaa-mm-dd (input date) */
   data: string;
@@ -31,6 +32,10 @@ const TITULOS_SOLICITACAO = ['Exames laboratoriais', 'Exames de imagem', 'Cirurg
 })
 export class PetDocumentos {
   readonly petId = input.required<number>();
+  /** Na consulta: o atendimento de origem, o veterinário dela e a prescrição já digitada. */
+  readonly agendamentoId = input<number | null>(null);
+  readonly veterinarioId = input<number | null>(null);
+  readonly prescricao = input<string | null>(null);
   /** Lista atualizada (a ficha mostra os documentos também em Anexos). */
   readonly alterados = output<DocumentoPet[]>();
 
@@ -49,6 +54,11 @@ export class PetDocumentos {
   readonly veterinarios = signal<{ id: number; nome: string }[]>([]);
   /** Tentou salvar sem escolher o veterinário (destaca o campo). */
   readonly faltaVeterinario = signal(false);
+  /** Documentos feitos neste atendimento (só na consulta). */
+  readonly doAtendimento = computed(() => {
+    const id = this.agendamentoId();
+    return id ? this.documentos().filter((d) => d.agendamentoId === id) : [];
+  });
 
   /** Escrevem: ADMIN e veterinário (o autônomo também); a atendente só imprime. */
   readonly podeEscrever = this.perfil.possuiPerfil(['ADMIN_SISTEMA', 'ADMIN', 'VETERINARIO']);
@@ -79,10 +89,12 @@ export class PetDocumentos {
     this.rascunho.set({
       id: null,
       tipo,
+      modelo: 'COMUM',
       titulo: '',
       data: new Date().toISOString().slice(0, 10),
-      veterinarioId: this.perfil.getUserProfile()?.veterinarioId ?? null,
-      conteudo: '',
+      veterinarioId: this.veterinarioId() ?? this.perfil.getUserProfile()?.veterinarioId ?? null,
+      // Na consulta, o receituário já vem com a prescrição digitada
+      conteudo: tipo === 'RECEITUARIO' ? (this.prescricao() ?? '').trim() : '',
     });
   }
 
@@ -93,6 +105,7 @@ export class PetDocumentos {
     this.rascunho.set({
       id: d.id,
       tipo: d.tipo,
+      modelo: d.modelo ?? 'COMUM',
       titulo: d.titulo ?? '',
       data: ano ? `${ano}-${mes}-${dia}` : '',
       veterinarioId: d.veterinarioId,
@@ -121,6 +134,8 @@ export class PetDocumentos {
     const janela = abrirPdf ? window.open('', '_blank') : null;
     const dados = {
       tipo: r.tipo,
+      modelo: r.tipo === 'RECEITUARIO' ? r.modelo : null,
+      agendamentoId: r.id ? undefined : this.agendamentoId(),
       titulo: r.titulo.trim() || null,
       conteudo: r.conteudo,
       data: r.data || null,

@@ -1,11 +1,15 @@
 /** Receituário ou solicitação (exames ou outros procedimentos) da ficha do paciente. */
 export type TipoDocumentoPet = 'RECEITUARIO' | 'SOLICITACAO';
+/** Receituário comum ou de controle especial (sai em duas vias). */
+export type ModeloReceita = 'COMUM' | 'CONTROLADA';
 
 export interface DocumentoPet {
   id: number;
   petId: number;
   tipo: TipoDocumentoPet;
   tipoRotulo: string;
+  modelo: ModeloReceita | null;
+  agendamentoId: number | null;
   titulo: string | null;
   conteudo: string;
   /** dd/mm/aaaa */
@@ -16,6 +20,9 @@ export interface DocumentoPet {
 
 export interface DocumentoPetPayload {
   tipo: TipoDocumentoPet;
+  modelo?: ModeloReceita | null;
+  /** Atendimento de origem (consulta), quando feito nela. */
+  agendamentoId?: number | null;
   titulo?: string | null;
   conteudo: string;
   /** dd/mm/aaaa ou aaaa-mm-dd */

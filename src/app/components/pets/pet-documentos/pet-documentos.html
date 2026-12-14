@@ -9,6 +9,18 @@
         <i class="fa-solid fa-clipboard-list me-1"></i> Solicitação
       </button>
     </div>
+    @if (agendamentoId() && doAtendimento().length) {
+      <ul class="documentos-atendimento">
+        @for (d of doAtendimento(); track d.id) {
+          <li>
+            <button type="button" class="btn btn-sm btn-link" (click)="verPdf(d)" title="Abrir o PDF">
+              <i class="fa-regular fa-file-pdf me-1"></i>{{ d.tipoRotulo }}@if (d.titulo) { · {{ d.titulo }} }
+            </button>
+            <button type="button" class="btn btn-sm btn-link" (click)="editar(d)" title="Editar"><i class="fa-solid fa-pen"></i></button>
+          </li>
+        }
+      </ul>
+    }
   </section>
 }
 
@@ -18,7 +30,7 @@
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title">
-            {{ r.id ? 'Editar' : 'Novo' }} {{ r.tipo === 'RECEITUARIO' ? 'receituário' : 'solicitação' }}
+            {{ r.id ? 'Editar' : (r.tipo === 'RECEITUARIO' ? 'Novo' : 'Nova') }} {{ r.tipo === 'RECEITUARIO' ? 'receituário' : 'solicitação' }}
           </h5>
           <button type="button" class="btn-close" aria-label="Fechar" (click)="fechar()"></button>
         </div>
@@ -48,6 +60,21 @@
                     <option [ngValue]="v.id">{{ v.nome }}</option>
                   }
                 </select>
+              </div>
+            }
+            @if (r.tipo === 'RECEITUARIO') {
+              <div class="col-12">
+                <span class="form-label d-block">Tipo de receita</span>
+                <div class="modelo-receita" role="radiogroup" aria-label="Tipo de receita">
+                  <label [class.ativo]="r.modelo === 'COMUM'">
+                    <input type="radio" name="doc-modelo" value="COMUM" [checked]="r.modelo === 'COMUM'" (change)="atualizar('modelo', 'COMUM')" />
+                    Comum
+                  </label>
+                  <label [class.ativo]="r.modelo === 'CONTROLADA'">
+                    <input type="radio" name="doc-modelo" value="CONTROLADA" [checked]="r.modelo === 'CONTROLADA'" (change)="atualizar('modelo', 'CONTROLADA')" />
+                    Controlada <small>(controle especial, 2 vias)</small>
+                  </label>
+                </div>
               </div>
             }
             <div class="col-12">

@@ -10,6 +10,13 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ### Adicionado
 
+- Consulta: botões **Receituário** (já vem com a prescrição digitada) e **Solicitação** (preenchida pelo veterinário), com o veterinário da consulta; os documentos feitos na consulta aparecem nela e em Anexos.
+- Receituário: opção **Comum** ou **Controlada** (controle especial, em duas vias).
+
+### Corrigido
+
+- Escala da equipe: o limite de 4 horários por dia passa a contar só a pessoa escolhida (antes somava toda a equipe e travava no 4º card).
+
 - Histórico do pet: botão **Imprimir ficha**, que abre em PDF a ficha completa do paciente (dados do paciente e do tutor, atendimentos, internações, receituários e solicitações) com o timbre da clínica.
 - Ficha do paciente: bloco **Receituários e solicitações** (a solicitação serve para exames e outros procedimentos), feitos com ou sem atendimento, com PDF no timbre da clínica (logo, dados, tutor, paciente e assinatura do veterinário com CRMV). Eles ficam em **Anexos** no histórico do pet: o chip Anexos agora abre a lista de todos os anexos do paciente (arquivos dos atendimentos, receituários e solicitações), com editar e excluir nos documentos. É obrigatório escolher o veterinário que assina (no autônomo, é ele mesmo). A atendente vê e imprime; ADMIN e veterinário criam, editam e excluem.
 - Menu do usuário: **Logo da clínica** para o ADMIN da clínica (antes só o administrador do sistema trocava). A logo vai no topo do sistema e nos PDFs (orçamento, receituário e solicitação). O autônomo continua com "Minha foto".
