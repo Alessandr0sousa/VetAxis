@@ -186,6 +186,14 @@ export const routes: Routes = [
           import('./components/configuracoes/planos/planos').then((m) => m.Planos),
       },
       { path: 'configuracoes/usuarios', redirectTo: 'configuracoes/perfis', pathMatch: 'full' },
+      // Área gerencial do sistema: acessos, cadastros, pagamentos e conexões (Google e Asaas)
+      {
+        path: 'gerencial',
+        title: 'Gerencial',
+        canActivate: [roleGuard],
+        data: { roles: PERFIS_SISTEMA },
+        loadComponent: () => import('./components/gerencial/gerencial').then((m) => m.Gerencial),
+      },
 
       // Orçamentos: toda a equipe, em todos os planos (no Freemium, até 5 por mês)
       {

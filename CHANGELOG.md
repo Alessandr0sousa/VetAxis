@@ -8,6 +8,15 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Adicionado
+
+- Menu **Gerencial** (somente administrador do sistema):
+  - **Visão geral**: contas, cadastros, logins, pagamentos, gráfico dos últimos 6 meses e contas por plano;
+  - **Conexões**: situação do Google Cloud e do Asaas, com o botão "Testar conexões";
+  - **Acessos**: quem entrou, quando, de onde e as tentativas que falharam;
+  - **Cadastros**: contas com responsável, plano, uso e último acesso, e o botão **Conceder plano** (plano pago por alguns dias, sem cobrança);
+  - **Pagamentos**: cobranças das assinaturas, com o botão "Atualizar do Asaas".
+
 ## [2.22.0] - 2026-12-14
 
 ### Adicionado
