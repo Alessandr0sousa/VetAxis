@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { DocumentoPet, DocumentoPetPayload } from '../models/documento-pet.model';
+import { DocumentoPet, DocumentoPetPayload, ProximaControlada } from '../models/documento-pet.model';
 
 /** Receituários e solicitações da ficha do paciente (PDF com o timbre da clínica). */
 @Injectable({ providedIn: 'root' })
@@ -24,6 +24,10 @@ export class DocumentoPetService {
 
   excluir(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/documentos/${id}`);
+  }
+
+  proximaControlada(): Observable<ProximaControlada> {
+    return this.http.get<ProximaControlada>(`${this.url}/documentos/controlada/proxima`);
   }
 
   pdf(id: number): Observable<Blob> {

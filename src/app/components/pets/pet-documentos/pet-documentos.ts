@@ -9,6 +9,10 @@ interface Rascunho {
   id: number | null;
   tipo: TipoDocumentoPet;
   modelo: ModeloReceita;
+  /** Controlada: número já dado (na edição) e MAPA. */
+  sequencia: number | null;
+  ano: number | null;
+  mapa: string;
   titulo: string;
   /** aaaa-mm-dd (input date) */
   data: string;
@@ -55,6 +59,8 @@ export class PetDocumentos {
   readonly veterinarios = signal<{ id: number; nome: string }[]>([]);
   /** Tentou salvar sem escolher o veterinário (destaca o campo). */
   readonly faltaVeterinario = signal(false);
+  /** Próxima numeração da receita controlada (para os documentos novos). */
+  readonly proxima = signal<{ sequencia: number; ano: number; mapa: string | null } | null>(null);
   /** Documentos feitos neste atendimento (só na consulta). */
   readonly doAtendimento = computed(() => {
     const id = this.agendamentoId();
@@ -91,6 +97,9 @@ export class PetDocumentos {
       id: null,
       tipo,
       modelo: 'COMUM',
+      sequencia: null,
+      ano: null,
+      mapa: '',
       titulo: '',
       data: new Date().toISOString().slice(0, 10),
       veterinarioId: this.veterinarioId() ?? this.perfil.getUserProfile()?.veterinarioId ?? null,
@@ -107,6 +116,9 @@ export class PetDocumentos {
       id: d.id,
       tipo: d.tipo,
       modelo: d.modelo ?? 'COMUM',
+      sequencia: d.sequencia,
+      ano: d.ano,
+      mapa: d.mapa ?? '',
       titulo: d.titulo ?? '',
       data: ano ? `${ano}-${mes}-${dia}` : '',
       veterinarioId: d.veterinarioId,
@@ -136,6 +148,7 @@ export class PetDocumentos {
     const dados = {
       tipo: r.tipo,
       modelo: r.tipo === 'RECEITUARIO' ? r.modelo : null,
+      mapa: r.tipo === 'RECEITUARIO' && r.modelo === 'CONTROLADA' ? r.mapa.trim() || null : null,
       agendamentoId: r.id ? undefined : this.agendamentoId(),
       titulo: r.titulo.trim() || null,
       conteudo: r.conteudo,
@@ -192,6 +205,19 @@ export class PetDocumentos {
         this.alert.success('Documento excluído.');
       },
       error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível excluir o documento.'),
+    });
+  }
+
+  /** Controlada: busca a próxima sequência e sugere o último MAPA usado. */
+  escolherModelo(modelo: ModeloReceita): void {
+    this.atualizar('modelo', modelo);
+    if (modelo !== 'CONTROLADA') return;
+    this.service.proximaControlada().subscribe({
+      next: (p) => {
+        this.proxima.set(p);
+        this.rascunho.update((r) => (r && !r.mapa && p.mapa ? { ...r, mapa: p.mapa } : r));
+      },
+      error: () => this.proxima.set(null),
     });
   }
 

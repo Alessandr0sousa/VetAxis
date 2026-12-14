@@ -52,6 +52,18 @@
   }
 }
 
+.controle-especial {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--va-primary);
+  border-radius: 6px;
+  background: #f5f9fc;
+
+  input[readonly] { background: #e9ecef; }
+}
+
 .invalido { border-color: #dc3545 !important; }
 
 .documento-dialog {

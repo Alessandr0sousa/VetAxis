@@ -11,7 +11,7 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 ### Adicionado
 
 - Consulta: botões **Receituário** (já vem com a prescrição digitada) e **Solicitação** (preenchida pelo veterinário), com o veterinário da consulta; os documentos feitos na consulta aparecem nela e em Anexos.
-- Receituário: opção **Comum** ou **Controlada** (controle especial, em duas vias).
+- Receituário: opção **Comum** ou **Controlada** (controle especial, em duas vias). Na controlada aparecem a **sequência** (automática), o **MAPA** (já vem com o último usado) e o **ano**.
 
 ### Alterado
 

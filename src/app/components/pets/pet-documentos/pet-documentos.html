@@ -67,15 +67,34 @@
                 <span class="form-label d-block">Tipo de receita</span>
                 <div class="modelo-receita" role="radiogroup" aria-label="Tipo de receita">
                   <label [class.ativo]="r.modelo === 'COMUM'">
-                    <input type="radio" name="doc-modelo" value="COMUM" [checked]="r.modelo === 'COMUM'" (change)="atualizar('modelo', 'COMUM')" />
+                    <input type="radio" name="doc-modelo" value="COMUM" [checked]="r.modelo === 'COMUM'" (change)="escolherModelo('COMUM')" />
                     Comum
                   </label>
                   <label [class.ativo]="r.modelo === 'CONTROLADA'">
-                    <input type="radio" name="doc-modelo" value="CONTROLADA" [checked]="r.modelo === 'CONTROLADA'" (change)="atualizar('modelo', 'CONTROLADA')" />
+                    <input type="radio" name="doc-modelo" value="CONTROLADA" [checked]="r.modelo === 'CONTROLADA'" (change)="escolherModelo('CONTROLADA')" />
                     Controlada <small>(controle especial, 2 vias)</small>
                   </label>
                 </div>
               </div>
+              @if (r.modelo === 'CONTROLADA') {
+                <div class="col-12">
+                  <div class="controle-especial">
+                    <div>
+                      <label for="doc-seq" class="form-label">{{ r.sequencia ? 'Sequência' : 'Próxima sequência' }}</label>
+                      <input id="doc-seq" class="formControl" readonly [value]="r.sequencia ?? proxima()?.sequencia ?? ''" />
+                    </div>
+                    <div>
+                      <label for="doc-mapa" class="form-label">MAPA</label>
+                      <input id="doc-mapa" class="formControl" maxlength="40" placeholder="Nº do registro no MAPA"
+                        [ngModel]="r.mapa" (ngModelChange)="atualizar('mapa', $event)" />
+                    </div>
+                    <div>
+                      <label for="doc-ano" class="form-label">Ano</label>
+                      <input id="doc-ano" class="formControl" readonly [value]="r.ano ?? (r.data ? r.data.slice(0, 4) : proxima()?.ano ?? '')" />
+                    </div>
+                  </div>
+                </div>
+              }
             }
             <div class="col-12">
               <label for="doc-texto" class="form-label">{{ r.tipo === 'RECEITUARIO' ? 'Prescrição *' : 'Solicitação *' }}</label>
