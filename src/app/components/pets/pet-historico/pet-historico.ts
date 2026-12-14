@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, si
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { AgendamentoCompleto } from '@core/models';
 import { AnexoService } from '@features/agendamentos';
-import { DocumentoPet, DocumentoPetService, InternacaoHistorico, PetHistorico, PetService } from '@features/pets';
+import { DocumentoPet, DocumentoPetService, InternacaoHistorico, ModeloDocumento, PetHistorico, PetService } from '@features/pets';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
 import { classeStatus, rotuloStatus } from '@shared/utils';
 import { PetResumo } from '../../shared/pet-resumo/pet-resumo';
 import { PetDocumentos } from '../pet-documentos/pet-documentos';
+import { PetModelosDocumento } from '../pet-modelos-documento/pet-modelos-documento';
 
 type Tipo = 'CONSULTA' | 'EXAME' | 'CIRURGIA' | 'VACINA' | 'SERVICO' | 'INTERNACAO';
 
@@ -112,7 +113,7 @@ function ordemDeData(data: string): string {
 @Component({
   selector: 'app-pet-historico',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PetResumo, RouterLink, PetDocumentos],
+  imports: [PetResumo, RouterLink, PetDocumentos, PetModelosDocumento],
   templateUrl: './pet-historico.html',
   styleUrl: './pet-historico.scss',
 })
@@ -145,6 +146,8 @@ export class PetHistoricoPage implements OnInit {
   readonly filtro = signal<Tipo | null>(null);
   /** Mostrando a lista de anexos (no lugar da linha do tempo). */
   readonly verAnexos = signal(false);
+  /** Aba da ficha: linha do tempo ou documentos (termos e declarações). */
+  readonly aba = signal<'historico' | 'documentos'>('historico');
   readonly gerandoFicha = signal(false);
   /** Receituários e solicitações (vêm do bloco de documentos). */
   readonly documentos = signal<DocumentoPet[]>([]);
@@ -175,11 +178,11 @@ export class PetHistoricoPage implements OnInit {
     );
     const documentos = this.documentos().map((d) => ({
       chave: `doc-${d.id}`,
-      nome: d.titulo ? `${d.tipoRotulo} · ${d.titulo}` : d.tipoRotulo,
+      nome: d.titulo && d.tipo !== 'TERMO' ? `${d.tipoRotulo} · ${d.titulo}` : d.tipoRotulo,
       origem: d.veterinarioNome ? `Ficha do paciente · ${d.veterinarioNome}` : 'Ficha do paciente',
       data: d.data,
       ordem: `${ordemDeData(d.data)}T99`,
-      icone: d.tipo === 'RECEITUARIO' ? 'fa-solid fa-file-prescription' : 'fa-solid fa-clipboard-list',
+      icone: d.tipo === 'RECEITUARIO' ? 'fa-solid fa-file-prescription' : d.tipo === 'TERMO' ? 'fa-solid fa-file-signature' : 'fa-solid fa-clipboard-list',
       documento: d,
     }));
     return [...dosEventos, ...documentos].sort((a, b) => b.ordem.localeCompare(a.ordem));
@@ -242,6 +245,11 @@ export class PetHistoricoPage implements OnInit {
         this.alert.error('Não foi possível gerar a ficha do paciente.');
       },
     });
+  }
+
+  /** Documento de um modelo (aba Documentos): abre já preenchido com os dados do paciente. */
+  gerarDocumento(modelo: ModeloDocumento): void {
+    this.blocoDocumentos()?.novoTermo(modelo);
   }
 
   editarDocumento(d: DocumentoPet): void {

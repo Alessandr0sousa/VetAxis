@@ -30,14 +30,18 @@
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title">
-            {{ r.id ? 'Editar' : (r.tipo === 'RECEITUARIO' ? 'Novo' : 'Nova') }} {{ r.tipo === 'RECEITUARIO' ? 'receituário' : 'solicitação' }}
+            @if (r.tipo === 'TERMO') {
+              {{ r.id ? 'Editar documento' : 'Gerar documento' }}
+            } @else {
+              {{ r.id ? 'Editar' : (r.tipo === 'RECEITUARIO' ? 'Novo' : 'Nova') }} {{ r.tipo === 'RECEITUARIO' ? 'receituário' : 'solicitação' }}
+            }
           </h5>
           <button type="button" class="btn-close" aria-label="Fechar" (click)="fechar()"></button>
         </div>
         <div class="modal-body">
           <div class="row g-3">
             <div class="col-12 col-md-6">
-              <label for="doc-titulo" class="form-label">{{ r.tipo === 'RECEITUARIO' ? 'Título (opcional)' : 'O que está sendo solicitado' }}</label>
+              <label for="doc-titulo" class="form-label">{{ r.tipo === 'RECEITUARIO' ? 'Título (opcional)' : r.tipo === 'TERMO' ? 'Nome do documento' : 'O que está sendo solicitado' }}</label>
               <input id="doc-titulo" class="formControl" maxlength="120" list="doc-titulos"
                 [placeholder]="r.tipo === 'RECEITUARIO' ? 'Ex.: Uso oral, Uso tópico' : 'Ex.: Exames laboratoriais, Cirurgia'"
                 [ngModel]="r.titulo" (ngModelChange)="atualizar('titulo', $event)" />
@@ -53,7 +57,7 @@
             </div>
             @if (!autonomo) {
               <div class="col-6 col-md-3">
-                <label for="doc-vet" class="form-label">Veterinário *</label>
+                <label for="doc-vet" class="form-label">{{ r.tipo === 'TERMO' ? 'Veterinário (opcional)' : 'Veterinário *' }}</label>
                 <select id="doc-vet" class="formControl" required [class.invalido]="faltaVeterinario()" [ngModel]="r.veterinarioId" (ngModelChange)="atualizar('veterinarioId', $event)">
                   <option [ngValue]="null">Selecione</option>
                   @for (v of veterinarios(); track v.id) {
@@ -97,14 +101,22 @@
               }
             }
             <div class="col-12">
-              <label for="doc-texto" class="form-label">{{ r.tipo === 'RECEITUARIO' ? 'Prescrição *' : 'Solicitação *' }}</label>
-              <textarea id="doc-texto" class="formControl" rows="12" maxlength="20000"
+              <label for="doc-texto" class="form-label">{{ r.tipo === 'RECEITUARIO' ? 'Prescrição *' : r.tipo === 'TERMO' ? 'Texto *' : 'Solicitação *' }}</label>
+              @if (r.tipo === 'TERMO' && !r.id) {
+                <p class="form-text mt-0 mb-1">Já preenchido com os dados do paciente e do tutor. Revise e complete as linhas em branco, se precisar.</p>
+              }
+              <textarea id="doc-texto" class="formControl" [rows]="r.tipo === 'TERMO' ? 18 : 12" maxlength="30000"
                 [placeholder]="r.tipo === 'RECEITUARIO' ? exemploReceita : exemploSolicitacao"
                 [ngModel]="r.conteudo" (ngModelChange)="atualizar('conteudo', $event)"></textarea>
             </div>
           </div>
         </div>
         <div class="modal-footer">
+          @if (r.tipo === 'TERMO') {
+            <button type="button" class="btn btn-outline-secondary me-auto" [disabled]="salvando()" (click)="imprimirSemSalvar()" title="Gera o PDF sem guardar o documento na ficha">
+              <i class="fa-solid fa-print me-1"></i> Imprimir sem salvar
+            </button>
+          }
           <button type="button" class="btn btn-outline-secondary" [disabled]="salvando()" (click)="fechar()">Cancelar</button>
           <button type="button" class="btn btn-outline-primary" [disabled]="salvando()" (click)="salvar(false)">
             <i class="fa-solid fa-floppy-disk me-1"></i> Salvar

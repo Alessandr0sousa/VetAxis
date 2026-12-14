@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DocumentoPet, DocumentoPetService, ModeloReceita, TipoDocumentoPet } from '@features/pets';
+import { DocumentoPet, DocumentoPetPayload, DocumentoPetService, ModeloDocumento, ModeloReceita, TipoDocumentoPet } from '@features/pets';
 import { VeterinarioService } from '@features/veterinarios';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
@@ -108,6 +108,22 @@ export class PetDocumentos {
     });
   }
 
+  /** Termo ou declaração a partir de um modelo: abre com o texto já preenchido com os dados do paciente. */
+  novoTermo(modelo: ModeloDocumento): void {
+    this.faltaVeterinario.set(false);
+    this.carregarVeterinarios();
+    const veterinarioId = this.veterinarioId() ?? this.perfil.getUserProfile()?.veterinarioId ?? null;
+    const data = new Date().toISOString().slice(0, 10);
+    this.service.preencher(this.petId(), modelo.conteudo, this.autonomo ? null : veterinarioId, data).subscribe({
+      next: ({ conteudo }) =>
+        this.rascunho.set({
+          id: null, tipo: 'TERMO', modelo: 'COMUM', sequencia: null, ano: null, mapa: '',
+          titulo: modelo.nome, data, veterinarioId, conteudo,
+        }),
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível preencher o documento.'),
+    });
+  }
+
   editar(d: DocumentoPet): void {
     this.faltaVeterinario.set(false);
     this.carregarVeterinarios();
@@ -135,26 +151,17 @@ export class PetDocumentos {
     const r = this.rascunho();
     if (!r) return;
     if (!r.conteudo.trim()) {
-      this.alert.warning(r.tipo === 'RECEITUARIO' ? 'Escreva a prescrição.' : 'Descreva o que está sendo solicitado.');
+      this.alert.warning(r.tipo === 'RECEITUARIO' ? 'Escreva a prescrição.' : r.tipo === 'TERMO' ? 'Escreva o texto do documento.' : 'Descreva o que está sendo solicitado.');
       return;
     }
-    if (!this.autonomo && !r.veterinarioId) {
+    if (!this.autonomo && !r.veterinarioId && r.tipo !== 'TERMO') {
       this.faltaVeterinario.set(true);
       this.alert.warning('Selecione o veterinário que assina o documento.');
       return;
     }
     // Abre a aba antes da resposta para o navegador não bloquear
     const janela = abrirPdf ? window.open('', '_blank') : null;
-    const dados = {
-      tipo: r.tipo,
-      modelo: r.tipo === 'RECEITUARIO' ? r.modelo : null,
-      mapa: r.tipo === 'RECEITUARIO' && r.modelo === 'CONTROLADA' ? r.mapa.trim() || null : null,
-      agendamentoId: r.id ? undefined : this.agendamentoId(),
-      titulo: r.titulo.trim() || null,
-      conteudo: r.conteudo,
-      data: r.data || null,
-      veterinarioId: this.autonomo ? null : r.veterinarioId,
-    };
+    const dados = this.payload(r);
     this.salvando.set(true);
     const requisicao = r.id ? this.service.atualizar(r.id, dados) : this.service.criar(this.petId(), dados);
     requisicao.subscribe({
@@ -162,7 +169,7 @@ export class PetDocumentos {
         this.salvando.set(false);
         this.rascunho.set(null);
         this.carregar();
-        this.alert.success(`${salvo.tipoRotulo} salvo.`.replace('Solicitação salvo', 'Solicitação salva'));
+        this.alert.success(salvo.tipo === 'TERMO' ? 'Documento salvo na ficha.' : `${salvo.tipoRotulo} salvo.`.replace('Solicitação salvo', 'Solicitação salva'));
         if (abrirPdf) this.verPdf(salvo, janela);
       },
       error: (err) => {
@@ -184,7 +191,7 @@ export class PetDocumentos {
         } else {
           const a = document.createElement('a');
           a.href = url;
-          a.download = `${d.tipo === 'RECEITUARIO' ? 'receituario' : 'solicitacao'}-${d.data.replaceAll('/', '-')}.pdf`;
+          a.download = `${d.tipo === 'RECEITUARIO' ? 'receituario' : d.tipo === 'SOLICITACAO' ? 'solicitacao' : 'documento'}-${d.data.replaceAll('/', '-')}.pdf`;
           a.click();
         }
         setTimeout(() => URL.revokeObjectURL(url), 60_000);
@@ -218,6 +225,44 @@ export class PetDocumentos {
         this.rascunho.update((r) => (r && !r.mapa && p.mapa ? { ...r, mapa: p.mapa } : r));
       },
       error: () => this.proxima.set(null),
+    });
+  }
+
+  private payload(r: Rascunho): DocumentoPetPayload {
+    return {
+      tipo: r.tipo,
+      modelo: r.tipo === 'RECEITUARIO' ? r.modelo : null,
+      mapa: r.tipo === 'RECEITUARIO' && r.modelo === 'CONTROLADA' ? r.mapa.trim() || null : null,
+      agendamentoId: r.id ? undefined : this.agendamentoId(),
+      titulo: r.titulo.trim() || null,
+      conteudo: r.conteudo,
+      data: r.data || null,
+      veterinarioId: this.autonomo ? null : r.veterinarioId,
+    };
+  }
+
+  /** Imprimir sem salvar (o documento não fica na ficha). */
+  imprimirSemSalvar(): void {
+    const r = this.rascunho();
+    if (!r || !r.conteudo.trim()) return;
+    const janela = window.open('', '_blank');
+    this.service.previa(this.petId(), this.payload(r)).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        if (janela) {
+          janela.location.href = url;
+        } else {
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${r.titulo || 'documento'}.pdf`;
+          a.click();
+        }
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: (err) => {
+        janela?.close();
+        this.alert.error(err?.error?.message ?? 'Não foi possível gerar o PDF.');
+      },
     });
   }
 

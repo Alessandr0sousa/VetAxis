@@ -1,5 +1,5 @@
-/** Receituário ou solicitação (exames ou outros procedimentos) da ficha do paciente. */
-export type TipoDocumentoPet = 'RECEITUARIO' | 'SOLICITACAO';
+/** Receituário, solicitação (exames ou outros procedimentos) ou termo/declaração gerado de um modelo. */
+export type TipoDocumentoPet = 'RECEITUARIO' | 'SOLICITACAO' | 'TERMO';
 /** Receituário comum ou de controle especial (sai em duas vias). */
 export type ModeloReceita = 'COMUM' | 'CONTROLADA';
 
@@ -33,6 +33,19 @@ export interface DocumentoPetPayload {
   /** dd/mm/aaaa ou aaaa-mm-dd */
   data?: string | null;
   veterinarioId?: number | null;
+}
+
+/**
+ * Modelo de documento (aba Documentos): termo padrão do sistema (id nulo), versão personalizada de
+ * um padrão (chave e id) ou modelo criado pela clínica (só id).
+ */
+export interface ModeloDocumento {
+  id: number | null;
+  chave: string | null;
+  nome: string;
+  conteudo: string;
+  padrao: boolean;
+  personalizado: boolean;
 }
 
 /** Próxima receita controlada da clínica. */
