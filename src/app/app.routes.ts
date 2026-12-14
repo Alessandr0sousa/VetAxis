@@ -16,6 +16,23 @@ export const routes: Routes = [
     canActivate: [loginRedirectGuard],
     loadComponent: () => import('./components/login/login-page').then((m) => m.LoginPage),
   },
+  {
+    path: 'cadastro',
+    title: 'Criar conta',
+    canActivate: [loginRedirectGuard],
+    loadComponent: () => import('./components/cadastro/cadastro-google').then((m) => m.CadastroGooglePage),
+  },
+  // Páginas públicas (sem login): links da tela de consentimento do Google.
+  {
+    path: 'privacidade',
+    title: 'Política de Privacidade',
+    loadComponent: () => import('./components/legal/privacidade').then((m) => m.PrivacidadePage),
+  },
+  {
+    path: 'termos',
+    title: 'Termos de Uso',
+    loadComponent: () => import('./components/legal/termos').then((m) => m.TermosPage),
+  },
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   {
     path: '',
@@ -131,7 +148,7 @@ export const routes: Routes = [
       // Escala (menu principal)
       {
         path: 'escala',
-        title: 'Escala de veterinários',
+        title: 'Escala da equipe',
         canActivate: [roleGuard],
         data: { roles: PERFIS_EQUIPE },
         loadComponent: () =>
@@ -169,6 +186,14 @@ export const routes: Routes = [
           import('./components/configuracoes/planos/planos').then((m) => m.Planos),
       },
       { path: 'configuracoes/usuarios', redirectTo: 'configuracoes/perfis', pathMatch: 'full' },
+      // Área gerencial do sistema: acessos, cadastros, pagamentos e conexões (Google e Asaas)
+      {
+        path: 'gerencial',
+        title: 'Gerencial',
+        canActivate: [roleGuard],
+        data: { roles: PERFIS_SISTEMA },
+        loadComponent: () => import('./components/gerencial/gerencial').then((m) => m.Gerencial),
+      },
 
       // Orçamentos: toda a equipe, em todos os planos (no Freemium, até 5 por mês)
       {

@@ -53,6 +53,7 @@ export class InternacaoDetail {
   readonly abrirStatus = output<void>();
   readonly remover = output<number>();
   readonly abrirRelatorio = output<void>();
+  readonly abrirObito = output<void>();
 
   readonly secoesDaFicha = secoesDaFicha;
   readonly resumoDaFicha = resumoDaFicha;

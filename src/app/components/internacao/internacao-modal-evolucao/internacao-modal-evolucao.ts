@@ -32,6 +32,8 @@ export class InternacaoModalEvolucao {
   readonly salvar = output<void>();
 
   readonly ficha = FICHA;
+  /** Sugestões para "qual alimento" (o campo é livre). */
+  readonly alimentosSugeridos = ["Recovery", "AIG", "Ração gastrointestinal", "Ração renal", "Ração hipoalergênica", "Frango cozido"];
 
   /** Texto do campo de veterinário (o formulário guarda o id). */
   readonly textoVeterinario = signal('');

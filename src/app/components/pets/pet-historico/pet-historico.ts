@@ -1,11 +1,14 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { AgendamentoCompleto } from '@core/models';
 import { AnexoService } from '@features/agendamentos';
-import { InternacaoHistorico, PetHistorico, PetService } from '@features/pets';
+import { DocumentoPet, DocumentoPetService, InternacaoHistorico, ModeloDocumento, PetHistorico, PetService } from '@features/pets';
+import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
 import { classeStatus, rotuloStatus } from '@shared/utils';
 import { PetResumo } from '../../shared/pet-resumo/pet-resumo';
+import { PetDocumentos } from '../pet-documentos/pet-documentos';
+import { PetModelosDocumento } from '../pet-modelos-documento/pet-modelos-documento';
 
 type Tipo = 'CONSULTA' | 'EXAME' | 'CIRURGIA' | 'VACINA' | 'SERVICO' | 'INTERNACAO';
 
@@ -88,11 +91,29 @@ function dataHoraBR(iso?: string | null): string {
   return `${d}/${m}/${a}${hora ? ' ' + hora.slice(0, 5) : ''}`;
 }
 
+/** Item da lista de anexos: arquivo de um atendimento ou receituário/solicitação em PDF. */
+interface ItemAnexo {
+  chave: string;
+  nome: string;
+  origem: string;
+  data: string;
+  ordem: string;
+  icone: string;
+  anexo?: { id: number; nome: string };
+  documento?: DocumentoPet;
+}
+
+/** dd/MM/yyyy → yyyy-MM-dd (para ordenar). */
+function ordemDeData(data: string): string {
+  const [d, m, a] = data.split(' ')[0].split('/');
+  return a ? `${a}-${m}-${d}` : '';
+}
+
 /** Histórico do pet: tudo o que foi registrado para ele, em linha do tempo. */
 @Component({
   selector: 'app-pet-historico',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PetResumo, RouterLink],
+  imports: [PetResumo, RouterLink, PetDocumentos, PetModelosDocumento],
   templateUrl: './pet-historico.html',
   styleUrl: './pet-historico.scss',
 })
@@ -106,14 +127,32 @@ export class PetHistoricoPage implements OnInit {
     return this.petId() ?? Number(this.rota.snapshot.paramMap.get('id'));
   }
 
+  /** Pet da ficha, para os receituários e solicitações. */
+  petDaFicha(): number {
+    return this.id;
+  }
+
   private readonly petService = inject(PetService);
   private readonly anexoService = inject(AnexoService);
+  private readonly documentoService = inject(DocumentoPetService);
+  private readonly blocoDocumentos = viewChild(PetDocumentos);
+  /** ADMIN e veterinário editam e excluem receituários e solicitações. */
+  readonly podeEditarDocumentos = inject(UserProfileService).possuiPerfil(['ADMIN_SISTEMA', 'ADMIN', 'VETERINARIO']);
+  /** A atendente gera, edita e exclui termos e declarações (não receituários). */
+  readonly atendente = inject(UserProfileService).possuiPerfil(['ATENDENTE']);
   private readonly alert = inject(AlertService);
 
   readonly historico = signal<PetHistorico | null>(null);
   readonly carregando = signal(true);
   readonly erro = signal(false);
   readonly filtro = signal<Tipo | null>(null);
+  /** Mostrando a lista de anexos (no lugar da linha do tempo). */
+  readonly verAnexos = signal(false);
+  /** Aba da ficha: linha do tempo ou documentos (termos e declarações). */
+  readonly aba = signal<'historico' | 'documentos'>('historico');
+  readonly gerandoFicha = signal(false);
+  /** Receituários e solicitações (vêm do bloco de documentos). */
+  readonly documentos = signal<DocumentoPet[]>([]);
   readonly tipos = TIPOS;
   readonly listaTipos = Object.keys(TIPOS) as Tipo[];
   readonly classeStatus = classeStatus;
@@ -124,6 +163,31 @@ export class PetHistoricoPage implements OnInit {
     if (!h) return [];
     return [...h.agendamentos.map((a) => this.deAgendamento(a)), ...h.internacoes.map((i) => this.deInternacao(i))]
       .sort((a, b) => b.ordem.localeCompare(a.ordem));
+  });
+
+  /** Anexos dos atendimentos + receituários e solicitações, do mais recente ao mais antigo. */
+  readonly anexos = computed<ItemAnexo[]>(() => {
+    const dosEventos = this.eventos().flatMap((e) =>
+      e.anexos.map((a) => ({
+        chave: `an-${a.id}`,
+        nome: a.nome,
+        origem: e.titulo,
+        data: e.data,
+        ordem: e.ordem,
+        icone: a.tipo?.includes('pdf') ? 'fa-regular fa-file-pdf' : 'fa-solid fa-paperclip',
+        anexo: a,
+      })),
+    );
+    const documentos = this.documentos().map((d) => ({
+      chave: `doc-${d.id}`,
+      nome: d.titulo && d.tipo !== 'TERMO' ? `${d.tipoRotulo} · ${d.titulo}` : d.tipoRotulo,
+      origem: d.veterinarioNome ? `Ficha do paciente · ${d.veterinarioNome}` : 'Ficha do paciente',
+      data: d.data,
+      ordem: `${ordemDeData(d.data)}T99`,
+      icone: d.tipo === 'RECEITUARIO' ? 'fa-solid fa-file-prescription' : d.tipo === 'TERMO' ? 'fa-solid fa-file-signature' : 'fa-solid fa-clipboard-list',
+      documento: d,
+    }));
+    return [...dosEventos, ...documentos].sort((a, b) => b.ordem.localeCompare(a.ordem));
   });
 
   readonly visiveis = computed(() => {
@@ -151,7 +215,68 @@ export class PetHistoricoPage implements OnInit {
   }
 
   alternarFiltro(tipo: Tipo): void {
+    this.verAnexos.set(false);
     this.filtro.update((atual) => (atual === tipo ? null : tipo));
+  }
+
+  alternarAnexos(): void {
+    this.filtro.set(null);
+    this.verAnexos.update((v) => !v);
+  }
+
+  abrirItem(item: ItemAnexo): void {
+    if (item.anexo) this.abrirAnexo(item.anexo);
+    else if (item.documento) this.abrirDocumento(item.documento);
+  }
+
+  /** Ficha completa em PDF numa nova aba (aberta antes, para o navegador não bloquear). */
+  imprimirFicha(): void {
+    const janela = window.open('', '_blank');
+    this.gerandoFicha.set(true);
+    this.petService.fichaPdf(this.id).subscribe({
+      next: (blob) => {
+        this.gerandoFicha.set(false);
+        const url = URL.createObjectURL(blob);
+        if (janela) janela.location.href = url;
+        else window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: () => {
+        janela?.close();
+        this.gerandoFicha.set(false);
+        this.alert.error('Não foi possível gerar a ficha do paciente.');
+      },
+    });
+  }
+
+  /** Documento de um modelo (aba Documentos): abre já preenchido com os dados do paciente. */
+  gerarDocumento(modelo: ModeloDocumento): void {
+    this.blocoDocumentos()?.novoTermo(modelo);
+  }
+
+  editarDocumento(d: DocumentoPet): void {
+    this.blocoDocumentos()?.editar(d);
+  }
+
+  excluirDocumento(d: DocumentoPet): void {
+    void this.blocoDocumentos()?.excluir(d);
+  }
+
+  /** PDF do receituário/solicitação numa nova aba (aberta antes, para o navegador não bloquear). */
+  abrirDocumento(d: DocumentoPet): void {
+    const janela = window.open('', '_blank');
+    this.documentoService.pdf(d.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        if (janela) janela.location.href = url;
+        else window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: () => {
+        janela?.close();
+        this.alert.error('Não foi possível gerar o PDF.');
+      },
+    });
   }
 
   total(tipo: Tipo): number {

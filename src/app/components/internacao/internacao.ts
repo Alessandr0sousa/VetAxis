@@ -31,6 +31,7 @@ import { InternacaoModalAdmissao } from './internacao-modal-admissao/internacao-
 import { InternacaoModalEvolucao } from './internacao-modal-evolucao/internacao-modal-evolucao';
 import { InternacaoModalStatus } from './internacao-modal-status/internacao-modal-status';
 import { InternacaoModalAlta } from './internacao-modal-alta/internacao-modal-alta';
+import { InternacaoModalObito } from './internacao-modal-obito/internacao-modal-obito';
 import { InternacaoRelatorio } from './internacao-relatorio/internacao-relatorio';
 import { getStatusClass, getStatusLabel, veterinarioDePlantao } from './internacao-ui.utils';
 import { InternacaoFacade } from './internacao.facade';
@@ -54,6 +55,7 @@ import {
     InternacaoModalEvolucao,
     InternacaoModalStatus,
     InternacaoModalAlta,
+    InternacaoModalObito,
     InternacaoRelatorio,
     RouterLink,
   ],
@@ -328,6 +330,14 @@ export class Internacao {
       aspectoUrina: '',
       fezes: '',
       aspectoFezes: '',
+      pesoAtual: null,
+      alimento: '',
+      urinaVezes: null,
+      fezesVezes: null,
+      vomito: '',
+      vomitoConteudo: '',
+      vomitoVezes: null,
+      vomitoAspecto: '',
       houveVisita: '',
       conversaResponsavel: '',
       prognostico: '',
@@ -365,7 +375,9 @@ export class Internacao {
       const controle = this.evolucaoForm.controls.veterinarioId;
       if (!this.modalNovaEvolucao() || controle.dirty) return;
 
-      const plantao = veterinarioDePlantao(listas.flat(), agora, this.selected()?.veterinarioId);
+      // Só os plantões de veterinários (a escala também tem funcionários)
+      const turnos = listas.flat().flatMap((e) => (e.veterinarioId ? [{ ...e, veterinarioId: e.veterinarioId }] : []));
+      const plantao = veterinarioDePlantao(turnos, agora, this.selected()?.veterinarioId);
       if (plantao && this.veterinarios().some((v) => Number(v.id) === plantao)) {
         controle.setValue(plantao);
       }
@@ -429,6 +441,14 @@ export class Internacao {
       aspectoUrina: value.urina === 'PRESENTE' ? codigoFicha(FICHA.aspectoUrina, value.aspectoUrina) : null,
       fezes: value.fezes,
       aspectoFezes: value.fezes === 'PRESENTE' && value.aspectoFezes ? [codigoFicha(FICHA.aspectoFezes, value.aspectoFezes) ?? ''] : [],
+      pesoAtual: value.pesoAtual,
+      alimento: texto(value.alimento),
+      urinaVezes: value.urina === 'PRESENTE' ? value.urinaVezes : null,
+      fezesVezes: value.fezes === 'PRESENTE' ? value.fezesVezes : null,
+      vomito: value.vomito || null,
+      vomitoConteudo: value.vomito === 'SIM' ? texto(value.vomitoConteudo) : null,
+      vomitoVezes: value.vomito === 'SIM' ? value.vomitoVezes : null,
+      vomitoAspecto: value.vomito === 'SIM' ? texto(value.vomitoAspecto) : null,
       houveVisita: value.houveVisita === 'SIM',
       conversaResponsavel: value.houveVisita === 'SIM' ? texto(value.conversaResponsavel) : null,
       prognostico: codigoFicha(FICHA.prognostico, value.prognostico) ?? '',
@@ -476,6 +496,12 @@ export class Internacao {
     }
 
     const value = this.statusForm.getRawValue();
+    // Óbito não muda só o status: abre o relatório de óbito, que encerra a internação ao salvar
+    if (value.novoStatus === 'OBITO') {
+      this.modalAlterarStatus.set(false);
+      this.abrirModalObito();
+      return;
+    }
     const payload: InternacaoStatusRequestDTO = {
       novoStatus: value.novoStatus!,
       justificativa: value.justificativa || undefined,
@@ -492,6 +518,19 @@ export class Internacao {
         this.alertService.error(error?.error?.message || 'Erro ao alterar status');
       },
     });
+  }
+
+  /** Relatório de óbito (registrar ou, na internação já encerrada por óbito, ver/corrigir/imprimir). */
+  readonly modalObito = signal(false);
+
+  abrirModalObito(): void {
+    if (this.selected()) this.modalObito.set(true);
+  }
+
+  obitoSalvo(res: InternacaoResponseDTO): void {
+    this.modalObito.set(false);
+    this.selected.set(res);
+    this.carregarInternacoes(this.listPage());
   }
 
   abrirModalAlta(): void {

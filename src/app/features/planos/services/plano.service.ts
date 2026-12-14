@@ -25,6 +25,11 @@ export class PlanoService {
     return this.http.post<AssinaturaConta>(`${this.url}/assinatura`, { plano, cpfCnpj: cpfCnpj || null });
   }
 
+  /** "Já paguei": confere o pagamento direto no Asaas e, se pago, muda o plano. */
+  sincronizarAssinatura(): Observable<AssinaturaConta> {
+    return this.http.post<AssinaturaConta>(`${this.url}/assinatura/sincronizar`, {});
+  }
+
   /** Cancela a assinatura: o plano pago vale até o vencimento. */
   cancelarAssinatura(): Observable<AssinaturaConta> {
     return this.http.delete<AssinaturaConta>(`${this.url}/assinatura`);

@@ -1,0 +1,89 @@
+<section class="card modelos">
+  <div class="modelos-topo">
+    <div>
+      <h6><i class="fa-solid fa-file-signature"></i> Documentos</h6>
+      <p class="form-text m-0">Termos e declarações já preenchidos com os dados do paciente e do tutor, para imprimir e, se quiser, guardar na ficha (ficam em Anexos).</p>
+    </div>
+    @if (podeGerenciar) {
+      <button type="button" class="btn btn-sm btn-outline-primary" (click)="novo()">
+        <i class="fa-solid fa-plus me-1"></i> Novo modelo
+      </button>
+    }
+  </div>
+
+  @if (carregando()) {
+    <div class="text-muted small"><span class="spinner-border spinner-border-sm me-1"></span> Carregando modelos...</div>
+  } @else {
+    <ul class="modelos-lista">
+      @for (m of modelos(); track m.id ?? m.chave) {
+        <li>
+          <i class="fa-regular fa-file-lines modelo-icone"></i>
+          <span class="modelo-texto">
+            <strong>{{ m.nome }}</strong>
+            <small class="selo" [class.padrao]="m.padrao" [class.personalizado]="m.personalizado">{{ rotulo(m) }}</small>
+          </span>
+          <span class="modelo-acoes">
+            @if (podeGerenciar) {
+              <button type="button" class="btn btn-sm btn-link" (click)="editar(m)" title="Editar modelo"><i class="fa-solid fa-pen"></i></button>
+              @if (m.id) {
+                <button type="button" class="btn btn-sm btn-link text-danger" (click)="excluir(m)"
+                  [title]="m.personalizado ? 'Voltar ao texto padrão' : 'Excluir modelo'">
+                  <i [class]="m.personalizado ? 'fa-solid fa-rotate-left' : 'fa-regular fa-trash-can'"></i>
+                </button>
+              }
+            }
+            @if (podeGerar) {
+              <button type="button" class="btn btn-sm btn-primary" (click)="gerar.emit(m)">
+                <i class="fa-solid fa-file-pen me-1"></i> Gerar
+              </button>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (edicao(); as e) {
+  <div class="internacao-dialog-overlay" (click)="fechar()">
+    <div class="modal-dialog modelo-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ e.origem ? 'Editar modelo' : 'Novo modelo' }}</h5>
+          <button type="button" class="btn-close" aria-label="Fechar" (click)="fechar()"></button>
+        </div>
+        <div class="modal-body">
+          @if (e.origem?.padrao) {
+            <div class="alert alert-info py-2 small">
+              Este é um termo padrão do Vetlume. Ao salvar, a clínica passa a usar a sua versão; dá para voltar ao padrão depois.
+            </div>
+          }
+          <div class="mb-3">
+            <label for="modelo-nome" class="form-label">Nome *</label>
+            <input id="modelo-nome" class="formControl" maxlength="120" placeholder="Ex.: Termo de consentimento para vacinação"
+              [ngModel]="e.nome" (ngModelChange)="atualizar('nome', $event)" />
+          </div>
+          <label for="modelo-texto" class="form-label">Texto *</label>
+          @if (campos().length) {
+            <div class="campos">
+              <span>Inserir dado:</span>
+              @for (c of campos(); track c.campo) {
+                <button type="button" class="campo" (click)="inserirCampo(c.campo)" [title]="'Insere ' + c.descricao.toLowerCase()">{{ c.descricao }}</button>
+              }
+            </div>
+          }
+          <textarea #texto id="modelo-texto" class="formControl" rows="16" maxlength="30000"
+            placeholder="Escreva o texto. Os dados entre chaves duplas, como {{ '{{' }}paciente{{ '}}' }}, são preenchidos automaticamente."
+            [ngModel]="e.conteudo" (ngModelChange)="atualizar('conteudo', $event)"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" [disabled]="salvando()" (click)="fechar()">Cancelar</button>
+          <button type="button" class="btn btn-primary" [disabled]="salvando()" (click)="salvar()">
+            @if (salvando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+            Salvar modelo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

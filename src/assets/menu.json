@@ -81,6 +81,12 @@
       "roles": ["ADMIN"]
     },
     {
+      "label": "Gerencial",
+      "icon": "fa-solid fa-chart-line",
+      "routerLink": ["/gerencial"],
+      "roles": ["ADMIN_SISTEMA"]
+    },
+    {
       "label": "Configurações",
       "icon": "fa-solid fa-gear",
       "roles": ["ADMIN_SISTEMA"],

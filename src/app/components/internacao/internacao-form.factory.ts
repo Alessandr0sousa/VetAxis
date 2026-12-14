@@ -40,6 +40,14 @@ export type EvolucaoForm = FormGroup<{
   aspectoUrina: FormControl<string>;
   fezes: FormControl<string>;
   aspectoFezes: FormControl<string>;
+  pesoAtual: FormControl<number | null>;
+  alimento: FormControl<string>;
+  urinaVezes: FormControl<number | null>;
+  fezesVezes: FormControl<number | null>;
+  vomito: FormControl<string>;
+  vomitoConteudo: FormControl<string>;
+  vomitoVezes: FormControl<number | null>;
+  vomitoAspecto: FormControl<string>;
   houveVisita: FormControl<string>;
   conversaResponsavel: FormControl<string>;
   prognostico: FormControl<string>;
@@ -107,6 +115,14 @@ export function createEvolucaoForm(fb: FormBuilder, agora: string): EvolucaoForm
     aspectoUrina: fb.nonNullable.control('', daLista(FICHA.aspectoUrina)),
     fezes: fb.nonNullable.control('', obrig),
     aspectoFezes: fb.nonNullable.control('', daLista(FICHA.aspectoFezes)),
+    pesoAtual: fb.control<number | null>(null, [Validators.min(0), Validators.max(9999)]),
+    alimento: fb.nonNullable.control('', Validators.maxLength(255)),
+    urinaVezes: fb.control<number | null>(null, [Validators.min(0), Validators.max(999)]),
+    fezesVezes: fb.control<number | null>(null, [Validators.min(0), Validators.max(999)]),
+    vomito: fb.nonNullable.control(''),
+    vomitoConteudo: fb.nonNullable.control('', Validators.maxLength(255)),
+    vomitoVezes: fb.control<number | null>(null, [Validators.min(0), Validators.max(999)]),
+    vomitoAspecto: fb.nonNullable.control('', Validators.maxLength(255)),
     houveVisita: fb.nonNullable.control('', obrig),
     conversaResponsavel: fb.nonNullable.control(''),
     prognostico: fb.nonNullable.control('', [obrig, daLista(FICHA.prognostico)]),

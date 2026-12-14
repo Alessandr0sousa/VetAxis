@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   ApuracaoComissoes, AtendimentoAFaturar, ConfiguracaoFiscal, Conta, ContaPayload, ContaResumo, Despesa, NotaFiscal, Pagina, Preco,
-  PreviaConta, PreviaNotaFiscal,
+  PrecoServico, PreviaConta, PreviaNotaFiscal,
   FechamentoComissao, LinhaComissao, RecebimentoPayload, RegraComissao, RegraComissaoPayload, RelatorioCaixa,
 } from '../models/financeiro.model';
 
@@ -19,8 +19,19 @@ export class FinanceiroService {
     return this.http.get<Preco[]>(`${this.url}/precos`);
   }
 
-  salvarPrecos(precos: Preco[]): Observable<Preco[]> {
-    return this.http.put<Preco[]>(`${this.url}/precos`, { precos });
+  /** Serviços do catálogo com o preço de venda. */
+  precosServicos(): Observable<PrecoServico[]> {
+    return this.http.get<PrecoServico[]>(`${this.url}/precos/servicos`);
+  }
+
+  /** Salva a tabela e, se vierem, os preços dos serviços do catálogo. */
+  salvarPrecos(precos: Preco[], servicos?: Pick<PrecoServico, 'id' | 'preco'>[]): Observable<Preco[]> {
+    return this.http.put<Preco[]>(`${this.url}/precos`, servicos?.length ? { precos, servicos } : { precos });
+  }
+
+  /** Tipos de consulta da tabela de preços (GET /consultas/tipos, liberado para a equipe). */
+  tiposDeConsulta(): Observable<{ nome: string; valor: number }[]> {
+    return this.http.get<{ nome: string; valor: number }[]>(`${environment.apiUrl}/consultas/tipos`);
   }
 
   // ---- Faturamento

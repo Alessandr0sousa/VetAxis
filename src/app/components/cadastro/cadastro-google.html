@@ -1,0 +1,88 @@
+<section class="login-shell">
+  <aside class="login-hero" aria-hidden="true"></aside>
+
+  <div class="login-card cadastro-card">
+    <header class="login-header">
+      <img class="login-logo" src="/assets/img/marca/logo.webp" alt="" width="180" height="153" />
+      <h1 class="cadastro-titulo">Criar conta no Vetlume</h1>
+      <p>Conta Google: <strong>{{ email }}</strong></p>
+    </header>
+
+    @if (erro()) {
+      <div class="login-alert" role="alert">
+        <i class="fa-solid fa-circle-exclamation me-1"></i> {{ erro() }}
+      </div>
+    }
+
+    @if (sessaoExpirada()) {
+      <a class="btn btn-primary w-100 btn-lg-login" routerLink="/login" [replaceUrl]="true">Voltar ao login</a>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+        <div class="cadastro-tipos" role="radiogroup" aria-label="Tipo de conta">
+          <button type="button" class="cadastro-tipo" role="radio" [class.ativo]="tipo === 'CLINICA'"
+            [attr.aria-checked]="tipo === 'CLINICA'" (click)="escolher('CLINICA')">
+            <i class="fa-solid fa-hospital"></i>
+            <strong>Clínica</strong>
+            <span>30 dias grátis do plano Clínica Essencial. Você será o administrador.</span>
+          </button>
+          <button type="button" class="cadastro-tipo" role="radio" [class.ativo]="tipo === 'AUTONOMO'"
+            [attr.aria-checked]="tipo === 'AUTONOMO'" (click)="escolher('AUTONOMO')">
+            <i class="fa-solid fa-user-doctor"></i>
+            <strong>Veterinário autônomo</strong>
+            <span>Atende por conta própria. Começa no plano gratuito.</span>
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="nome" class="form-label">Seu nome *</label>
+          <input id="nome" class="formControl" formControlName="nome" autocomplete="name" maxlength="200" />
+        </div>
+
+        @if (tipo === 'CLINICA') {
+          <div class="field">
+            <label for="nomeClinica" class="form-label">Nome da clínica *</label>
+            <input id="nomeClinica" class="formControl" formControlName="nomeClinica" autocomplete="organization" maxlength="200" />
+          </div>
+          <div class="field">
+            <label for="cnpj" class="form-label">CNPJ *</label>
+            <input id="cnpj" class="formControl" formControlName="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18" />
+          </div>
+          <div class="field">
+            <label for="telefone" class="form-label">Telefone da clínica</label>
+            <input id="telefone" class="formControl" formControlName="telefone" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="15" />
+          </div>
+        } @else {
+          <div class="field">
+            <label for="cpf" class="form-label">CPF *</label>
+            <input id="cpf" class="formControl" formControlName="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" />
+          </div>
+          <div class="field">
+            <label for="crmv" class="form-label">CRMV *</label>
+            <input id="crmv" class="formControl" formControlName="crmv" placeholder="Ex.: PA-1234" maxlength="20" />
+          </div>
+          <div class="field">
+            <label for="telefoneVet" class="form-label">Telefone *</label>
+            <input id="telefoneVet" class="formControl" formControlName="telefone" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="15" />
+          </div>
+          <div class="field">
+            <label for="especialidade" class="form-label">Especialidade</label>
+            <input id="especialidade" class="formControl" formControlName="especialidade" placeholder="Clínica geral" maxlength="120" />
+          </div>
+        }
+
+        <button class="btn btn-primary w-100 btn-lg-login mt-2" type="submit" [disabled]="salvando()">
+          @if (salvando()) {
+            <span class="spinner-border spinner-border-sm me-1"></span> Criando a conta...
+          } @else {
+            Criar conta e entrar
+          }
+        </button>
+        <p class="cadastro-legal">
+          Ao criar a conta, você concorda com os <a routerLink="/termos" target="_blank">Termos de Uso</a> e a
+          <a routerLink="/privacidade" target="_blank">Política de Privacidade</a>.
+        </p>
+        <a class="btn btn-link w-100 mt-1" routerLink="/login" [replaceUrl]="true">Cancelar</a>
+      </form>
+    }
+  </div>
+</section>

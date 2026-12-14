@@ -10,7 +10,12 @@ export type SituacaoDespesa = 'ABERTA' | 'VENCIDA' | 'PAGA';
  * "Preço por item" (na internação: diária padrão e planos de internação, valores por dia).
  */
 export const TIPOS_PRECO: { valor: TipoPreco; rotulo: string; dicaItem: string; rotuloPadrao?: string; rotuloItem?: string; sufixo?: string }[] = [
-  { valor: 'CONSULTA', rotulo: 'Consulta', dicaItem: '' },
+  {
+    valor: 'CONSULTA',
+    rotulo: 'Consulta',
+    dicaItem: 'Tipo de consulta (ex.: Domiciliar, Emergência)',
+    rotuloItem: 'Tipo de consulta',
+  },
   { valor: 'RETORNO', rotulo: 'Retorno', dicaItem: '' },
   { valor: 'EXAME', rotulo: 'Exame', dicaItem: 'Tipo do exame (ex.: Hemograma)' },
   { valor: 'VACINA', rotulo: 'Vacina', dicaItem: 'Nome da vacina (ex.: V10)' },
@@ -34,6 +39,9 @@ export const FORMAS_PAGAMENTO: { valor: FormaPagamento; rotulo: string }[] = [
   { valor: 'OUTRO', rotulo: 'Outro' },
 ];
 
+/** Formas aceitas ao receber de um cliente (sem boleto; a despesa continua aceitando). */
+export const FORMAS_RECEBIMENTO = FORMAS_PAGAMENTO.filter((f) => f.valor !== 'BOLETO');
+
 export const ROTULO_STATUS_CONTA: Record<StatusConta, string> = {
   ABERTA: 'Em aberto', PARCIAL: 'Parcial', PAGA: 'Paga', CANCELADA: 'Cancelada',
 };
@@ -49,6 +57,15 @@ export interface Preco {
   tipoRotulo?: string;
   nome: string | null;
   valor: number;
+}
+
+/** Serviço do catálogo com o preço de venda, na tabela de preços. */
+export interface PrecoServico {
+  id: number;
+  nome: string;
+  categoria: string;
+  preco: number;
+  ativo: boolean;
 }
 
 /** Atendimento (ou internação com alta) ainda sem conta. */

@@ -13,6 +13,86 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 - Tela Financeiro › Notas fiscais (ADMIN e atendente): lista com filtros, detalhe com os erros da prefeitura, PDF e XML.
 - Configuração fiscal (só ADMIN): ambiente, padrão (Nacional ou da prefeitura), dados do prestador, tributação (regime, LC 116, códigos, ISS), texto padrão, emissão automática ao quitar a conta e envio do certificado A1 para a Focus NFe. Também aceita os tokens de uma conta própria da clínica na Focus.
 
+## [2.23.0] - 2026-12-14
+
+### Adicionado
+
+- Menu **Gerencial** (somente administrador do sistema):
+  - **Visão geral**: contas, cadastros, logins, pagamentos, gráfico dos últimos 6 meses e contas por plano;
+  - **Conexões**: situação do Google Cloud e do Asaas, com o botão "Testar conexões";
+  - **Acessos**: quem entrou, quando, de onde e as tentativas que falharam;
+  - **Cadastros**: contas com responsável, plano, uso e último acesso, e o botão **Conceder plano** (plano pago por alguns dias, sem cobrança);
+  - **Pagamentos**: cobranças das assinaturas, com o botão "Atualizar do Asaas".
+
+## [2.22.0] - 2026-12-14
+
+### Adicionado
+
+- Ficha do paciente: aba **Documentos** com termos padrão (autorização para internação, anestesia, procedimento cirúrgico, alta a pedido/evasão, eutanásia, destinação do corpo e transfusão) e os modelos da clínica. **Gerar** abre o documento já preenchido com os dados do paciente, do tutor e da clínica, para revisar, **imprimir sem salvar** ou **salvar** (fica em Anexos). Toda a equipe gera termos, inclusive a atendente. O veterinário e a data escolhidos no documento saem no PDF (no texto e na assinatura), mesmo se forem trocados depois. O ADMIN e o veterinário autônomo criam modelos e editam os existentes, com botões para inserir os dados automáticos; um termo padrão editado pode voltar ao texto original.
+- Internação: **Relatório de óbito**. Ao escolher **Óbito** em Alterar status, abre o formulário (veterinário, data e hora, causa, circunstâncias, reanimação, eutanásia, necropsia, destino do corpo, tutor comunicado e observações); ao salvar, a internação é encerrada por óbito. Na internação encerrada por óbito, o botão **Relatório de óbito** permite ver, corrigir e abrir o PDF.
+- Relatório de internamento (evolução): campos **Peso atual**, **Qual alimento** (ex.: Recovery, AIG, ração gastrointestinal), **Quantas vezes** na urina e nas fezes e **Vômito** (se Sim: conteúdo, quantas vezes e aspecto). Aparecem também no detalhe e no relatório da internação.
+- Consulta: botões **Receituário** (já vem com a prescrição digitada) e **Solicitação** (preenchida pelo veterinário), com o veterinário da consulta; os documentos feitos na consulta aparecem nela e em Anexos.
+- Receituário: opção **Comum** ou **Controlada** (controle especial, em duas vias). Na controlada aparecem a **sequência** (automática), o **MAPA** (já vem com o último usado) e o **ano**.
+- Histórico do pet: botão **Imprimir ficha**, que abre em PDF a ficha completa do paciente (dados do paciente e do tutor, atendimentos, internações, receituários e solicitações) com o timbre da clínica.
+- Ficha do paciente: bloco **Receituários e solicitações** (a solicitação serve para exames e outros procedimentos), feitos com ou sem atendimento, com PDF no timbre da clínica (logo, dados, tutor, paciente e assinatura do veterinário com CRMV). Eles ficam em **Anexos** no histórico do pet: o chip Anexos agora abre a lista de todos os anexos do paciente (arquivos dos atendimentos, receituários e solicitações), com editar e excluir nos documentos. É obrigatório escolher o veterinário que assina (no autônomo, é ele mesmo). A atendente vê e imprime; ADMIN e veterinário criam, editam e excluem.
+- Menu do usuário: **Logo da clínica** para o ADMIN da clínica (antes só o administrador do sistema trocava). A logo vai no topo do sistema e nos PDFs (orçamento, receituário e solicitação). O autônomo continua com "Minha foto".
+
+### Alterado
+
+- Faturamento: o modal **Receber** não oferece mais **Boleto** (as despesas continuam aceitando). Recebimentos antigos em boleto continuam aparecendo normalmente.
+- A sessão passa a encerrar após **15 minutos** sem atividade (antes, 5).
+- O orçamento em PDF usa o mesmo timbre do receituário e da solicitação (no autônomo: nome, CPF e CRMV do veterinário).
+
+### Corrigido
+
+- Editar consulta ou cirurgia já realizada volta a trazer o que foi preenchido (anamnese, exame físico, diagnóstico, tratamento, prescrição; tipo, descrição, anestesia e relato da cirurgia). Os dados vinham da API agrupados no atendimento e o formulário não os lia.
+- Escala da equipe: o limite de 4 horários por dia passa a contar só a pessoa escolhida (antes somava toda a equipe e travava no 4º card).
+- Meu plano: o botão **Já paguei** passa a conferir o pagamento no Asaas e muda o plano na hora, em vez de só recarregar a tela.
+- Meu plano: com pagamento aguardando, a tela confere sozinha no Asaas a cada 20 s (por até 15 min) e ao voltar para a aba, e avisa quando o plano muda.
+- Tela de entrada: o botão "Continuar com o Google" não aparecia na primeira carga com SSR (a hidratação descartava o botão desenhado); agora ele é desenhado de novo se sumir.
+
+## [2.21.1] - 2026-12-13
+
+### Corrigido
+
+- Telas de entrada, criação de conta, Privacidade e Termos ganham rolagem própria: em telas baixas ou com zoom, o fim do formulário (e do texto) ficava cortado sem barra de rolagem.
+
+## [2.21.0] - 2026-12-13
+
+### Adicionado
+
+- Páginas públicas de Política de Privacidade (`/privacidade`) e Termos de Uso (`/termos`), sem login, com links na tela de entrada e o aviso de concordância na criação de conta. São os links exigidos pelo Google para publicar o login com Google.
+- Tabela de preços: botão **Tipo de consulta** no cartão Consulta, para cadastrar tipos (ex.: Domiciliar, Emergência) com o preço de cada um. No agendamento da consulta, o campo "Tipo de consulta" aparece quando a clínica tem tipos cadastrados.
+- Tabela de preços: os serviços cadastrados aparecem num cartão "Serviços", com o preço do catálogo editável ali mesmo.
+
+### Alterado
+
+- A "Escala de veterinários" passa a se chamar **Escala da equipe** e aceita também os funcionários ativos, cada pessoa com a sua cor. O Dashboard e a Internação continuam olhando só os plantões de veterinários.
+- Espécies do pet: **Canino** e **Felino** no lugar de Cachorro e Gato (como na ficha de internação). Digitar "gato" ou "cachorro" ainda mostra as raças certas.
+
+## [2.20.1] - 2026-12-13
+
+Compatível com a API Vetlume 2.20.1.
+
+### Alterado
+- Sessão por inatividade: enquanto o sistema é usado, a sessão não vence mais (o token é renovado antes de expirar); depois de 5 minutos sem nenhuma atividade (em nenhuma aba aberta), ela é encerrada e todas as abas voltam para o login, com aviso. Antes a sessão acabava 60 minutos após o login, mesmo em uso.
+
+## [2.20.0] - 2026-12-13
+
+Compatível com a API Vetlume 2.20.0.
+
+### Adicionado
+- Botão "Continuar com o Google" na tela de login (aparece quando `googleClientId` está configurado). Quem já tem usuário com o mesmo e-mail entra direto.
+- Tela de cadastro para quem ainda não tem conta: escolhe entre clínica (nome e CNPJ; 30 dias de Clínica Essencial) e veterinário autônomo (CPF, CRMV e telefone; plano gratuito) e já entra no sistema.
+- Um login, várias clínicas: quem tem acesso a mais de uma clínica (ex.: veterinário autônomo que também trabalha numa clínica) troca de clínica pelo menu do usuário, em "Trocar de clínica". O sistema recarrega na clínica escolhida, que passa a abrir nos próximos logins; cada aba pode ficar numa clínica.
+- Veterinários: botão "Acesso ao Vetlume" (ícone da chave, ADMIN) mostra se o veterinário já tem conta e libera, suspende ou retira o acesso dele a esta clínica, sem criar conta nova. Passando dos usuários do plano, pede a confirmação da cobrança extra.
+- Usuários (Configurações): seção "Outras clínicas" no cadastro para dar acesso a outras clínicas com o perfil de cada uma, suspender ou retirar; a lista mostra quantas outras clínicas o usuário tem.
+- Escala de veterinários: os plantões já cadastrados podem ser editados (início e fim) e excluídos (ADMIN) no painel do dia, em cards. Dia com 4 horários também abre, só para editar.
+- Cada pessoa da escala tem a sua cor nos plantões do calendário e no painel do dia, com legenda de quem tem plantão no mês.
+
+### Corrigido
+- Cadastro do pet: o campo Raça mostra as opções da espécie assim que ela é escolhida (antes a lista abria vazia no primeiro clique). Sem espécie, mostra todas as raças.
+
 ## [2.19.0] - 2026-12-11
 
 Compatível com a API Vetlume 2.19.0.

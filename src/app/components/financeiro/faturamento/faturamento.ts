@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
-  AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, FORMAS_PAGAMENTO, FinanceiroService, FormaPagamento,
+  AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, FORMAS_RECEBIMENTO, FinanceiroService, FormaPagamento,
   ItemConta, PreviaNotaFiscal, ROTULO_STATUS_CONTA, StatusConta, dataBR, hojeISO, reais, somarDias,
 } from '@features/financeiro';
 import { UserProfileService } from '@infrastructure/storage';
@@ -67,7 +67,7 @@ export class FinanceiroFaturamento implements OnInit {
 
   /** ADMIN da clínica e autônomo; o atendente só recebe. */
   readonly gestor = inject(UserProfileService).possuiPerfil(['ADMIN', 'ADMIN_SISTEMA']);
-  readonly formas = FORMAS_PAGAMENTO;
+  readonly formas = FORMAS_RECEBIMENTO;
   readonly reais = reais;
   readonly dataBR = dataBR;
   readonly rotuloStatusAtendimento = rotuloStatus;

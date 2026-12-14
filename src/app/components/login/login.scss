@@ -1,10 +1,16 @@
 .login-shell {
   width: 100vw;
-  min-height: 100dvh;
+  /* html/body não rolam (as telas internas têm rolagem própria): a tela de entrada rola sozinha,
+     senão o fim do formulário some em telas baixas ou com zoom. */
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: center;
+  /* "safe": se o conteúdo for maior que a tela, começa do topo em vez de cortar em cima */
+  align-items: center; /* navegadores antigos */
+  align-items: safe center;
   justify-items: center;
   background:
     radial-gradient(circle at 15% 20%, rgba(15, 118, 110, 0.18), transparent 40%),
@@ -78,6 +84,36 @@
   font-size: 1rem;
 }
 
+.login-separador {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+  color: #6c757d;
+  font-size: 0.85rem;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid #e5e7eb;
+  }
+}
+
+/* O Google desenha o botão aqui dentro (iframe) */
+.login-google {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.login-google-dica {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
 @media (max-width: 900px) {
   .login-shell {
     grid-template-columns: 1fr;
@@ -92,5 +128,18 @@
 @media (max-width: 480px) {
   .login-card {
     padding: 2rem 1.5rem;
+  }
+}
+
+.login-legal {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+  font-size: 0.8rem;
+  color: #6c757d;
+
+  a {
+    color: inherit;
   }
 }

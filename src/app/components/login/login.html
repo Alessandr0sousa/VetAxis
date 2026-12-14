@@ -55,10 +55,22 @@
       </button>
     </form>
 
+    @if (google.habilitado) {
+      <div class="login-separador" aria-hidden="true"><span>ou</span></div>
+      <div #botaoGoogle class="login-google"></div>
+      <p class="login-google-dica">Ainda não tem conta? Continue com o Google para criar a sua.</p>
+    }
+
     @if (instalacao.disponivel()) {
       <button type="button" class="btn btn-link w-100 mt-2 btn-instalar-login" (click)="instalacao.instalar()">
         <i class="fa-solid fa-mobile-screen-button me-1"></i> Instalar o Vetlume no aparelho
       </button>
     }
+
+    <p class="login-legal">
+      <a routerLink="/privacidade">Privacidade</a>
+      <span aria-hidden="true">·</span>
+      <a routerLink="/termos">Termos de Uso</a>
+    </p>
   </div>
 </section>

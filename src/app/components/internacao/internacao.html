@@ -57,6 +57,7 @@
 				(abrirStatus)="abrirModalStatus()"
 				(remover)="removerInternacao($event)"
 				(abrirRelatorio)="abrirRelatorio()"
+				(abrirObito)="abrirModalObito()"
 			></app-internacao-detail>
 		</section>
 	</div>
@@ -104,3 +105,11 @@
 	(fechar)="fecharModalAlta()"
 	(salvar)="salvarAlta()"
 ></app-internacao-modal-alta>
+
+<app-internacao-modal-obito
+	[aberto]="modalObito()"
+	[internacao]="selected()"
+	[veterinarios]="veterinarios()"
+	(fechar)="modalObito.set(false)"
+	(salvo)="obitoSalvo($event)"
+></app-internacao-modal-obito>

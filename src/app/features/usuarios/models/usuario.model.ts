@@ -22,6 +22,16 @@ export interface Usuario {
   autonomo?: boolean;
   /** Dados profissionais do autônomo (null se ainda não preenchidos). */
   veterinario?: DadosProfissionais | null;
+  /** Outras clínicas em que o usuário também entra (além da principal, clinicaId). */
+  acessos?: AcessoClinicaUsuario[];
+}
+
+/** Acesso adicional do usuário a outra clínica, com o perfil e a situação daquela clínica. */
+export interface AcessoClinicaUsuario {
+  clinicaId: number;
+  clinicaNome: string;
+  role: RoleUsuario;
+  ativo: boolean;
 }
 
 /** Dados profissionais do veterinário autônomo. */

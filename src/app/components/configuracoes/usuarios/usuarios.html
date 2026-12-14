@@ -152,6 +152,60 @@
               </div>
             </section>
           }
+
+          @if (editando(); as u) {
+            <section class="painel-card mt-3">
+              <header>
+                <h5>Outras clínicas</h5>
+                <small>Com o mesmo login, o usuário também entra nestas clínicas e troca de clínica pelo menu do usuário.</small>
+              </header>
+              @if (u.acessos?.length) {
+                <ul class="acessos-lista">
+                  @for (a of u.acessos; track a.clinicaId) {
+                    <li>
+                      <span class="acesso-nome">{{ a.clinicaNome }}</span>
+                      <select
+                        class="form-select form-select-sm acesso-perfil"
+                        [value]="a.role"
+                        [disabled]="salvandoAcesso()"
+                        (change)="alterarPerfilAcesso(a, $any($event.target).value)"
+                        aria-label="Perfil nesta clínica"
+                      >
+                        @for (r of perfisAcesso; track r.valor) {
+                          <option [value]="r.valor">{{ r.label }}</option>
+                        }
+                      </select>
+                      <span class="status-chip" [class]="a.ativo ? 'status-confirmado' : 'status-cancelado'">{{ a.ativo ? 'Ativo' : 'Suspenso' }}</span>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="salvandoAcesso()" (click)="alternarAcesso(a)">
+                        {{ a.ativo ? 'Suspender' : 'Reativar' }}
+                      </button>
+                      <button type="button" class="btn-quadrado perigo" title="Retirar acesso" aria-label="Retirar acesso" [disabled]="salvandoAcesso()" (click)="removerAcesso(a)">
+                        <i class="fa-regular fa-trash-can"></i>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="text-muted small">Só entra na clínica principal.</p>
+              }
+              <div class="acesso-novo">
+                <select class="form-select" [value]="novoAcessoClinica() ?? ''" (change)="onNovoAcessoClinica($any($event.target).value)" aria-label="Clínica">
+                  <option value="">Dar acesso a outra clínica...</option>
+                  @for (c of clinicasParaAcesso(); track c.id) {
+                    <option [value]="c.id">{{ c.nome }}</option>
+                  }
+                </select>
+                <select class="form-select" [value]="novoAcessoRole()" (change)="onNovoAcessoRole($any($event.target).value)" aria-label="Perfil">
+                  @for (r of perfisAcesso; track r.valor) {
+                    <option [value]="r.valor">{{ r.label }}</option>
+                  }
+                </select>
+                <button type="button" class="btn btn-outline-primary text-nowrap" [disabled]="salvandoAcesso() || !novoAcessoClinica()" (click)="adicionarAcesso()">
+                  <i class="fa-solid fa-plus me-1"></i> Dar acesso
+                </button>
+              </div>
+            </section>
+          }
         </div>
 
         <footer class="painel-rodape">
@@ -271,6 +325,9 @@
                           }
                         } @else {
                           {{ u.clinicaNome || '—' }}
+                        }
+                        @if (u.acessos?.length) {
+                          <div class="sub" [title]="'Também entra em: ' + nomesAcessos(u)">+ {{ u.acessos!.length }} {{ u.acessos!.length === 1 ? 'clínica' : 'clínicas' }}</div>
                         }
                       </td>
                       <td><span class="role-badge" [class]="'role-' + u.role.toLowerCase()">{{ roleLabel(u.role) }}</span></td>
