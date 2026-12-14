@@ -103,7 +103,7 @@
             <div class="col-12">
               <label for="doc-texto" class="form-label">{{ r.tipo === 'RECEITUARIO' ? 'Prescrição *' : r.tipo === 'TERMO' ? 'Texto *' : 'Solicitação *' }}</label>
               @if (r.tipo === 'TERMO' && !r.id) {
-                <p class="form-text mt-0 mb-1">Já preenchido com os dados do paciente e do tutor. Revise e complete as linhas em branco, se precisar.</p>
+                <p class="form-text mt-0 mb-1">Já preenchido com os dados do paciente e do tutor. <code>{{ '{{' }}veterinario{{ '}}' }}</code>, <code>{{ '{{' }}crmv{{ '}}' }}</code> e a data saem no PDF com o veterinário e a data escolhidos acima.</p>
               }
               <textarea id="doc-texto" class="formControl" [rows]="r.tipo === 'TERMO' ? 18 : 12" maxlength="30000"
                 [placeholder]="r.tipo === 'RECEITUARIO' ? exemploReceita : exemploSolicitacao"
