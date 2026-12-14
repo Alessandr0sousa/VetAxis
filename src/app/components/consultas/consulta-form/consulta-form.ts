@@ -174,14 +174,18 @@ export class ConsultaForm extends BaseForm<ConsultaModel> {
         // NÃO passar anexos aqui - deixar AnexosUpload gerenciar via API
       });
 
-      if (this.agendamento.anamnese) {
+      // A API devolve os dados clínicos aninhados em "consulta"; os campos planos têm prioridade.
+      const ag = this.agendamento as unknown as Record<string, unknown> & { consulta?: Record<string, unknown> | null };
+      const consulta = ag.consulta ?? {};
+      const valor = (campo: string) => ag[campo] || consulta[campo] || '';
+      if (valor('anamnese') || valor('exameFisico') || valor('tratamento') || valor('prescricao') || valor('diagnostico')) {
         this.form.get('consulta')?.patchValue({
-          anamnese: this.agendamento.anamnese,
-          exameFisico: this.agendamento.exameFisico,
-          tratamento: this.agendamento.tratamento,
-          prescricao: this.agendamento.prescricao,
-          diagnostico: this.agendamento.diagnostico,
-          internamento: this.agendamento.internamento,
+          anamnese: valor('anamnese'),
+          exameFisico: valor('exameFisico'),
+          tratamento: valor('tratamento'),
+          prescricao: valor('prescricao'),
+          diagnostico: valor('diagnostico'),
+          internamento: Boolean(ag['internamento'] ?? consulta['internamento'] ?? false),
           status: this.agendamento.status,
         });
       }

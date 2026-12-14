@@ -15,6 +15,7 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ### Corrigido
 
+- Editar consulta ou cirurgia já realizada volta a trazer o que foi preenchido (anamnese, exame físico, diagnóstico, tratamento, prescrição; tipo, descrição, anestesia e relato da cirurgia). Os dados vinham da API agrupados no atendimento e o formulário não os lia.
 - Escala da equipe: o limite de 4 horários por dia passa a contar só a pessoa escolhida (antes somava toda a equipe e travava no 4º card).
 
 - Histórico do pet: botão **Imprimir ficha**, que abre em PDF a ficha completa do paciente (dados do paciente e do tutor, atendimentos, internações, receituários e solicitações) com o timbre da clínica.
