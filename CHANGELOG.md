@@ -8,6 +8,9 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Alterado
+- Ícone temporário de Natal: o cachorro do ícone do Vetlume ganhou um gorro vermelho de Papai Noel (favicon, ícone da barra, ícone do app e do iPhone). Para voltar ao normal, reverter este commit.
+
 ## [2.23.0] - 2026-12-14
 
 ### Adicionado
