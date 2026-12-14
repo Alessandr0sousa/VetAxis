@@ -8,6 +8,8 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.23.0] - 2026-12-14
+
 ### Adicionado
 
 - Menu **Gerencial** (somente administrador do sistema):
