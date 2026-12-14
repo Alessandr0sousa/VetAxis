@@ -13,6 +13,10 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 - Consulta: botões **Receituário** (já vem com a prescrição digitada) e **Solicitação** (preenchida pelo veterinário), com o veterinário da consulta; os documentos feitos na consulta aparecem nela e em Anexos.
 - Receituário: opção **Comum** ou **Controlada** (controle especial, em duas vias).
 
+### Alterado
+
+- Faturamento: o modal **Receber** não oferece mais **Boleto** (as despesas continuam aceitando). Recebimentos antigos em boleto continuam aparecendo normalmente.
+
 ### Corrigido
 
 - Editar consulta ou cirurgia já realizada volta a trazer o que foi preenchido (anamnese, exame físico, diagnóstico, tratamento, prescrição; tipo, descrição, anestesia e relato da cirurgia). Os dados vinham da API agrupados no atendimento e o formulário não os lia.
