@@ -31,6 +31,7 @@ import { InternacaoModalAdmissao } from './internacao-modal-admissao/internacao-
 import { InternacaoModalEvolucao } from './internacao-modal-evolucao/internacao-modal-evolucao';
 import { InternacaoModalStatus } from './internacao-modal-status/internacao-modal-status';
 import { InternacaoModalAlta } from './internacao-modal-alta/internacao-modal-alta';
+import { InternacaoModalObito } from './internacao-modal-obito/internacao-modal-obito';
 import { InternacaoRelatorio } from './internacao-relatorio/internacao-relatorio';
 import { getStatusClass, getStatusLabel, veterinarioDePlantao } from './internacao-ui.utils';
 import { InternacaoFacade } from './internacao.facade';
@@ -54,6 +55,7 @@ import {
     InternacaoModalEvolucao,
     InternacaoModalStatus,
     InternacaoModalAlta,
+    InternacaoModalObito,
     InternacaoRelatorio,
     RouterLink,
   ],
@@ -494,6 +496,12 @@ export class Internacao {
     }
 
     const value = this.statusForm.getRawValue();
+    // Óbito não muda só o status: abre o relatório de óbito, que encerra a internação ao salvar
+    if (value.novoStatus === 'OBITO') {
+      this.modalAlterarStatus.set(false);
+      this.abrirModalObito();
+      return;
+    }
     const payload: InternacaoStatusRequestDTO = {
       novoStatus: value.novoStatus!,
       justificativa: value.justificativa || undefined,
@@ -510,6 +518,19 @@ export class Internacao {
         this.alertService.error(error?.error?.message || 'Erro ao alterar status');
       },
     });
+  }
+
+  /** Relatório de óbito (registrar ou, na internação já encerrada por óbito, ver/corrigir/imprimir). */
+  readonly modalObito = signal(false);
+
+  abrirModalObito(): void {
+    if (this.selected()) this.modalObito.set(true);
+  }
+
+  obitoSalvo(res: InternacaoResponseDTO): void {
+    this.modalObito.set(false);
+    this.selected.set(res);
+    this.carregarInternacoes(this.listPage());
   }
 
   abrirModalAlta(): void {

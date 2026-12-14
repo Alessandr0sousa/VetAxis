@@ -16,3 +16,4 @@ export { InternacaoModalAdmissao } from './internacao-modal-admissao/internacao-
 export { InternacaoModalEvolucao } from './internacao-modal-evolucao/internacao-modal-evolucao';
 export { InternacaoModalStatus } from './internacao-modal-status/internacao-modal-status';
 export { InternacaoModalAlta } from './internacao-modal-alta/internacao-modal-alta';
+export { InternacaoModalObito } from './internacao-modal-obito/internacao-modal-obito';

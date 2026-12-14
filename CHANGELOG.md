@@ -10,6 +10,7 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ### Adicionado
 
+- Internação: **Relatório de óbito**. Ao escolher **Óbito** em Alterar status, abre o formulário (veterinário, data e hora, causa, circunstâncias, reanimação, eutanásia, necropsia, destino do corpo, tutor comunicado e observações); ao salvar, a internação é encerrada por óbito. Na internação encerrada por óbito, o botão **Relatório de óbito** permite ver, corrigir e abrir o PDF.
 - Relatório de internamento (evolução): campos **Peso atual**, **Qual alimento** (ex.: Recovery, AIG, ração gastrointestinal), **Quantas vezes** na urina e nas fezes e **Vômito** (se Sim: conteúdo, quantas vezes e aspecto). Aparecem também no detalhe e no relatório da internação.
 - Consulta: botões **Receituário** (já vem com a prescrição digitada) e **Solicitação** (preenchida pelo veterinário), com o veterinário da consulta; os documentos feitos na consulta aparecem nela e em Anexos.
 - Receituário: opção **Comum** ou **Controlada** (controle especial, em duas vias). Na controlada aparecem a **sequência** (automática), o **MAPA** (já vem com o último usado) e o **ano**.
