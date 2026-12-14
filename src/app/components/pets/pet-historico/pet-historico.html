@@ -24,7 +24,7 @@
     </div>
   } @else if (historico(); as h) {
     <app-pet-resumo [pet]="h.pet" titulo="Histórico" [linkHistorico]="false"></app-pet-resumo>
-    <app-pet-documentos [petId]="petDaFicha()"></app-pet-documentos>
+    <app-pet-documentos [petId]="petDaFicha()" (alterados)="documentos.set($event)"></app-pet-documentos>
 
     <div class="historico-resumo">
       @for (tipo of listaTipos; track tipo) {
@@ -40,10 +40,34 @@
           <strong>{{ total(tipo) }}</strong> {{ tipos[tipo].rotulo }}
         </button>
       }
-      <span class="resumo-chip estatico"><i class="fa-solid fa-paperclip"></i> <strong>{{ h.resumo['ANEXOS'] ?? 0 }}</strong> Anexos</span>
+      <button
+        type="button"
+        class="resumo-chip tipo-anexos"
+        [class.ativo]="verAnexos()"
+        [disabled]="anexos().length === 0"
+        (click)="alternarAnexos()"
+        [title]="verAnexos() ? 'Mostrar tudo' : 'Mostrar só os anexos (inclui receituários e solicitações)'"
+      >
+        <i class="fa-solid fa-paperclip"></i> <strong>{{ anexos().length }}</strong> Anexos
+      </button>
     </div>
 
-    @if (visiveis().length === 0) {
+    @if (verAnexos()) {
+      <ul class="anexos-lista card">
+        @for (a of anexos(); track a.chave) {
+          <li>
+            <button type="button" class="anexo-item" (click)="abrirItem(a)" [title]="'Abrir ' + a.nome">
+              <i [class]="a.icone"></i>
+              <span class="anexo-texto">
+                <strong>{{ a.nome }}</strong>
+                <small>{{ a.data || 'Sem data' }} · {{ a.origem }}</small>
+              </span>
+              <i class="fa-solid fa-arrow-up-right-from-square anexo-abrir"></i>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else if (visiveis().length === 0) {
       <div class="empty-state">
         <i class="fa-regular fa-folder-open"></i>
         <span>Nenhum registro para este pet{{ filtro() ? ' neste filtro' : '' }}.</span>

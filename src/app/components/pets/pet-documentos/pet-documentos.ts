@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DocumentoPet, DocumentoPetService, TipoDocumentoPet } from '@features/pets';
 import { VeterinarioService } from '@features/veterinarios';
@@ -31,6 +31,8 @@ const TITULOS_SOLICITACAO = ['Exames laboratoriais', 'Exames de imagem', 'Cirurg
 })
 export class PetDocumentos {
   readonly petId = input.required<number>();
+  /** Lista atualizada (a ficha mostra os documentos também em Anexos). */
+  readonly alterados = output<DocumentoPet[]>();
 
   private readonly service = inject(DocumentoPetService);
   private readonly veterinarioService = inject(VeterinarioService);
@@ -53,6 +55,7 @@ export class PetDocumentos {
 
   constructor() {
     effect(() => this.carregar(this.petId()));
+    effect(() => this.alterados.emit(this.documentos()));
   }
 
   carregar(petId = this.petId()): void {

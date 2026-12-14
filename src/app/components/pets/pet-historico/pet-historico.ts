@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, si
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { AgendamentoCompleto } from '@core/models';
 import { AnexoService } from '@features/agendamentos';
-import { InternacaoHistorico, PetHistorico, PetService } from '@features/pets';
+import { DocumentoPet, DocumentoPetService, InternacaoHistorico, PetHistorico, PetService } from '@features/pets';
 import { AlertService } from '@shared/services';
 import { classeStatus, rotuloStatus } from '@shared/utils';
 import { PetResumo } from '../../shared/pet-resumo/pet-resumo';
@@ -89,6 +89,24 @@ function dataHoraBR(iso?: string | null): string {
   return `${d}/${m}/${a}${hora ? ' ' + hora.slice(0, 5) : ''}`;
 }
 
+/** Item da lista de anexos: arquivo de um atendimento ou receituário/solicitação em PDF. */
+interface ItemAnexo {
+  chave: string;
+  nome: string;
+  origem: string;
+  data: string;
+  ordem: string;
+  icone: string;
+  anexo?: { id: number; nome: string };
+  documento?: DocumentoPet;
+}
+
+/** dd/MM/yyyy → yyyy-MM-dd (para ordenar). */
+function ordemDeData(data: string): string {
+  const [d, m, a] = data.split(' ')[0].split('/');
+  return a ? `${a}-${m}-${d}` : '';
+}
+
 /** Histórico do pet: tudo o que foi registrado para ele, em linha do tempo. */
 @Component({
   selector: 'app-pet-historico',
@@ -114,12 +132,17 @@ export class PetHistoricoPage implements OnInit {
 
   private readonly petService = inject(PetService);
   private readonly anexoService = inject(AnexoService);
+  private readonly documentoService = inject(DocumentoPetService);
   private readonly alert = inject(AlertService);
 
   readonly historico = signal<PetHistorico | null>(null);
   readonly carregando = signal(true);
   readonly erro = signal(false);
   readonly filtro = signal<Tipo | null>(null);
+  /** Mostrando a lista de anexos (no lugar da linha do tempo). */
+  readonly verAnexos = signal(false);
+  /** Receituários e solicitações (vêm do bloco de documentos). */
+  readonly documentos = signal<DocumentoPet[]>([]);
   readonly tipos = TIPOS;
   readonly listaTipos = Object.keys(TIPOS) as Tipo[];
   readonly classeStatus = classeStatus;
@@ -130,6 +153,31 @@ export class PetHistoricoPage implements OnInit {
     if (!h) return [];
     return [...h.agendamentos.map((a) => this.deAgendamento(a)), ...h.internacoes.map((i) => this.deInternacao(i))]
       .sort((a, b) => b.ordem.localeCompare(a.ordem));
+  });
+
+  /** Anexos dos atendimentos + receituários e solicitações, do mais recente ao mais antigo. */
+  readonly anexos = computed<ItemAnexo[]>(() => {
+    const dosEventos = this.eventos().flatMap((e) =>
+      e.anexos.map((a) => ({
+        chave: `an-${a.id}`,
+        nome: a.nome,
+        origem: e.titulo,
+        data: e.data,
+        ordem: e.ordem,
+        icone: a.tipo?.includes('pdf') ? 'fa-regular fa-file-pdf' : 'fa-solid fa-paperclip',
+        anexo: a,
+      })),
+    );
+    const documentos = this.documentos().map((d) => ({
+      chave: `doc-${d.id}`,
+      nome: d.titulo ? `${d.tipoRotulo} · ${d.titulo}` : d.tipoRotulo,
+      origem: d.veterinarioNome ? `Ficha do paciente · ${d.veterinarioNome}` : 'Ficha do paciente',
+      data: d.data,
+      ordem: `${ordemDeData(d.data)}T99`,
+      icone: d.tipo === 'RECEITUARIO' ? 'fa-solid fa-file-prescription' : 'fa-solid fa-clipboard-list',
+      documento: d,
+    }));
+    return [...dosEventos, ...documentos].sort((a, b) => b.ordem.localeCompare(a.ordem));
   });
 
   readonly visiveis = computed(() => {
@@ -157,7 +205,35 @@ export class PetHistoricoPage implements OnInit {
   }
 
   alternarFiltro(tipo: Tipo): void {
+    this.verAnexos.set(false);
     this.filtro.update((atual) => (atual === tipo ? null : tipo));
+  }
+
+  alternarAnexos(): void {
+    this.filtro.set(null);
+    this.verAnexos.update((v) => !v);
+  }
+
+  abrirItem(item: ItemAnexo): void {
+    if (item.anexo) this.abrirAnexo(item.anexo);
+    else if (item.documento) this.abrirDocumento(item.documento);
+  }
+
+  /** PDF do receituário/solicitação numa nova aba (aberta antes, para o navegador não bloquear). */
+  abrirDocumento(d: DocumentoPet): void {
+    const janela = window.open('', '_blank');
+    this.documentoService.pdf(d.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        if (janela) janela.location.href = url;
+        else window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: () => {
+        janela?.close();
+        this.alert.error('Não foi possível gerar o PDF.');
+      },
+    });
   }
 
   total(tipo: Tipo): number {

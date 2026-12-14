@@ -10,7 +10,7 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ### Adicionado
 
-- Ficha do paciente: bloco **Receituários e solicitações** (a solicitação serve para exames e outros procedimentos), feitos com ou sem atendimento, com PDF no timbre da clínica (logo, dados, tutor, paciente e assinatura do veterinário com CRMV). A atendente vê e imprime; ADMIN e veterinário criam, editam e excluem.
+- Ficha do paciente: bloco **Receituários e solicitações** (a solicitação serve para exames e outros procedimentos), feitos com ou sem atendimento, com PDF no timbre da clínica (logo, dados, tutor, paciente e assinatura do veterinário com CRMV). Eles também aparecem em **Anexos** no histórico do pet: o chip Anexos agora abre a lista de todos os anexos do paciente (arquivos dos atendimentos, receituários e solicitações). A atendente vê e imprime; ADMIN e veterinário criam, editam e excluem.
 - Menu do usuário: **Logo da clínica** para o ADMIN da clínica (antes só o administrador do sistema trocava). A logo vai no topo do sistema e nos PDFs (orçamento, receituário e solicitação). O autônomo continua com "Minha foto".
 
 ### Alterado
