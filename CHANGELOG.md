@@ -8,6 +8,8 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.23.1] - 2026-12-14
+
 ### Alterado
 - Ícone temporário de Natal: o cachorro do ícone do Vetlume ganhou um gorro vermelho de Papai Noel (favicon, ícone da barra, ícone do app e do iPhone) e no logo da tela de login. Para voltar ao normal, reverter este commit.
 - Área gerencial: contas que pagam o plano pelo Asaas e estão em dia mostram "Assinante" no lugar de **Conceder plano**, e a API recusa conceder plano a elas. Freemium, plano vencido e plano concedido continuam podendo receber.
