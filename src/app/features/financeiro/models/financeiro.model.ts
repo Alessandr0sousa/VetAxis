@@ -39,6 +39,9 @@ export const FORMAS_PAGAMENTO: { valor: FormaPagamento; rotulo: string }[] = [
   { valor: 'OUTRO', rotulo: 'Outro' },
 ];
 
+/** Formas aceitas ao receber de um cliente (sem boleto; a despesa continua aceitando). */
+export const FORMAS_RECEBIMENTO = FORMAS_PAGAMENTO.filter((f) => f.valor !== 'BOLETO');
+
 export const ROTULO_STATUS_CONTA: Record<StatusConta, string> = {
   ABERTA: 'Em aberto', PARCIAL: 'Parcial', PAGA: 'Paga', CANCELADA: 'Cancelada',
 };

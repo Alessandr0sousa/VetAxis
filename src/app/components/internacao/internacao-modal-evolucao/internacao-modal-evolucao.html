@@ -94,6 +94,17 @@
                     <div class="field-error">Informe a forma.</div>
                   }
                 </div>
+                <div class="col-md-8 form-field">
+                  <label class="form-label" for="ev-alimento">Qual alimento</label>
+                  <input id="ev-alimento" class="formControl" list="dl-alimento" maxlength="255" placeholder="Ex.: Recovery, AIG, ração gastrointestinal" formControlName="alimento" />
+                  <datalist id="dl-alimento">
+                    @for (a of alimentosSugeridos; track a) { <option [value]="a"></option> }
+                  </datalist>
+                </div>
+                <div class="col-md-4 form-field">
+                  <label class="form-label" for="ev-peso">Peso atual (kg)</label>
+                  <input id="ev-peso" type="number" min="0" step="0.001" class="formControl" formControlName="pesoAtual" />
+                </div>
                 <div class="col-md-6 form-field">
                   <span class="form-label">Estado geral *</span>
                   <div class="radios" role="radiogroup" aria-label="Estado geral">
@@ -231,6 +242,10 @@
                       </datalist>
                       @if (foraDaLista('aspectoUrina')) { <div class="field-error">Escolha uma opção da lista.</div> }
                     </div>
+                    <div class="form-field">
+                      <label class="form-label" for="ev-urina-vezes">Quantas vezes</label>
+                      <input id="ev-urina-vezes" type="number" min="0" step="1" class="formControl" formControlName="urinaVezes" />
+                    </div>
                   }
                 </div>
 
@@ -255,6 +270,38 @@
                         @for (o of ficha.aspectoFezes; track o.valor) { <option [value]="o.rotulo"></option> }
                       </datalist>
                       @if (foraDaLista('aspectoFezes')) { <div class="field-error">Escolha uma opção da lista.</div> }
+                    </div>
+                    <div class="form-field">
+                      <label class="form-label" for="ev-fezes-vezes">Quantas vezes</label>
+                      <input id="ev-fezes-vezes" type="number" min="0" step="1" class="formControl" formControlName="fezesVezes" />
+                    </div>
+                  }
+                </div>
+
+                <div class="eliminacao">
+                  <div class="form-field">
+                    <span class="form-label">Vômito</span>
+                    <div class="radios" role="radiogroup" aria-label="Vômito">
+                      @for (o of ficha.simNao; track o.valor) {
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" type="radio" [id]="'vom-' + o.valor" formControlName="vomito" [value]="o.valor" />
+                          <label class="form-check-label" [for]="'vom-' + o.valor">{{ o.rotulo }}</label>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                  @if (valor('vomito') === 'SIM') {
+                    <div class="form-field">
+                      <label class="form-label" for="ev-vom-conteudo">Conteúdo</label>
+                      <input id="ev-vom-conteudo" class="formControl" maxlength="255" placeholder="Ex.: alimentar, bile, espuma" formControlName="vomitoConteudo" />
+                    </div>
+                    <div class="form-field">
+                      <label class="form-label" for="ev-vom-vezes">Quantas vezes</label>
+                      <input id="ev-vom-vezes" type="number" min="0" step="1" class="formControl" formControlName="vomitoVezes" />
+                    </div>
+                    <div class="form-field">
+                      <label class="form-label" for="ev-vom-aspecto">Aspecto</label>
+                      <input id="ev-vom-aspecto" class="formControl" maxlength="255" placeholder="Ex.: amarelado, com sangue" formControlName="vomitoAspecto" />
                     </div>
                   }
                 </div>

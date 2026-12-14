@@ -16,6 +16,7 @@ import { ViaCepService } from '@shared/services';
 import { BaseForm } from '../../shared/base-form/base-form';
 import { Pet } from './../../models/pet';
 import { AnexosUpload } from '../../shared/anexos-upload/anexos-upload';
+import { PetDocumentos } from '../../pets/pet-documentos/pet-documentos';
 
 /** Linha do bloco "Medicamentos usados" (quantidade total usada na consulta). */
 interface LinhaMedicamento {
@@ -27,7 +28,7 @@ interface LinhaMedicamento {
 @Component({
   selector: 'app-consulta-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, AnexosUpload],
+  imports: [CommonModule, ReactiveFormsModule, AnexosUpload, PetDocumentos],
   templateUrl: './consulta-form.html',
   styleUrls: ['./consulta-form.scss'],
 })
@@ -41,6 +42,20 @@ export class ConsultaForm extends BaseForm<ConsultaModel> {
   }));
 
   pets: Pet[] = [];
+
+  /** Pet e veterinário da consulta, para o receituário e a solicitação. */
+  get petDaConsulta(): number | null {
+    const a = this.agendamento as unknown as { pet?: { id?: number }; petId?: number } | undefined;
+    return a?.pet?.id ?? a?.petId ?? null;
+  }
+
+  /** O receituário da consulta abre com o que está no campo Prescrição. */
+  readonly lerPrescricao = (): string => this.form.get('consulta.prescricao')?.value ?? '';
+
+  get veterinarioDaConsulta(): number | null {
+    const a = this.agendamento as unknown as { veterinario?: { id?: number }; veterinarioId?: number } | undefined;
+    return a?.veterinario?.id ?? a?.veterinarioId ?? null;
+  }
 
   private readonly estoqueService = inject(EstoqueService);
   private readonly alerta = inject(AlertService);
@@ -162,14 +177,18 @@ export class ConsultaForm extends BaseForm<ConsultaModel> {
         // NÃO passar anexos aqui - deixar AnexosUpload gerenciar via API
       });
 
-      if (this.agendamento.anamnese) {
+      // A API devolve os dados clínicos aninhados em "consulta"; os campos planos têm prioridade.
+      const ag = this.agendamento as unknown as Record<string, unknown> & { consulta?: Record<string, unknown> | null };
+      const consulta = ag.consulta ?? {};
+      const valor = (campo: string) => ag[campo] || consulta[campo] || '';
+      if (valor('anamnese') || valor('exameFisico') || valor('tratamento') || valor('prescricao') || valor('diagnostico')) {
         this.form.get('consulta')?.patchValue({
-          anamnese: this.agendamento.anamnese,
-          exameFisico: this.agendamento.exameFisico,
-          tratamento: this.agendamento.tratamento,
-          prescricao: this.agendamento.prescricao,
-          diagnostico: this.agendamento.diagnostico,
-          internamento: this.agendamento.internamento,
+          anamnese: valor('anamnese'),
+          exameFisico: valor('exameFisico'),
+          tratamento: valor('tratamento'),
+          prescricao: valor('prescricao'),
+          diagnostico: valor('diagnostico'),
+          internamento: Boolean(ag['internamento'] ?? consulta['internamento'] ?? false),
           status: this.agendamento.status,
         });
       }

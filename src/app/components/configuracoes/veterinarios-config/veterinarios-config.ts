@@ -335,8 +335,14 @@ export class VeterinariosConfig implements OnInit {
     return `${primeiroNome} ${iniciaisSobrenomes}`;
   }
 
+  /** Horários já cadastrados da pessoa selecionada no dia (o limite de 4 é por pessoa). */
+  private horariosDaPessoaNoDia(diaNumero: number): number {
+    const chave = this.pessoaSelecionada()?.chave;
+    return chave ? this.getEscalasDoDia(diaNumero).filter((e) => chaveDoItem(e) === chave).length : 0;
+  }
+
   getTotalHorariosDia(diaNumero: number): number {
-    const escalasExistentes = this.getEscalasDoDia(diaNumero).length;
+    const escalasExistentes = this.horariosDaPessoaNoDia(diaNumero);
     const diaControl = this.diasForm.controls.find(
       (control) => control.get('dia')?.value === diaNumero,
     );
@@ -409,8 +415,8 @@ export class VeterinariosConfig implements OnInit {
       return;
     }
 
-    // Dia já com 4 horários: abre só para editar os plantões cadastrados, sem horário novo.
-    const cheio = this.getEscalasDoDia(diaNumero).length >= 4;
+    // Pessoa já com 4 horários no dia: abre só para editar os plantões cadastrados, sem horário novo.
+    const cheio = this.horariosDaPessoaNoDia(diaNumero) >= 4;
 
     this.diasForm.push(
       this.fb.group({
@@ -526,7 +532,7 @@ export class VeterinariosConfig implements OnInit {
     const totalHorarios = this.getTotalHorariosDia(diaNumero);
 
     if (totalHorarios >= 4) {
-      this.alertService.warning('Máximo de 4 horários por dia (incluindo escalas já cadastradas).');
+      this.alertService.warning('Máximo de 4 horários por pessoa no dia (incluindo os já cadastrados).');
       return;
     }
 

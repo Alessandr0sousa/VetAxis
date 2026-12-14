@@ -29,14 +29,18 @@ export class CirurgiaForm implements OnInit {
   ngOnInit(): void {
     if (!this.agendamento) return;
 
+    // A API devolve os dados clínicos aninhados em "cirurgia"; os campos planos têm prioridade.
+    const ag = this.agendamento as unknown as Record<string, unknown> & { cirurgia?: Record<string, unknown> | null };
+    const cirurgia = ag.cirurgia ?? {};
+    const valor = (campo: string) => ag[campo] || cirurgia[campo] || '';
     this.form.patchValue({
-      tipo: this.agendamento.tipo ?? '',
-      descricao: this.agendamento.descricao ?? '',
-      anestesia: (this.agendamento as any).anestesia ?? '',
-      anestesista: (this.agendamento as any).anestesista ?? '',
-      protocoloAnestesia: (this.agendamento as any).protocoloAnestesia ?? '',
-      relaProcedimento: (this.agendamento as any).relaProcedimento ?? '',
-      internamento: (this.agendamento as any).internamento ?? false,
+      tipo: valor('tipo') as string,
+      descricao: valor('descricao') as string,
+      anestesia: valor('anestesia') as string,
+      anestesista: valor('anestesista') as string,
+      protocoloAnestesia: valor('protocoloAnestesia') as string,
+      relaProcedimento: valor('relaProcedimento') as string,
+      internamento: Boolean(ag['internamento'] ?? cirurgia['internamento'] ?? false),
     });
   }
 

@@ -26,7 +26,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     // Aba nova pega o login de uma aba já aberta antes da primeira navegação
     provideAppInitializer(() => inject(SessaoCompartilhadaService).iniciar()),
-    // Sessão encerra após 5 minutos sem atividade; enquanto há uso, o token é renovado.
+    // Sessão encerra após 15 minutos sem atividade; enquanto há uso, o token é renovado.
     provideAppInitializer(() => inject(SessaoAtividadeService).iniciar()),
     provideClientHydration(withEventReplay()),
     { provide: RouteReuseStrategy, useClass: NoReuseStrategy }

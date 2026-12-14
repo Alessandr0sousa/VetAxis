@@ -39,8 +39,8 @@
                   <i class="fa-solid fa-file-invoice-dollar me-1"></i> Pagar fatura
                 </button>
               }
-              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="carregar()">
-                <i class="fa-solid fa-rotate me-1"></i> Já paguei
+              <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="enviando() === 'sincronizar'" (click)="jaPaguei()">
+                <i class="fa-solid fa-rotate me-1" [class.fa-spin]="enviando() === 'sincronizar'"></i> Já paguei
               </button>
             </span>
           </div>

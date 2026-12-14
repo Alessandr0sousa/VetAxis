@@ -5,7 +5,7 @@ import { AlertService } from '@shared/services';
 import { AutenticacaoService } from './autenticacao.service';
 
 /** Sem nenhuma atividade por este tempo, a sessão é encerrada. */
-export const INATIVIDADE_MS = 5 * 60 * 1000;
+export const INATIVIDADE_MS = 15 * 60 * 1000;
 /** Faltando menos que isto para o token vencer, ele é renovado (se o usuário estiver ativo). */
 const RENOVAR_ANTES_MS = 10 * 60 * 1000;
 const VERIFICAR_A_CADA_MS = 15 * 1000;
@@ -17,7 +17,7 @@ const EVENTOS = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousemove', '
 
 /**
  * Sessão por inatividade: enquanto o usuário usa o sistema, o token é renovado antes de vencer
- * (POST /auth/renovar); depois de 5 minutos sem nenhuma atividade (em nenhuma aba), a sessão
+ * (POST /auth/renovar); depois de 15 minutos sem nenhuma atividade (em nenhuma aba), a sessão
  * é encerrada e todas as abas voltam para o login.
  */
 @Injectable({ providedIn: 'root' })
@@ -76,7 +76,7 @@ export class SessaoAtividadeService {
     const ultima = this.ultimaAtividade();
     if (ultima > 0 && Date.now() - ultima >= INATIVIDADE_MS) {
       this.auth.logout();
-      this.alert.info('Sua sessão foi encerrada após 5 minutos sem atividade. Entre de novo para continuar.', 'Sessão encerrada');
+      this.alert.info('Sua sessão foi encerrada após 15 minutos sem atividade. Entre de novo para continuar.', 'Sessão encerrada');
       return;
     }
 

@@ -1,0 +1,137 @@
+@if (aberto()) {
+  <div class="internacao-dialog-overlay">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-file-earmark-medical me-2"></i>Relatório de óbito
+            @if (internacao()?.petNome; as nome) {
+              <small class="text-muted fw-normal">· {{ nome }}</small>
+            }
+          </h5>
+          <button type="button" class="btn-close" (click)="fechar.emit()"></button>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="salvar(false)">
+          <div class="modal-body">
+            @if (!existente()) {
+              <div class="alert alert-warning py-2 small">
+                Ao salvar, a internação será <strong>encerrada por óbito</strong>.
+              </div>
+            }
+            @if (carregando()) {
+              <div class="text-muted small mb-2">Carregando…</div>
+            }
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="obito-vet">Veterinário *</label>
+                <select id="obito-vet" class="form-select" formControlName="veterinarioId" [class.is-invalid]="campoInvalido('veterinarioId')">
+                  <option [ngValue]="null">Selecione</option>
+                  @for (v of veterinarios(); track v.id) {
+                    <option [ngValue]="v.id">{{ v.nome }}</option>
+                  }
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="obito-data">Data e hora do óbito *</label>
+                <input id="obito-data" type="datetime-local" class="form-control" formControlName="dataHoraObito" [class.is-invalid]="campoInvalido('dataHoraObito')" />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label" for="obito-causa">Causa do óbito *</label>
+                <textarea id="obito-causa" rows="2" class="form-control" formControlName="causa" [class.is-invalid]="campoInvalido('causa')"
+                  placeholder="Ex.: parada cardiorrespiratória secundária a insuficiência renal"></textarea>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="obito-circ">Circunstâncias</label>
+                <textarea id="obito-circ" rows="3" class="form-control" formControlName="circunstancias"
+                  placeholder="Como e quando foi constatado, sinais observados, quadro nas últimas horas"></textarea>
+              </div>
+
+              <div class="col-md-4">
+                <span class="form-label d-block">Manobras de reanimação</span>
+                @for (o of simNao; track o.valor) {
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" [id]="'obito-rea-' + o.valor" formControlName="reanimacao" [value]="o.valor" />
+                    <label class="form-check-label" [for]="'obito-rea-' + o.valor">{{ o.rotulo }}</label>
+                  </div>
+                }
+              </div>
+              <div class="col-md-4">
+                <span class="form-label d-block">Eutanásia</span>
+                @for (o of simNao; track o.valor) {
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" [id]="'obito-eut-' + o.valor" formControlName="eutanasia" [value]="o.valor" />
+                    <label class="form-check-label" [for]="'obito-eut-' + o.valor">{{ o.rotulo }}</label>
+                  </div>
+                }
+              </div>
+              <div class="col-md-4">
+                <span class="form-label d-block">Necropsia</span>
+                @for (o of simNao; track o.valor) {
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" [id]="'obito-nec-' + o.valor" formControlName="necropsia" [value]="o.valor" />
+                    <label class="form-check-label" [for]="'obito-nec-' + o.valor">{{ o.rotulo }}</label>
+                  </div>
+                }
+              </div>
+
+              @if (form.controls.reanimacao.value === 'SIM') {
+                <div class="col-12">
+                  <label class="form-label" for="obito-rea-desc">Descrição da reanimação</label>
+                  <textarea id="obito-rea-desc" rows="2" class="form-control" formControlName="reanimacaoDescricao"
+                    placeholder="Procedimentos, medicações e tempo de manobras"></textarea>
+                </div>
+              }
+              @if (form.controls.eutanasia.value === 'SIM') {
+                <div class="col-md-8">
+                  <label class="form-label" for="obito-eut-motivo">Motivo da eutanásia</label>
+                  <textarea id="obito-eut-motivo" rows="2" class="form-control" formControlName="eutanasiaMotivo"></textarea>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                  <div class="form-check mb-2">
+                    <input id="obito-eut-aut" class="form-check-input" type="checkbox" formControlName="eutanasiaAutorizada" />
+                    <label for="obito-eut-aut" class="form-check-label">Autorizada pelo tutor</label>
+                  </div>
+                </div>
+              }
+
+              <div class="col-md-6">
+                <label class="form-label" for="obito-destino">Destino do corpo</label>
+                <select id="obito-destino" class="form-select" formControlName="destinoCorpo">
+                  <option [ngValue]="null">Não informado</option>
+                  @for (d of destinos; track d.valor) {
+                    <option [ngValue]="d.valor">{{ d.rotulo }}</option>
+                  }
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="obito-tutor">Tutor comunicado em</label>
+                <input id="obito-tutor" type="datetime-local" class="form-control" formControlName="tutorComunicadoEm" />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label" for="obito-obs">Observações</label>
+                <textarea id="obito-obs" rows="2" class="form-control" formControlName="observacoes"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            @if (existente()) {
+              <button type="button" class="btn btn-outline-secondary me-auto" (click)="verPdf()">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Abrir PDF
+              </button>
+            }
+            <button type="button" class="btn btn-outline-secondary" (click)="fechar.emit()">Cancelar</button>
+            <button type="submit" class="btn btn-outline-dark" [disabled]="salvando()">Salvar</button>
+            <button type="button" class="btn btn-dark" [disabled]="salvando()" (click)="salvar(true)">
+              <i class="bi bi-printer me-1"></i>Salvar e abrir PDF
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}

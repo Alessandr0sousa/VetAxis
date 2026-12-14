@@ -24,6 +24,20 @@
     </div>
   } @else if (historico(); as h) {
     <app-pet-resumo [pet]="h.pet" titulo="Histórico" [linkHistorico]="false"></app-pet-resumo>
+    <app-pet-documentos [petId]="petDaFicha()" (alterados)="documentos.set($event)"></app-pet-documentos>
+
+    <div class="abas-ficha" role="tablist">
+      <button type="button" role="tab" [class.ativa]="aba() === 'historico'" [attr.aria-selected]="aba() === 'historico'" (click)="aba.set('historico')">
+        <i class="fa-solid fa-clock-rotate-left me-1"></i> Histórico
+      </button>
+      <button type="button" role="tab" [class.ativa]="aba() === 'documentos'" [attr.aria-selected]="aba() === 'documentos'" (click)="aba.set('documentos')">
+        <i class="fa-solid fa-file-signature me-1"></i> Documentos
+      </button>
+    </div>
+
+    @if (aba() === 'documentos') {
+      <app-pet-modelos-documento (gerar)="gerarDocumento($event)"></app-pet-modelos-documento>
+    } @else {
 
     <div class="historico-resumo">
       @for (tipo of listaTipos; track tipo) {
@@ -39,10 +53,48 @@
           <strong>{{ total(tipo) }}</strong> {{ tipos[tipo].rotulo }}
         </button>
       }
-      <span class="resumo-chip estatico"><i class="fa-solid fa-paperclip"></i> <strong>{{ h.resumo['ANEXOS'] ?? 0 }}</strong> Anexos</span>
+      <button
+        type="button"
+        class="resumo-chip tipo-anexos"
+        [class.ativo]="verAnexos()"
+        [disabled]="anexos().length === 0"
+        (click)="alternarAnexos()"
+        [title]="verAnexos() ? 'Mostrar tudo' : 'Mostrar só os anexos (inclui receituários, solicitações e documentos)'"
+      >
+        <i class="fa-solid fa-paperclip"></i> <strong>{{ anexos().length }}</strong> Anexos
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-primary imprimir-ficha" [disabled]="gerandoFicha()" (click)="imprimirFicha()"
+        title="Abrir a ficha completa do paciente em PDF para imprimir">
+        @if (gerandoFicha()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+        @else { <i class="fa-solid fa-print me-1"></i> }
+        Imprimir ficha
+      </button>
     </div>
 
-    @if (visiveis().length === 0) {
+    @if (verAnexos()) {
+      <ul class="anexos-lista card">
+        @for (a of anexos(); track a.chave) {
+          <li>
+            <button type="button" class="anexo-item" (click)="abrirItem(a)" [title]="'Abrir ' + a.nome">
+              <i [class]="a.icone"></i>
+              <span class="anexo-texto">
+                <strong>{{ a.nome }}</strong>
+                <small>{{ a.data || 'Sem data' }} · {{ a.origem }}</small>
+              </span>
+              <i class="fa-solid fa-arrow-up-right-from-square anexo-abrir"></i>
+            </button>
+            @if (a.documento && (podeEditarDocumentos || (atendente && a.documento.tipo === 'TERMO'))) {
+              <button type="button" class="btn btn-sm btn-link" (click)="editarDocumento(a.documento)" title="Editar">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button type="button" class="btn btn-sm btn-link text-danger" (click)="excluirDocumento(a.documento)" title="Excluir">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    } @else if (visiveis().length === 0) {
       <div class="empty-state">
         <i class="fa-regular fa-folder-open"></i>
         <span>Nenhum registro para este pet{{ filtro() ? ' neste filtro' : '' }}.</span>
@@ -115,6 +167,7 @@
           </li>
         }
       </ol>
+    }
     }
   }
 </section>
