@@ -1,0 +1,462 @@
+<section class="page">
+  <div class="agenda-painel">
+    <header class="page-banner">
+      <div class="min-w-0">
+        <span class="rotulo">Sistema</span>
+        <h4 class="titulo">Gerencial</h4>
+        <p class="subtitulo">Acessos, cadastros e pagamentos de todas as contas, e a situação das conexões com o Google e o Asaas.</p>
+      </div>
+      <div class="acoes">
+        <button type="button" class="btn btn-claro" (click)="carregarResumo()" [disabled]="carregandoResumo()">
+          <i class="fa-solid fa-rotate me-1" [class.fa-spin]="carregandoResumo()"></i> Atualizar
+        </button>
+      </div>
+    </header>
+
+    <div class="agenda-conteudo">
+      <nav class="abas-gerencial" role="tablist" aria-label="Seções da área gerencial">
+        <button type="button" role="tab" [class.ativa]="aba() === 'geral'" [attr.aria-selected]="aba() === 'geral'" (click)="trocarAba('geral')">
+          <i class="fa-solid fa-chart-pie me-1"></i> Visão geral
+        </button>
+        <button type="button" role="tab" [class.ativa]="aba() === 'acessos'" [attr.aria-selected]="aba() === 'acessos'" (click)="trocarAba('acessos')">
+          <i class="fa-solid fa-right-to-bracket me-1"></i> Acessos
+        </button>
+        <button type="button" role="tab" [class.ativa]="aba() === 'cadastros'" [attr.aria-selected]="aba() === 'cadastros'" (click)="trocarAba('cadastros')">
+          <i class="fa-solid fa-hospital me-1"></i> Cadastros
+        </button>
+        <button type="button" role="tab" [class.ativa]="aba() === 'pagamentos'" [attr.aria-selected]="aba() === 'pagamentos'" (click)="trocarAba('pagamentos')">
+          <i class="fa-solid fa-credit-card me-1"></i> Pagamentos
+        </button>
+      </nav>
+
+      @switch (aba()) {
+        @case ('geral') {
+          @if (resumo(); as r) {
+            <section class="kpi-grid" aria-label="Resumo">
+              <div class="kpi-card">
+                <span class="kpi-icon kpi-teal"><i class="fa-solid fa-hospital"></i></span>
+                <strong class="kpi-value">{{ r.contas.ativas }}</strong>
+                <span class="kpi-label">Contas ativas · {{ r.contas.clinicas }} clínicas, {{ r.contas.autonomos }} autônomos</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-icon kpi-blue"><i class="fa-solid fa-user-plus"></i></span>
+                <strong class="kpi-value">{{ r.contas.novas30 }}</strong>
+                <span class="kpi-label">Cadastros nos últimos 30 dias</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-icon kpi-green"><i class="fa-solid fa-sack-dollar"></i></span>
+                <strong class="kpi-value">{{ r.contas.pagantes }}</strong>
+                <span class="kpi-label">Contas em plano pago em dia</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-icon kpi-violet"><i class="fa-solid fa-right-to-bracket"></i></span>
+                <strong class="kpi-value">{{ r.acessos.hoje }}</strong>
+                <span class="kpi-label">Logins hoje · {{ r.acessos.semana }} em 7 dias · {{ r.usuarios.acessaram30 }} de {{ r.usuarios.ativos }} usuários entraram em 30 dias</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-icon kpi-orange"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                <strong class="kpi-value">{{ r.acessos.falhasSemana }}</strong>
+                <span class="kpi-label">Tentativas de login que falharam em 7 dias</span>
+              </div>
+            </section>
+
+            <section class="kpi-grid kpi-grid-3" aria-label="Pagamentos">
+              <div class="kpi-card">
+                <span class="kpi-icon kpi-green"><i class="fa-solid fa-circle-check"></i></span>
+                <strong class="kpi-value">{{ reais(r.pagamentos.recebidoMes) }}</strong>
+                <span class="kpi-label">Recebido no mês</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-icon kpi-blue"><i class="fa-solid fa-hourglass-half"></i></span>
+                <strong class="kpi-value">{{ reais(r.pagamentos.aguardando) }}</strong>
+                <span class="kpi-label">Cobranças aguardando pagamento</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-icon kpi-orange"><i class="fa-solid fa-calendar-xmark"></i></span>
+                <strong class="kpi-value">{{ reais(r.pagamentos.valorVencido) }}</strong>
+                <span class="kpi-label">{{ r.pagamentos.vencidos }} cobrança(s) vencida(s)</span>
+              </div>
+            </section>
+
+            <div class="grade-geral">
+              <div class="card painel">
+                <h5>Últimos 6 meses</h5>
+                <div class="barras" role="img" aria-label="Cadastros e valor recebido nos últimos 6 meses">
+                  @for (m of r.meses; track m.mes) {
+                    <div class="mes">
+                      <div class="colunas">
+                        <span class="barra cadastros" [style.height.%]="(m.cadastros / maxCadastros()) * 100" [title]="m.cadastros + ' cadastro(s)'"></span>
+                        <span class="barra recebido" [style.height.%]="(m.recebido / maxRecebido()) * 100" [title]="reais(m.recebido)"></span>
+                      </div>
+                      <small class="valor">{{ m.cadastros }} · {{ reais(m.recebido) }}</small>
+                      <small>{{ mes(m.mes) }}</small>
+                    </div>
+                  }
+                </div>
+                <div class="legenda">
+                  <span><i class="ponto cadastros"></i> Cadastros</span>
+                  <span><i class="ponto recebido"></i> Recebido</span>
+                </div>
+              </div>
+
+              <div class="card painel">
+                <h5>Contas ativas por plano</h5>
+                <ul class="planos">
+                  @for (p of r.porPlano; track p.plano) {
+                    <li>
+                      <span>{{ p.rotulo }}</span>
+                      <strong>{{ p.contas }}</strong>
+                    </li>
+                  }
+                </ul>
+              </div>
+            </div>
+          } @else if (carregandoResumo()) {
+            <div class="empty-state"><div class="spinner-border spinner-border-sm text-secondary"></div> Carregando...</div>
+          }
+
+          <div class="card painel conexoes">
+            <div class="painel-topo">
+              <h5>Conexões</h5>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="testarConexoes()" [disabled]="testandoConexoes()">
+                <i class="fa-solid fa-plug me-1" [class.fa-fade]="testandoConexoes()"></i> Testar conexões
+              </button>
+            </div>
+            @if (conexoes(); as c) {
+              <div class="grade-conexoes">
+                <article class="conexao" [class.ok]="c.google.ok" [class.erro]="!c.google.ok">
+                  <header>
+                    <i class="fa-brands fa-google"></i>
+                    <div>
+                      <strong>Google Cloud</strong>
+                      <small>Login e cadastro pelo Google</small>
+                    </div>
+                    <span class="status-chip" [class.status-confirmado]="c.google.ok" [class.status-cancelada]="!c.google.ok">
+                      {{ c.google.ok ? 'Conectado' : 'Com problema' }}
+                    </span>
+                  </header>
+                  <p>{{ c.google.mensagem }}</p>
+                  <dl>
+                    @if (c.google.clientId) { <dt>ID do cliente</dt><dd class="mono">{{ c.google.clientId }}</dd> }
+                    <dt>Contas ligadas ao Google</dt><dd>{{ c.google.contasVinculadas }}</dd>
+                    <dt>Logins pelo Google (30 dias)</dt><dd>{{ c.google.logins30 }}</dd>
+                    <dt>Último login pelo Google</dt><dd>{{ c.google.ultimoLogin ? dataHora(c.google.ultimoLogin) : '—' }}</dd>
+                  </dl>
+                </article>
+
+                <article class="conexao" [class.ok]="c.asaas.ok" [class.erro]="!c.asaas.ok">
+                  <header>
+                    <i class="fa-solid fa-building-columns"></i>
+                    <div>
+                      <strong>Asaas</strong>
+                      <small>Cobrança das assinaturas</small>
+                    </div>
+                    <span class="status-chip" [class.status-confirmado]="c.asaas.ok" [class.status-cancelada]="!c.asaas.ok">
+                      {{ c.asaas.ok ? 'Conectado' : 'Com problema' }}
+                    </span>
+                  </header>
+                  <p>{{ c.asaas.mensagem }}</p>
+                  <dl>
+                    <dt>Ambiente</dt><dd>{{ c.asaas.ambiente }}</dd>
+                    <dt>Token do webhook</dt>
+                    <dd>
+                      @if (c.asaas.webhookConfigurado) { Configurado } @else { <span class="texto-erro">Não configurado: os pagamentos não chegam sozinhos</span> }
+                    </dd>
+                    <dt>Assinaturas no Asaas</dt><dd>{{ c.asaas.assinaturasAtivas }}</dd>
+                    <dt>Última cobrança registrada</dt><dd>{{ c.asaas.ultimaCobranca ? dataHora(c.asaas.ultimaCobranca) : '—' }}</dd>
+                  </dl>
+                </article>
+              </div>
+            } @else if (testandoConexoes()) {
+              <div class="empty-state"><div class="spinner-border spinner-border-sm text-secondary"></div> Testando...</div>
+            }
+          </div>
+        }
+
+        @case ('acessos') {
+          <div class="card lista-card">
+            <div class="filtros">
+              <label>De <input type="date" class="formControl" [value]="filtroAcessos().de" (change)="filtrarAcessos('de', $any($event.target).value)" /></label>
+              <label>Até <input type="date" class="formControl" [value]="filtroAcessos().ate" (change)="filtrarAcessos('ate', $any($event.target).value)" /></label>
+              <label>
+                Situação
+                <select class="form-select" [value]="filtroAcessos().situacao" (change)="filtrarAcessos('situacao', $any($event.target).value)">
+                  <option value="">Todos</option>
+                  <option value="SUCESSO">Entrou</option>
+                  <option value="FALHA">Falhou</option>
+                </select>
+              </label>
+              <div class="search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" class="formControl" placeholder="Login, nome ou clínica... (Enter)" aria-label="Buscar acesso"
+                  [value]="filtroAcessos().busca" (change)="filtrarAcessos('busca', $any($event.target).value)" />
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 tabela-painel">
+                <thead>
+                  <tr>
+                    <th>Data e hora</th>
+                    <th>Usuário</th>
+                    <th>Clínica</th>
+                    <th>Forma</th>
+                    <th>Situação</th>
+                    <th>Aparelho</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @if (carregandoAcessos()) {
+                    <tr><td colspan="6" class="empty-state"><div class="spinner-border spinner-border-sm text-secondary"></div> Carregando...</td></tr>
+                  } @else {
+                    @for (a of acessos()?.itens ?? []; track a.id) {
+                      <tr>
+                        <td class="text-nowrap">{{ dataHora(a.dataHora) }}</td>
+                        <td>
+                          <span class="nome">{{ a.usuario ?? 'Login desconhecido' }}</span>
+                          <div class="sub">{{ a.login }}@if (a.perfil) { · {{ perfil(a.perfil) }} }</div>
+                        </td>
+                        <td>{{ a.clinica ?? '—' }}</td>
+                        <td class="text-nowrap">
+                          @if (a.metodo === 'GOOGLE') { <i class="fa-brands fa-google me-1"></i> Google } @else { <i class="fa-solid fa-key me-1"></i> Senha }
+                        </td>
+                        <td>
+                          <span class="status-chip" [class.status-confirmado]="a.sucesso" [class.status-cancelada]="!a.sucesso">{{ a.sucesso ? 'Entrou' : 'Falhou' }}</span>
+                        </td>
+                        <td>
+                          {{ a.navegador ?? '—' }}
+                          @if (a.ip) { <div class="sub">IP {{ a.ip }}</div> }
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="6" class="empty-state">Nenhum acesso no período. Os logins passam a ser registrados a partir desta versão.</td></tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (acessos(); as a) {
+              @if (a.total > a.porPagina) {
+                <div class="paginacao">
+                  <small>{{ a.total }} acessos · página {{ a.pagina }} de {{ paginas() }}</small>
+                  <div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary me-1" [disabled]="a.pagina <= 1" (click)="irParaPagina(a.pagina - 1)">Anterior</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="a.pagina >= paginas()" (click)="irParaPagina(a.pagina + 1)">Próxima</button>
+                  </div>
+                </div>
+              }
+            }
+          </div>
+        }
+
+        @case ('cadastros') {
+          <div class="card lista-card">
+            <div class="filtros">
+              <label>Cadastrado de <input type="date" class="formControl" [value]="filtroCadastros().de" (change)="filtrarCadastros('de', $any($event.target).value)" /></label>
+              <label>Até <input type="date" class="formControl" [value]="filtroCadastros().ate" (change)="filtrarCadastros('ate', $any($event.target).value)" /></label>
+              <label>
+                Tipo
+                <select class="form-select" [value]="filtroCadastros().tipo" (change)="filtrarCadastros('tipo', $any($event.target).value)">
+                  <option value="">Todos</option>
+                  <option value="CLINICA">Clínicas</option>
+                  <option value="AUTONOMO">Autônomos</option>
+                </select>
+              </label>
+              <div class="search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" class="formControl" placeholder="Nome da conta... (Enter)" aria-label="Buscar conta"
+                  [value]="filtroCadastros().busca" (change)="filtrarCadastros('busca', $any($event.target).value)" />
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 tabela-painel">
+                <thead>
+                  <tr>
+                    <th>Conta</th>
+                    <th>Cadastro</th>
+                    <th>Responsável</th>
+                    <th>Plano</th>
+                    <th>Uso</th>
+                    <th>Último acesso</th>
+                    <th class="text-end">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @if (carregandoCadastros()) {
+                    <tr><td colspan="7" class="empty-state"><div class="spinner-border spinner-border-sm text-secondary"></div> Carregando...</td></tr>
+                  } @else {
+                    @for (c of cadastros(); track c.clinicaId) {
+                      <tr [class.inativa]="!c.ativo">
+                        <td>
+                          <span class="nome">{{ c.nome }}</span>
+                          <div class="sub">
+                            {{ c.tipo === 'AUTONOMO' ? 'Veterinário autônomo' : 'Clínica' }}
+                            @if (c.cidade) { · {{ c.cidade }} }
+                            @if (!c.ativo) { · inativa }
+                          </div>
+                        </td>
+                        <td class="text-nowrap">
+                          {{ data(c.cadastradoEm) }}
+                          @if (c.viaGoogle) { <div class="sub"><i class="fa-brands fa-google"></i> pelo Google</div> }
+                        </td>
+                        <td>
+                          {{ c.responsavel ?? '—' }}
+                          <div class="sub">{{ c.email }}@if (c.telefone) { · {{ c.telefone }} }</div>
+                        </td>
+                        <td>
+                          {{ c.planoRotulo }}
+                          @if (c.vencido) {
+                            <span class="status-chip status-cancelada">Vencido em {{ data(c.vencimento) }}</span>
+                          } @else if (c.vencimento) {
+                            <div class="sub">até {{ data(c.vencimento) }}</div>
+                          }
+                        </td>
+                        <td class="text-nowrap uso">
+                          <span><i class="fa-solid fa-users"></i> {{ c.usuarios }}</span>
+                          <span><i class="fa-solid fa-paw"></i> {{ c.pets }}</span>
+                        </td>
+                        <td class="text-nowrap">{{ c.ultimoAcesso ? dataHora(c.ultimoAcesso) : 'Nunca registrado' }}</td>
+                        <td class="text-end">
+                          <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" (click)="abrirConceder(c)" title="Dar um plano pago por alguns dias, sem cobrança">
+                            <i class="fa-solid fa-gift me-1"></i> Conceder plano
+                          </button>
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="7" class="empty-state">Nenhuma conta encontrada.</td></tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+            <div class="paginacao"><small>{{ cadastros().length }} conta(s)</small></div>
+          </div>
+        }
+
+        @case ('pagamentos') {
+          <div class="card lista-card">
+            <div class="filtros">
+              <label>Vencimento de <input type="date" class="formControl" [value]="filtroPagamentos().de" (change)="filtrarPagamentos('de', $any($event.target).value)" /></label>
+              <label>Até <input type="date" class="formControl" [value]="filtroPagamentos().ate" (change)="filtrarPagamentos('ate', $any($event.target).value)" /></label>
+              <label>
+                Situação
+                <select class="form-select" [value]="filtroPagamentos().status" (change)="filtrarPagamentos('status', $any($event.target).value)">
+                  <option value="">Todas</option>
+                  <option value="PAGO">Pagas</option>
+                  <option value="PENDING">Aguardando</option>
+                  <option value="OVERDUE">Vencidas</option>
+                  <option value="REFUNDED">Estornadas</option>
+                  <option value="DELETED">Removidas</option>
+                </select>
+              </label>
+              <div class="search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" class="formControl" placeholder="Nome da conta... (Enter)" aria-label="Buscar cobrança"
+                  [value]="filtroPagamentos().busca" (change)="filtrarPagamentos('busca', $any($event.target).value)" />
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-primary ms-auto" (click)="atualizarDoAsaas()" [disabled]="atualizandoAsaas()">
+                <i class="fa-solid fa-cloud-arrow-down me-1" [class.fa-fade]="atualizandoAsaas()"></i> Atualizar do Asaas
+              </button>
+            </div>
+
+            @if (pagamentos(); as p) {
+              <div class="totais">
+                <span>Recebido <strong>{{ reais(p.totais.recebido) }}</strong></span>
+                <span>Aguardando <strong>{{ reais(p.totais.aguardando) }}</strong></span>
+                <span class="vencido">Vencido <strong>{{ reais(p.totais.vencido) }}</strong></span>
+              </div>
+            }
+
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 tabela-painel">
+                <thead>
+                  <tr>
+                    <th>Conta</th>
+                    <th>Vencimento</th>
+                    <th>Forma</th>
+                    <th>Situação</th>
+                    <th class="text-end">Valor</th>
+                    <th class="text-end">Fatura</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @if (carregandoPagamentos()) {
+                    <tr><td colspan="6" class="empty-state"><div class="spinner-border spinner-border-sm text-secondary"></div> Carregando...</td></tr>
+                  } @else {
+                    @for (p of pagamentos()?.itens ?? []; track p.id) {
+                      <tr>
+                        <td>
+                          <span class="nome">{{ p.conta ?? '—' }}</span>
+                          <div class="sub">{{ p.tipo === 'AUTONOMO' ? 'Autônomo' : 'Clínica' }}@if (p.plano) { · {{ p.plano }} }</div>
+                        </td>
+                        <td class="text-nowrap">
+                          {{ data(p.vencimento) }}
+                          @if (p.pagoEm) { <div class="sub">pago em {{ data(p.pagoEm) }}</div> }
+                        </td>
+                        <td>{{ p.formaRotulo ?? '—' }}</td>
+                        <td><span [class]="'status-chip ' + classeStatus(p.status)">{{ p.statusRotulo }}</span></td>
+                        <td class="text-end text-nowrap"><strong>{{ reais(p.valor) }}</strong></td>
+                        <td class="text-end">
+                          @if (p.faturaUrl) {
+                            <a [href]="p.faturaUrl" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary" title="Abrir a fatura no Asaas">
+                              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                          }
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="6" class="empty-state">Nenhuma cobrança registrada. Use "Atualizar do Asaas" para trazer as cobranças das assinaturas.</td></tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</section>
+
+@if (concessao(); as k) {
+  <div class="internacao-dialog-overlay" (click)="concessao.set(null)">
+    <div class="modal-dialog conceder-dialog" role="dialog" aria-modal="true" aria-labelledby="conceder-titulo" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="conceder-titulo">Conceder plano</h5>
+          <button type="button" class="btn-close" aria-label="Fechar" (click)="concessao.set(null)"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-3">
+            <strong>{{ k.conta.nome }}</strong>
+            <span class="sub d-block">Hoje: {{ k.conta.planoRotulo }}@if (k.conta.vencimento) { até {{ data(k.conta.vencimento) }} }. Sem cobrança no Asaas.</span>
+          </p>
+          <label for="conceder-plano" class="form-label">Plano</label>
+          <select id="conceder-plano" class="form-select mb-3" [value]="k.plano" (change)="alterarConcessao('plano', $any($event.target).value)">
+            @for (p of planosPagos(k.conta); track p.codigo) {
+              <option [value]="p.codigo" [selected]="p.codigo === k.plano">{{ p.rotulo }} ({{ reais(p.preco) }}/mês)</option>
+            }
+          </select>
+          <label for="conceder-dias" class="form-label">Quantidade de dias</label>
+          <input id="conceder-dias" type="number" min="1" max="730" class="formControl" [value]="k.dias" (input)="alterarConcessao('dias', $any($event.target).value)" />
+          <div class="dias-rapidos">
+            @for (d of diasRapidos; track d) {
+              <button type="button" class="btn btn-sm" [class.btn-primary]="k.dias === d" [class.btn-outline-secondary]="k.dias !== d" (click)="alterarConcessao('dias', d)">{{ d }} dias</button>
+            }
+          </div>
+          @if (novoVencimento()) {
+            <p class="vencimento-previsto">Novo vencimento: <strong>{{ novoVencimento() }}</strong></p>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" [disabled]="concedendo()" (click)="concessao.set(null)">Cancelar</button>
+          <button type="button" class="btn btn-primary" [disabled]="concedendo() || !k.plano" (click)="confirmarConceder()">
+            @if (concedendo()) { <span class="spinner-border spinner-border-sm me-1"></span> } @else { <i class="fa-solid fa-gift me-1"></i> }
+            Conceder
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
