@@ -8,6 +8,9 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Alterado
+- Área gerencial: contas que pagam o plano pelo Asaas e estão em dia mostram "Assinante" no lugar de **Conceder plano**, e a API recusa conceder plano a elas. Freemium, plano vencido e plano concedido continuam podendo receber.
+
 ## [2.23.0] - 2026-12-14
 
 ### Adicionado
