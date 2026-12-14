@@ -140,7 +140,7 @@
       @if (petDaConsulta && agendamento?.id) {
         <div class="col-12">
           <app-pet-documentos [petId]="petDaConsulta" [agendamentoId]="agendamento?.id ?? null"
-            [veterinarioId]="veterinarioDaConsulta" [prescricao]="form.get('consulta.prescricao')?.value"></app-pet-documentos>
+            [veterinarioId]="veterinarioDaConsulta" [lerPrescricao]="lerPrescricao"></app-pet-documentos>
         </div>
       }
 

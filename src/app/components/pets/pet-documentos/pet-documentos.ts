@@ -35,7 +35,8 @@ export class PetDocumentos {
   /** Na consulta: o atendimento de origem, o veterinário dela e a prescrição já digitada. */
   readonly agendamentoId = input<number | null>(null);
   readonly veterinarioId = input<number | null>(null);
-  readonly prescricao = input<string | null>(null);
+  /** Lê a prescrição da consulta no momento do clique (o receituário já abre com ela). */
+  readonly lerPrescricao = input<(() => string | null | undefined) | null>(null);
   /** Lista atualizada (a ficha mostra os documentos também em Anexos). */
   readonly alterados = output<DocumentoPet[]>();
 
@@ -94,7 +95,7 @@ export class PetDocumentos {
       data: new Date().toISOString().slice(0, 10),
       veterinarioId: this.veterinarioId() ?? this.perfil.getUserProfile()?.veterinarioId ?? null,
       // Na consulta, o receituário já vem com a prescrição digitada
-      conteudo: tipo === 'RECEITUARIO' ? (this.prescricao() ?? '').trim() : '',
+      conteudo: tipo === 'RECEITUARIO' ? String(this.lerPrescricao()?.() ?? '').trim() : '',
     });
   }
 

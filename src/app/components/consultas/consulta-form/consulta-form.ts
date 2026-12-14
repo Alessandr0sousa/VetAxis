@@ -49,6 +49,9 @@ export class ConsultaForm extends BaseForm<ConsultaModel> {
     return a?.pet?.id ?? a?.petId ?? null;
   }
 
+  /** O receituário da consulta abre com o que está no campo Prescrição. */
+  readonly lerPrescricao = (): string => this.form.get('consulta.prescricao')?.value ?? '';
+
   get veterinarioDaConsulta(): number | null {
     const a = this.agendamento as unknown as { veterinario?: { id?: number }; veterinarioId?: number } | undefined;
     return a?.veterinario?.id ?? a?.veterinarioId ?? null;
