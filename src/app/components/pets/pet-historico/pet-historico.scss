@@ -161,6 +161,7 @@
   margin: 0;
   padding: 0.25rem;
 
+  li { display: flex; align-items: center; gap: 0.25rem; }
   li + li { border-top: 1px solid #f1f5f9; }
 }
 

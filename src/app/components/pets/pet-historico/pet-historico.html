@@ -64,6 +64,14 @@
               </span>
               <i class="fa-solid fa-arrow-up-right-from-square anexo-abrir"></i>
             </button>
+            @if (a.documento && podeEditarDocumentos) {
+              <button type="button" class="btn btn-sm btn-link" (click)="editarDocumento(a.documento)" title="Editar">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button type="button" class="btn btn-sm btn-link text-danger" (click)="excluirDocumento(a.documento)" title="Excluir">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            }
           </li>
         }
       </ul>

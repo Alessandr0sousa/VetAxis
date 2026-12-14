@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DocumentoPet, DocumentoPetService, TipoDocumentoPet } from '@features/pets';
 import { VeterinarioService } from '@features/veterinarios';
@@ -47,11 +47,12 @@ export class PetDocumentos {
   readonly rascunho = signal<Rascunho | null>(null);
   readonly salvando = signal(false);
   readonly veterinarios = signal<{ id: number; nome: string }[]>([]);
+  /** Tentou salvar sem escolher o veterinário (destaca o campo). */
+  readonly faltaVeterinario = signal(false);
 
   /** Escrevem: ADMIN e veterinário (o autônomo também); a atendente só imprime. */
   readonly podeEscrever = this.perfil.possuiPerfil(['ADMIN_SISTEMA', 'ADMIN', 'VETERINARIO']);
   readonly autonomo = !!this.perfil.getUserProfile()?.autonomo;
-  readonly totalReceitas = computed(() => this.documentos().filter((d) => d.tipo === 'RECEITUARIO').length);
 
   constructor() {
     effect(() => this.carregar(this.petId()));
@@ -73,6 +74,7 @@ export class PetDocumentos {
   }
 
   novo(tipo: TipoDocumentoPet): void {
+    this.faltaVeterinario.set(false);
     this.carregarVeterinarios();
     this.rascunho.set({
       id: null,
@@ -85,6 +87,7 @@ export class PetDocumentos {
   }
 
   editar(d: DocumentoPet): void {
+    this.faltaVeterinario.set(false);
     this.carregarVeterinarios();
     const [dia, mes, ano] = d.data.split('/');
     this.rascunho.set({
@@ -107,6 +110,11 @@ export class PetDocumentos {
     if (!r) return;
     if (!r.conteudo.trim()) {
       this.alert.warning(r.tipo === 'RECEITUARIO' ? 'Escreva a prescrição.' : 'Descreva o que está sendo solicitado.');
+      return;
+    }
+    if (!this.autonomo && !r.veterinarioId) {
+      this.faltaVeterinario.set(true);
+      this.alert.warning('Selecione o veterinário que assina o documento.');
       return;
     }
     // Abre a aba antes da resposta para o navegador não bloquear
@@ -172,14 +180,10 @@ export class PetDocumentos {
   }
 
   atualizar<K extends keyof Rascunho>(campo: K, valor: Rascunho[K]): void {
+    if (campo === 'veterinarioId' && valor) this.faltaVeterinario.set(false);
     this.rascunho.update((r) => (r ? { ...r, [campo]: valor } : r));
   }
 
-  /** Primeiras linhas do texto, para a lista. */
-  resumo(texto: string): string {
-    const limpo = texto.replace(/\s+/g, ' ').trim();
-    return limpo.length > 140 ? `${limpo.slice(0, 140)}…` : limpo;
-  }
 
   private carregarVeterinarios(): void {
     if (this.autonomo || this.veterinarios().length) return;

@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { AgendamentoCompleto } from '@core/models';
 import { AnexoService } from '@features/agendamentos';
 import { DocumentoPet, DocumentoPetService, InternacaoHistorico, PetHistorico, PetService } from '@features/pets';
+import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
 import { classeStatus, rotuloStatus } from '@shared/utils';
 import { PetResumo } from '../../shared/pet-resumo/pet-resumo';
@@ -133,6 +134,9 @@ export class PetHistoricoPage implements OnInit {
   private readonly petService = inject(PetService);
   private readonly anexoService = inject(AnexoService);
   private readonly documentoService = inject(DocumentoPetService);
+  private readonly blocoDocumentos = viewChild(PetDocumentos);
+  /** ADMIN e veterinário editam e excluem receituários e solicitações. */
+  readonly podeEditarDocumentos = inject(UserProfileService).possuiPerfil(['ADMIN_SISTEMA', 'ADMIN', 'VETERINARIO']);
   private readonly alert = inject(AlertService);
 
   readonly historico = signal<PetHistorico | null>(null);
@@ -217,6 +221,14 @@ export class PetHistoricoPage implements OnInit {
   abrirItem(item: ItemAnexo): void {
     if (item.anexo) this.abrirAnexo(item.anexo);
     else if (item.documento) this.abrirDocumento(item.documento);
+  }
+
+  editarDocumento(d: DocumentoPet): void {
+    this.blocoDocumentos()?.editar(d);
+  }
+
+  excluirDocumento(d: DocumentoPet): void {
+    void this.blocoDocumentos()?.excluir(d);
   }
 
   /** PDF do receituário/solicitação numa nova aba (aberta antes, para o navegador não bloquear). */

@@ -1,55 +1,16 @@
-<section class="card documentos">
-  <header class="documentos-topo">
-    <div>
-      <h6><i class="fa-solid fa-file-prescription"></i> Receituários e solicitações</h6>
-      <small class="text-muted">Saem em PDF com os dados e a logo da clínica.</small>
+@if (podeEscrever) {
+  <section class="card documentos">
+    <h6><i class="fa-solid fa-file-prescription"></i> Receituários e solicitações</h6>
+    <div class="documentos-acoes">
+      <button type="button" class="btn btn-sm btn-primary" (click)="novo('RECEITUARIO')">
+        <i class="fa-solid fa-prescription me-1"></i> Receituário
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-primary" (click)="novo('SOLICITACAO')">
+        <i class="fa-solid fa-clipboard-list me-1"></i> Solicitação
+      </button>
     </div>
-    @if (podeEscrever) {
-      <div class="documentos-acoes">
-        <button type="button" class="btn btn-sm btn-primary" (click)="novo('RECEITUARIO')">
-          <i class="fa-solid fa-prescription me-1"></i> Receituário
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-primary" (click)="novo('SOLICITACAO')">
-          <i class="fa-solid fa-clipboard-list me-1"></i> Solicitação
-        </button>
-      </div>
-    }
-  </header>
-
-  @if (carregando()) {
-    <p class="text-muted small mb-0"><span class="spinner-border spinner-border-sm me-1"></span> Carregando...</p>
-  } @else if (documentos().length === 0) {
-    <p class="text-muted small mb-0">Nenhum receituário ou solicitação para este paciente.</p>
-  } @else {
-    <ul class="documentos-lista">
-      @for (d of documentos(); track d.id) {
-        <li [class.solicitacao]="d.tipo === 'SOLICITACAO'">
-          <div class="documento-info">
-            <span class="documento-tipo">{{ d.tipoRotulo }}@if (d.titulo) { · {{ d.titulo }} }</span>
-            <span class="documento-meta">
-              <i class="fa-regular fa-calendar"></i> {{ d.data }}
-              @if (d.veterinarioNome) { · <i class="fa-solid fa-user-doctor"></i> {{ d.veterinarioNome }} }
-            </span>
-            <span class="documento-resumo">{{ resumo(d.conteudo) }}</span>
-          </div>
-          <div class="documento-botoes">
-            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="verPdf(d)" title="Abrir o PDF">
-              <i class="fa-regular fa-file-pdf me-1"></i> PDF
-            </button>
-            @if (podeEscrever) {
-              <button type="button" class="btn btn-sm btn-link" (click)="editar(d)" title="Editar">
-                <i class="fa-solid fa-pen"></i>
-              </button>
-              <button type="button" class="btn btn-sm btn-link text-danger" (click)="excluir(d)" title="Excluir">
-                <i class="fa-regular fa-trash-can"></i>
-              </button>
-            }
-          </div>
-        </li>
-      }
-    </ul>
-  }
-</section>
+  </section>
+}
 
 @if (rascunho(); as r) {
   <div class="internacao-dialog-overlay" (click)="fechar()">
@@ -80,8 +41,8 @@
             </div>
             @if (!autonomo) {
               <div class="col-6 col-md-3">
-                <label for="doc-vet" class="form-label">Veterinário</label>
-                <select id="doc-vet" class="formControl" [ngModel]="r.veterinarioId" (ngModelChange)="atualizar('veterinarioId', $event)">
+                <label for="doc-vet" class="form-label">Veterinário *</label>
+                <select id="doc-vet" class="formControl" required [class.invalido]="faltaVeterinario()" [ngModel]="r.veterinarioId" (ngModelChange)="atualizar('veterinarioId', $event)">
                   <option [ngValue]="null">Selecione</option>
                   @for (v of veterinarios(); track v.id) {
                     <option [ngValue]="v.id">{{ v.nome }}</option>
