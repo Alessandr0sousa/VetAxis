@@ -145,6 +145,7 @@ export class PetHistoricoPage implements OnInit {
   readonly filtro = signal<Tipo | null>(null);
   /** Mostrando a lista de anexos (no lugar da linha do tempo). */
   readonly verAnexos = signal(false);
+  readonly gerandoFicha = signal(false);
   /** Receituários e solicitações (vêm do bloco de documentos). */
   readonly documentos = signal<DocumentoPet[]>([]);
   readonly tipos = TIPOS;
@@ -221,6 +222,26 @@ export class PetHistoricoPage implements OnInit {
   abrirItem(item: ItemAnexo): void {
     if (item.anexo) this.abrirAnexo(item.anexo);
     else if (item.documento) this.abrirDocumento(item.documento);
+  }
+
+  /** Ficha completa em PDF numa nova aba (aberta antes, para o navegador não bloquear). */
+  imprimirFicha(): void {
+    const janela = window.open('', '_blank');
+    this.gerandoFicha.set(true);
+    this.petService.fichaPdf(this.id).subscribe({
+      next: (blob) => {
+        this.gerandoFicha.set(false);
+        const url = URL.createObjectURL(blob);
+        if (janela) janela.location.href = url;
+        else window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: () => {
+        janela?.close();
+        this.gerandoFicha.set(false);
+        this.alert.error('Não foi possível gerar a ficha do paciente.');
+      },
+    });
   }
 
   editarDocumento(d: DocumentoPet): void {
