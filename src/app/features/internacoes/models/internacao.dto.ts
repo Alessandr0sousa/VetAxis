@@ -92,6 +92,14 @@ export interface FichaInternacaoCampos {
   aspectoUrina: string | null;
   fezes: string;
   aspectoFezes: string[];
+  pesoAtual?: number | null;
+  alimento?: string | null;
+  urinaVezes?: number | null;
+  fezesVezes?: number | null;
+  vomito?: string | null;
+  vomitoConteudo?: string | null;
+  vomitoVezes?: number | null;
+  vomitoAspecto?: string | null;
   houveVisita: boolean | null;
   conversaResponsavel: string | null;
   prognostico: string;
