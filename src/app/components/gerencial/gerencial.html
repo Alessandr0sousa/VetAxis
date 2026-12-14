@@ -318,9 +318,13 @@
                         </td>
                         <td class="text-nowrap">{{ c.ultimoAcesso ? dataHora(c.ultimoAcesso) : 'Nunca registrado' }}</td>
                         <td class="text-end">
-                          <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" (click)="abrirConceder(c)" title="Dar um plano pago por alguns dias, sem cobrança">
-                            <i class="fa-solid fa-gift me-1"></i> Conceder plano
-                          </button>
+                          @if (c.assinante) {
+                            <span class="sub text-nowrap" title="Paga o plano pelo Asaas"><i class="fa-solid fa-circle-check me-1"></i> Assinante</span>
+                          } @else {
+                            <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" (click)="abrirConceder(c)" title="Dar um plano pago por alguns dias, sem cobrança">
+                              <i class="fa-solid fa-gift me-1"></i> Conceder plano
+                            </button>
+                          }
                         </td>
                       </tr>
                     } @empty {
