@@ -1,0 +1,191 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { DocumentoPet, DocumentoPetService, TipoDocumentoPet } from '@features/pets';
+import { VeterinarioService } from '@features/veterinarios';
+import { UserProfileService } from '@infrastructure/storage';
+import { AlertService } from '@shared/services';
+
+interface Rascunho {
+  id: number | null;
+  tipo: TipoDocumentoPet;
+  titulo: string;
+  /** aaaa-mm-dd (input date) */
+  data: string;
+  veterinarioId: number | null;
+  conteudo: string;
+}
+
+/** Sugestões de título da solicitação (o campo é livre). */
+const TITULOS_SOLICITACAO = ['Exames laboratoriais', 'Exames de imagem', 'Cirurgia', 'Internação', 'Encaminhamento', 'Procedimento'];
+
+/**
+ * Receituários e solicitações (exames ou outros procedimentos) da ficha do paciente, com ou sem
+ * atendimento. O PDF sai com o timbre da clínica (logo, dados e assinatura do veterinário).
+ */
+@Component({
+  selector: 'app-pet-documentos',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule],
+  templateUrl: './pet-documentos.html',
+  styleUrl: './pet-documentos.scss',
+})
+export class PetDocumentos {
+  readonly petId = input.required<number>();
+
+  private readonly service = inject(DocumentoPetService);
+  private readonly veterinarioService = inject(VeterinarioService);
+  private readonly perfil = inject(UserProfileService);
+  private readonly alert = inject(AlertService);
+
+  readonly titulosSolicitacao = TITULOS_SOLICITACAO;
+  readonly exemploReceita = 'Ex.:\n1) Amoxicilina 250 mg — 1 comprimido a cada 12 h, por 7 dias.\n2) ...';
+  readonly exemploSolicitacao = 'Ex.:\nHemograma completo\nBioquímico (ALT, FA, ureia, creatinina)\nUltrassonografia abdominal';
+  readonly documentos = signal<DocumentoPet[]>([]);
+  readonly carregando = signal(true);
+  readonly rascunho = signal<Rascunho | null>(null);
+  readonly salvando = signal(false);
+  readonly veterinarios = signal<{ id: number; nome: string }[]>([]);
+
+  /** Escrevem: ADMIN e veterinário (o autônomo também); a atendente só imprime. */
+  readonly podeEscrever = this.perfil.possuiPerfil(['ADMIN_SISTEMA', 'ADMIN', 'VETERINARIO']);
+  readonly autonomo = !!this.perfil.getUserProfile()?.autonomo;
+  readonly totalReceitas = computed(() => this.documentos().filter((d) => d.tipo === 'RECEITUARIO').length);
+
+  constructor() {
+    effect(() => this.carregar(this.petId()));
+  }
+
+  carregar(petId = this.petId()): void {
+    this.carregando.set(true);
+    this.service.listar(petId).subscribe({
+      next: (lista) => {
+        this.documentos.set(lista ?? []);
+        this.carregando.set(false);
+      },
+      error: () => {
+        this.documentos.set([]);
+        this.carregando.set(false);
+      },
+    });
+  }
+
+  novo(tipo: TipoDocumentoPet): void {
+    this.carregarVeterinarios();
+    this.rascunho.set({
+      id: null,
+      tipo,
+      titulo: '',
+      data: new Date().toISOString().slice(0, 10),
+      veterinarioId: this.perfil.getUserProfile()?.veterinarioId ?? null,
+      conteudo: '',
+    });
+  }
+
+  editar(d: DocumentoPet): void {
+    this.carregarVeterinarios();
+    const [dia, mes, ano] = d.data.split('/');
+    this.rascunho.set({
+      id: d.id,
+      tipo: d.tipo,
+      titulo: d.titulo ?? '',
+      data: ano ? `${ano}-${mes}-${dia}` : '',
+      veterinarioId: d.veterinarioId,
+      conteudo: d.conteudo,
+    });
+  }
+
+  fechar(): void {
+    if (!this.salvando()) this.rascunho.set(null);
+  }
+
+  /** Salva e, se pedido, já abre o PDF. */
+  salvar(abrirPdf: boolean): void {
+    const r = this.rascunho();
+    if (!r) return;
+    if (!r.conteudo.trim()) {
+      this.alert.warning(r.tipo === 'RECEITUARIO' ? 'Escreva a prescrição.' : 'Descreva o que está sendo solicitado.');
+      return;
+    }
+    // Abre a aba antes da resposta para o navegador não bloquear
+    const janela = abrirPdf ? window.open('', '_blank') : null;
+    const dados = {
+      tipo: r.tipo,
+      titulo: r.titulo.trim() || null,
+      conteudo: r.conteudo,
+      data: r.data || null,
+      veterinarioId: this.autonomo ? null : r.veterinarioId,
+    };
+    this.salvando.set(true);
+    const requisicao = r.id ? this.service.atualizar(r.id, dados) : this.service.criar(this.petId(), dados);
+    requisicao.subscribe({
+      next: (salvo) => {
+        this.salvando.set(false);
+        this.rascunho.set(null);
+        this.carregar();
+        this.alert.success(`${salvo.tipoRotulo} salvo.`.replace('Solicitação salvo', 'Solicitação salva'));
+        if (abrirPdf) this.verPdf(salvo, janela);
+      },
+      error: (err) => {
+        janela?.close();
+        this.salvando.set(false);
+        this.alert.error(err?.error?.message ?? 'Não foi possível salvar o documento.');
+      },
+    });
+  }
+
+  /** Abre o PDF numa nova aba (ou baixa, se o navegador bloquear a aba). */
+  verPdf(d: DocumentoPet, janelaAberta: Window | null = null): void {
+    const janela = janelaAberta ?? window.open('', '_blank');
+    this.service.pdf(d.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        if (janela) {
+          janela.location.href = url;
+        } else {
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${d.tipo === 'RECEITUARIO' ? 'receituario' : 'solicitacao'}-${d.data.replaceAll('/', '-')}.pdf`;
+          a.click();
+        }
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: (err) => {
+        janela?.close();
+        this.alert.error(err?.error?.message ?? 'Não foi possível gerar o PDF.');
+      },
+    });
+  }
+
+  async excluir(d: DocumentoPet): Promise<void> {
+    const ok = await this.alert.confirm(`Excluir ${d.tipoRotulo.toLowerCase()} de ${d.data}?`, 'Excluir documento');
+    if (!ok) return;
+    this.service.excluir(d.id).subscribe({
+      next: () => {
+        this.documentos.update((lista) => lista.filter((x) => x.id !== d.id));
+        this.alert.success('Documento excluído.');
+      },
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível excluir o documento.'),
+    });
+  }
+
+  atualizar<K extends keyof Rascunho>(campo: K, valor: Rascunho[K]): void {
+    this.rascunho.update((r) => (r ? { ...r, [campo]: valor } : r));
+  }
+
+  /** Primeiras linhas do texto, para a lista. */
+  resumo(texto: string): string {
+    const limpo = texto.replace(/\s+/g, ' ').trim();
+    return limpo.length > 140 ? `${limpo.slice(0, 140)}…` : limpo;
+  }
+
+  private carregarVeterinarios(): void {
+    if (this.autonomo || this.veterinarios().length) return;
+    this.veterinarioService.listar(0, 200).subscribe({
+      next: (page) =>
+        this.veterinarios.set(
+          (page.content ?? []).filter((v) => v.id).map((v) => ({ id: v.id!, nome: v.nome ?? '' })),
+        ),
+      error: () => this.veterinarios.set([]),
+    });
+  }
+}

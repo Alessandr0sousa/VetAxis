@@ -6,6 +6,7 @@ import { InternacaoHistorico, PetHistorico, PetService } from '@features/pets';
 import { AlertService } from '@shared/services';
 import { classeStatus, rotuloStatus } from '@shared/utils';
 import { PetResumo } from '../../shared/pet-resumo/pet-resumo';
+import { PetDocumentos } from '../pet-documentos/pet-documentos';
 
 type Tipo = 'CONSULTA' | 'EXAME' | 'CIRURGIA' | 'VACINA' | 'SERVICO' | 'INTERNACAO';
 
@@ -92,7 +93,7 @@ function dataHoraBR(iso?: string | null): string {
 @Component({
   selector: 'app-pet-historico',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PetResumo, RouterLink],
+  imports: [PetResumo, RouterLink, PetDocumentos],
   templateUrl: './pet-historico.html',
   styleUrl: './pet-historico.scss',
 })
@@ -104,6 +105,11 @@ export class PetHistoricoPage implements OnInit {
   private readonly rota = inject(ActivatedRoute);
   private get id(): number {
     return this.petId() ?? Number(this.rota.snapshot.paramMap.get('id'));
+  }
+
+  /** Pet da ficha, para os receituários e solicitações. */
+  petDaFicha(): number {
+    return this.id;
   }
 
   private readonly petService = inject(PetService);

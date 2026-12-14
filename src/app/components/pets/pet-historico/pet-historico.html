@@ -24,6 +24,7 @@
     </div>
   } @else if (historico(); as h) {
     <app-pet-resumo [pet]="h.pet" titulo="Histórico" [linkHistorico]="false"></app-pet-resumo>
+    <app-pet-documentos [petId]="petDaFicha()"></app-pet-documentos>
 
     <div class="historico-resumo">
       @for (tipo of listaTipos; track tipo) {

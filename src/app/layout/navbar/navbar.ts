@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Observable, map } from 'rxjs';
 import { AutenticacaoService } from '@core/services';
 import { ClinicaService } from '@features/clinicas';
 import { PerfilService } from '@features/perfil';
@@ -44,8 +45,10 @@ export class Navbar {
       }));
   });
 
-  // Foto do veterinário autônomo
+  // Foto do veterinário autônomo ou logo da clínica (ADMIN)
   readonly fotoAberta = signal(false);
+  /** O modal edita a foto do autônomo ou a logo da clínica. */
+  readonly modoImagem = signal<'foto' | 'logo'>('foto');
   readonly enviandoFoto = signal(false);
 
   readonly user = computed(() => {
@@ -67,6 +70,9 @@ export class Navbar {
       autonomo: !!profile?.autonomo,
       /** No autônomo, o "logo da clínica" é a foto dele. */
       foto: profile?.autonomo ? this.clinicaService.urlLogo(profile?.clinicaLogo) : null,
+      /** ADMIN de clínica: pode trocar a logo (vai no topo e nos PDFs). */
+      adminClinica: !profile?.autonomo && profile?.role === 'ADMIN',
+      logoClinica: profile?.clinicaLogo ? this.clinicaService.urlLogo(profile.clinicaLogo) : null,
     };
   });
 
@@ -81,9 +87,15 @@ export class Navbar {
     }
   }
 
-  abrirFoto(): void {
+  abrirFoto(modo: 'foto' | 'logo' = 'foto'): void {
     this.menuUsuarioAberto.set(false);
+    this.modoImagem.set(modo);
     this.fotoAberta.set(true);
+  }
+
+  /** Imagem atual do modal (foto do autônomo ou logo da clínica). */
+  imagemAtual(): string | null {
+    return this.modoImagem() === 'logo' ? this.user().logoClinica : this.user().foto;
   }
 
   fecharFoto(): void {
@@ -104,11 +116,15 @@ export class Navbar {
       return;
     }
     this.enviandoFoto.set(true);
-    this.perfilService.enviarFoto(arquivo).subscribe({
-      next: (r) => {
+    const logo = this.modoImagem() === 'logo';
+    const envio: Observable<string | null> = logo
+      ? this.perfilService.enviarLogoClinica(arquivo).pipe(map((r) => r?.logo ?? null))
+      : this.perfilService.enviarFoto(arquivo).pipe(map((r) => r?.foto ?? null));
+    envio.subscribe({
+      next: (imagem) => {
         this.enviandoFoto.set(false);
-        this.userProfileService.atualizarPerfil({ clinicaLogo: r?.foto ?? null });
-        this.alertService.success('Foto atualizada.');
+        this.userProfileService.atualizarPerfil({ clinicaLogo: imagem });
+        this.alertService.success(logo ? 'Logo da clínica atualizada.' : 'Foto atualizada.');
       },
       error: (err) => {
         this.enviandoFoto.set(false);
@@ -118,11 +134,13 @@ export class Navbar {
   }
 
   async removerFoto(): Promise<void> {
-    if (!(await this.alertService.confirm('Remover a sua foto?', 'Remover foto'))) return;
-    this.perfilService.removerFoto().subscribe({
+    const logo = this.modoImagem() === 'logo';
+    const pergunta = logo ? 'Remover a logo da clínica?' : 'Remover a sua foto?';
+    if (!(await this.alertService.confirm(pergunta, logo ? 'Remover logo' : 'Remover foto'))) return;
+    (logo ? this.perfilService.removerLogoClinica() : this.perfilService.removerFoto()).subscribe({
       next: () => {
         this.userProfileService.atualizarPerfil({ clinicaLogo: null });
-        this.alertService.success('Foto removida.');
+        this.alertService.success(logo ? 'Logo removida.' : 'Foto removida.');
       },
       error: (err) => this.alertService.error(err?.error?.message || 'Erro ao remover a foto.'),
     });

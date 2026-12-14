@@ -8,6 +8,16 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+### Adicionado
+
+- Ficha do paciente: bloco **Receituários e solicitações** (a solicitação serve para exames e outros procedimentos), feitos com ou sem atendimento, com PDF no timbre da clínica (logo, dados, tutor, paciente e assinatura do veterinário com CRMV). A atendente vê e imprime; ADMIN e veterinário criam, editam e excluem.
+- Menu do usuário: **Logo da clínica** para o ADMIN da clínica (antes só o administrador do sistema trocava). A logo vai no topo do sistema e nos PDFs (orçamento, receituário e solicitação). O autônomo continua com "Minha foto".
+
+### Alterado
+
+- A sessão passa a encerrar após **15 minutos** sem atividade (antes, 5).
+- O orçamento em PDF usa o mesmo timbre do receituário e da solicitação (no autônomo: nome, CPF e CRMV do veterinário).
+
 ## [2.21.1] - 2026-12-13
 
 ### Corrigido

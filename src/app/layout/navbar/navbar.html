@@ -67,8 +67,13 @@
           <div class="user-dropdown-divisor"></div>
         }
         @if (user().autonomo) {
-          <button type="button" class="user-dropdown-item" role="menuitem" (click)="abrirFoto()">
+          <button type="button" class="user-dropdown-item" role="menuitem" (click)="abrirFoto('foto')">
             <i class="fa-regular fa-image"></i> Minha foto
+          </button>
+        }
+        @if (user().adminClinica) {
+          <button type="button" class="user-dropdown-item" role="menuitem" (click)="abrirFoto('logo')">
+            <i class="fa-regular fa-image"></i> Logo da clínica
           </button>
         }
         <button type="button" class="user-dropdown-item text-danger" role="menuitem" (click)="sair()">
@@ -84,28 +89,30 @@
     <div class="modal-dialog foto-dialog" (click)="$event.stopPropagation()">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Minha foto</h5>
+          <h5 class="modal-title">{{ modoImagem() === 'logo' ? 'Logo da clínica' : 'Minha foto' }}</h5>
           <button type="button" class="btn-close" aria-label="Fechar" (click)="fecharFoto()"></button>
         </div>
         <div class="modal-body text-center">
           <div class="foto-preview">
-            @if (user().foto; as foto) {
-              <img [src]="foto" alt="Sua foto" />
+            @if (imagemAtual(); as imagem) {
+              <img [src]="imagem" [alt]="modoImagem() === 'logo' ? 'Logo da clínica' : 'Sua foto'" />
+            } @else if (modoImagem() === 'logo') {
+              <span><i class="fa-solid fa-house-medical"></i></span>
             } @else {
               <span>{{ user().iniciais }}</span>
             }
           </div>
-          <p class="text-muted small mb-3">PNG, JPG ou GIF de até 5 MB. Ela aparece no topo do sistema.</p>
+          <p class="text-muted small mb-3">PNG, JPG ou GIF de até 5 MB. Aparece no topo do sistema e nos documentos em PDF (orçamento, receituário e solicitação).</p>
           <div class="d-flex justify-content-center gap-2">
             <label class="btn btn-primary mb-0" [class.disabled]="enviandoFoto()">
               @if (enviandoFoto()) {
                 <span class="spinner-border spinner-border-sm me-1"></span> Enviando...
               } @else {
-                <i class="fa-solid fa-upload me-1"></i> {{ user().foto ? 'Trocar foto' : 'Enviar foto' }}
+                <i class="fa-solid fa-upload me-1"></i> {{ imagemAtual() ? 'Trocar' : 'Enviar' }} {{ modoImagem() === 'logo' ? 'logo' : 'foto' }}
               }
               <input type="file" accept="image/png,image/jpeg,image/gif" hidden (change)="onFotoSelecionada($event)" [disabled]="enviandoFoto()" />
             </label>
-            @if (user().foto) {
+            @if (imagemAtual()) {
               <button type="button" class="btn btn-outline-danger" (click)="removerFoto()">
                 <i class="fa-regular fa-trash-can me-1"></i> Remover
               </button>
