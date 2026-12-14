@@ -9,6 +9,7 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 ## [Não lançado]
 
 ### Alterado
+- Ícone temporário de Natal: o cachorro do ícone do Vetlume ganhou um gorro vermelho de Papai Noel (favicon, ícone da barra, ícone do app e do iPhone). Para voltar ao normal, reverter este commit.
 - Área gerencial: contas que pagam o plano pelo Asaas e estão em dia mostram "Assinante" no lugar de **Conceder plano**, e a API recusa conceder plano a elas. Freemium, plano vencido e plano concedido continuam podendo receber.
 ### Adicionado
 - Nota fiscal de serviço (NFS-e pela Focus NFe) no detalhe da conta em Faturamento: emissão com valor e discriminação ajustáveis, situação (processando, autorizada, com erro, cancelada), PDF, atualização, envio por e-mail e cancelamento com motivo (só ADMIN). Na lista de contas, a marca da NFS-e aparece ao lado da situação.
