@@ -39,6 +39,8 @@ export interface ContaCadastrada {
   planoRotulo: string;
   vencimento: string | null;
   vencido: boolean;
+  /** Paga um plano pelo Asaas e está em dia: não recebe plano concedido. */
+  assinante: boolean;
   responsavel: string | null;
   email: string | null;
   telefone: string | null;
