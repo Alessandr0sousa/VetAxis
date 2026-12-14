@@ -18,6 +18,9 @@ interface Rascunho {
   data: string;
   veterinarioId: number | null;
   conteudo: string;
+  /** Termo novo: texto do modelo (com os campos) e o último texto preenchido automaticamente. */
+  modeloConteudo?: string;
+  textoGerado?: string;
 }
 
 /** Sugestões de título da solicitação (o campo é livre). */
@@ -119,6 +122,7 @@ export class PetDocumentos {
         this.rascunho.set({
           id: null, tipo: 'TERMO', modelo: 'COMUM', sequencia: null, ano: null, mapa: '',
           titulo: modelo.nome, data, veterinarioId, conteudo,
+          modeloConteudo: modelo.conteudo, textoGerado: conteudo,
         }),
       error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível preencher o documento.'),
     });
@@ -269,6 +273,31 @@ export class PetDocumentos {
   atualizar<K extends keyof Rascunho>(campo: K, valor: Rascunho[K]): void {
     if (campo === 'veterinarioId' && valor) this.faltaVeterinario.set(false);
     this.rascunho.update((r) => (r ? { ...r, [campo]: valor } : r));
+    if (campo === 'veterinarioId' || campo === 'data') void this.repreencherTermo();
+  }
+
+  /**
+   * Termo novo: ao escolher o veterinário (ou a data), preenche de novo o texto do modelo com ele.
+   * Se o texto já foi alterado à mão, pergunta antes de refazer.
+   */
+  private async repreencherTermo(): Promise<void> {
+    const r = this.rascunho();
+    if (!r || r.tipo !== 'TERMO' || r.id || !r.modeloConteudo) return;
+    if (r.conteudo !== r.textoGerado) {
+      const ok = await this.alert.confirm(
+        'Atualizar o texto com o veterinário e a data escolhidos? As alterações feitas no texto serão perdidas.',
+        'Atualizar documento',
+      );
+      if (!ok) return;
+    }
+    const vetId = this.autonomo ? null : r.veterinarioId;
+    this.service.preencher(this.petId(), r.modeloConteudo, vetId, r.data || null).subscribe({
+      next: ({ conteudo }) =>
+        this.rascunho.update((atual) =>
+          atual && atual.modeloConteudo === r.modeloConteudo && !atual.id ? { ...atual, conteudo, textoGerado: conteudo } : atual,
+        ),
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível preencher o documento.'),
+    });
   }
 
 
