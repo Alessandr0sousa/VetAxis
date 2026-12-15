@@ -62,9 +62,10 @@
             @for (p of d.planos; track p.codigo) {
               <th class="plano" [class.atual]="p.atual">
                 <span class="nome">{{ p.rotulo }}</span>
-                <span class="preco">{{ p.valorMensal === 0 ? 'Grátis' : reais(p.valorMensal) + '/mês' }}</span>
-                @if (p.usuarioExtra !== null && p.valorMensal > p.preco) {
-                  <span class="detalhe">{{ reais(p.preco) }} + usuários extras</span>
+                @let valor = valorComModulos(p);
+                <span class="preco">{{ valor === 0 ? 'Grátis' : reais(valor) + '/mês' }}</span>
+                @if (valor > p.preco) {
+                  <span class="detalhe">{{ reais(p.preco) }} + {{ p.usuarioExtra !== null ? 'usuários extras e módulos' : 'módulos' }}</span>
                 }
                 @if (p.atual) { <span class="badge-atual">Plano atual</span> }
               </th>
@@ -125,6 +126,51 @@
         </tfoot>
       </table>
     </div>
+
+    <section class="modulos">
+      <h5><i class="fa-solid fa-puzzle-piece me-1"></i> Módulos</h5>
+      <p class="text-muted small">
+        @if (assinaturaEmDia(d)) {
+          Contrate à parte: o módulo é liberado na hora e entra na próxima mensalidade. Cancelado, vale até o vencimento do plano.
+        } @else {
+          Marque os módulos que quer junto com o plano: eles entram na assinatura e são liberados quando o pagamento for confirmado.
+        }
+      </p>
+      <div class="modulos-lista">
+        @for (m of modulosVisiveis(d); track m.codigo) {
+          <article class="modulo card" [class.ativo]="m.ativo">
+            <div class="card-body">
+              <div class="topo">
+                <strong>{{ m.rotulo }}</strong>
+                @if (m.ativo) { <span class="badge text-bg-success">Ativo</span> }
+              </div>
+              <span class="situacao-modulo">{{ situacaoModulo(m) }}</span>
+              <div class="acoes">
+                @if (contratado(m)) {
+                  <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="!!enviando()" (click)="cancelarModulo(m)">
+                    @if (enviando() === m.codigo) { <span class="spinner-border spinner-border-sm me-1"></span> }
+                    Cancelar módulo
+                  </button>
+                } @else if (podeContratar(m)) {
+                  @if (assinaturaEmDia(d)) {
+                    <button type="button" class="btn btn-sm btn-primary" [disabled]="!!enviando()" (click)="contratarModulo(m)">
+                      @if (enviando() === m.codigo) { <span class="spinner-border spinner-border-sm me-1"></span> }
+                      Contratar por {{ reais(m.preco) }}/mês
+                    </button>
+                  } @else if (!d.assinatura.planoSolicitado) {
+                    <label class="form-check mb-0">
+                      <input class="form-check-input" type="checkbox" [checked]="escolhidos().has(m.codigo)"
+                        (change)="alternarEscolha(m.codigo, $any($event.target).checked)" />
+                      <span class="form-check-label">Incluir ao assinar o plano (+{{ reais(m.preco) }}/mês)</span>
+                    </label>
+                  }
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
 
     @if (d.assinatura.ativa && d.conta.tipo === 'CLINICA') {
       <p class="text-end">

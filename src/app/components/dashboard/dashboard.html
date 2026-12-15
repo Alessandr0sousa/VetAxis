@@ -23,7 +23,7 @@
       <span class="kpi-label">Pets cadastrados</span>
     </a>
 
-    @if (!ehAutonomo) {
+    @if (comInternacao()) {
       <a class="kpi-card" routerLink="/internacoes">
         <span class="kpi-icon kpi-orange"><i class="fa-solid fa-procedures"></i></span>
         <strong class="kpi-value">{{ totalInternados() }}</strong>

@@ -114,3 +114,17 @@ tr.alterado td {
 }
 
 .status-chip { display: inline-block; }
+
+.modulos-conta {
+  min-width: 190px;
+
+  .modulo-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .cobrar { font-size: 0.8rem; }
+}

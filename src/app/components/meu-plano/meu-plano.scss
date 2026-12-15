@@ -73,3 +73,37 @@
     font-weight: 600;
   }
 }
+
+.modulos {
+  margin-top: 1.5rem;
+
+  h5 { font-size: 1rem; font-weight: 600; }
+
+  .modulos-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .modulo {
+    &.ativo { border-color: #0d9488; }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .situacao-modulo {
+      font-size: 0.85rem;
+      color: var(--va-text-muted);
+    }
+  }
+}

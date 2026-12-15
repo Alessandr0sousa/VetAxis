@@ -1,3 +1,5 @@
+import { RecursosPlano } from '@features/planos';
+
 export interface MenuItem {
   label: string;
   icon: string;
@@ -9,6 +11,6 @@ export interface MenuItem {
   roles?: string[];
   /** Esconde o item do veterinário autônomo. */
   ocultoAutonomo?: boolean;
-  /** Tela que depende do plano da conta (some quando o plano não a inclui, ex.: Freemium). */
-  recurso?: 'exames' | 'vacinas' | 'historicoPet' | 'financeiro';
+  /** Tela que depende do plano ou dos módulos da conta (some quando não estão incluídos, ex.: Freemium). */
+  recurso?: keyof RecursosPlano;
 }

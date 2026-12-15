@@ -4,13 +4,20 @@ import { UserProfileService } from '@infrastructure/storage';
 import { RecursosPlano } from '../models/plano.model';
 import { PlanoService } from './plano.service';
 
-/** Clínicas e planos pagos têm todas as telas. */
-const TODOS: RecursosPlano = { exames: true, vacinas: true, historicoPet: true, financeiro: true };
+/** Sem resposta da API, não esconde nada (o backend continua barrando o que o plano não inclui). */
+const TODOS: RecursosPlano = {
+  exames: true,
+  vacinas: true,
+  historicoPet: true,
+  financeiro: true,
+  internacao: true,
+  internacaoLeitura: true,
+};
 
 /**
- * Telas incluídas no plano da conta logada (o Freemium não tem agenda de exames e vacinas nem
- * histórico do pet). Só o autônomo pode estar no Freemium: para os demais, tudo liberado sem
- * consultar a API. Fica em cache por conta (clínica): outra conta logada carrega de novo.
+ * Telas incluídas no plano e nos módulos da conta logada (o Freemium não tem agenda de exames e
+ * vacinas nem histórico do pet; a internação depende do módulo). Fica em cache por conta
+ * (clínica): outra conta logada carrega de novo; recarregar() busca de novo (ex.: módulo contratado).
  */
 @Injectable({ providedIn: 'root' })
 export class RecursosDoPlanoService {
@@ -22,14 +29,10 @@ export class RecursosDoPlanoService {
   readonly recursos = signal<RecursosPlano>(TODOS);
 
   carregar(): Observable<RecursosPlano> {
-    if (!this.perfil.ehAutonomo()) {
-      this.recursos.set(TODOS);
-      return of(TODOS);
-    }
     const clinicaId = this.perfil.getClinicaId();
     if (this.cache?.clinicaId !== clinicaId) {
       const recursos$ = this.planos.meu().pipe(
-        map((p) => p.recursos ?? TODOS),
+        map((p) => ({ ...TODOS, ...p.recursos })),
         // Sem resposta da API, não esconde nada: o backend continua barrando o que o plano não inclui
         catchError(() => of(TODOS)),
         tap((r) => this.recursos.set(r)),
@@ -38,5 +41,11 @@ export class RecursosDoPlanoService {
       this.cache = { clinicaId, recursos$ };
     }
     return this.cache.recursos$;
+  }
+
+  /** Descarta o cache e carrega de novo (depois de mudar plano ou módulos). */
+  recarregar(): void {
+    this.cache = null;
+    this.carregar().subscribe();
   }
 }
