@@ -16,6 +16,7 @@
   @case ('agendar') {
     <app-consultas-form-agendamentos
       [tipoAgendamento]="tipo"
+      [dto]="agendamentoEmEdicao()"
       (cancelar)="voltarParaLista()"
     ></app-consultas-form-agendamentos>
   }
