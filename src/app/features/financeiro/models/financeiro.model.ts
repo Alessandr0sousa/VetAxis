@@ -339,6 +339,14 @@ export interface NotaFiscal extends NotaFiscalResumo {
   criadaEm: string;
 }
 
+/** POST /financeiro/notas-fiscais/{id}/whatsapp */
+export interface MensagemWhatsappNota {
+  telefone: string | null;
+  mensagem: string;
+  link: string;
+  url: string;
+}
+
 /** GET /financeiro/contas/{id}/nota-fiscal */
 export interface PreviaNotaFiscal {
   contaId: number;
@@ -373,7 +381,18 @@ export interface ConfiguracaoFiscal {
   temTokenHomologacao?: boolean;
   temTokenProducao?: boolean;
   certificadoValidoAte?: string | null;
-  endereco?: { cidade: string | null; uf: string | null; completo: boolean };
+  /** Contato e endereço ficam no cadastro da clínica. */
+  email: string | null;
+  telefone: string | null;
+  endereco: {
+    cep: string | null;
+    logradouro: string | null;
+    numero: string | null;
+    bairro: string | null;
+    cidade: string | null;
+    uf: string | null;
+    completo: boolean;
+  };
   avisos?: string[];
   /** Só no envio (conta própria na Focus); nunca volta da API. */
   tokenHomologacao?: string | null;

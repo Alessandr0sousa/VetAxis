@@ -21,6 +21,44 @@
   .total { font-size: 0.9rem; }
 }
 
+/* Situação da conta: botões com a contagem, como no histórico do pet */
+.situacoes {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.resumo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #475569;
+  font-size: 0.82rem;
+
+  i { color: var(--cor, #64748b); }
+
+  &:not(:disabled):hover { border-color: var(--cor); }
+  &:disabled { opacity: 0.45; }
+
+  &.ativo {
+    background: var(--cor);
+    border-color: var(--cor);
+    color: #fff;
+
+    i { color: #fff; }
+  }
+}
+
+.situacao-receber { --cor: #b45309; }
+.situacao-paga { --cor: #15803d; }
+.situacao-cancelada { --cor: #dc2626; }
+.situacao-todas { --cor: #0f766e; }
+
 .nav-tabs .nav-link {
   font-weight: 600;
 

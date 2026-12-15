@@ -406,6 +406,10 @@ body {
 
   &:hover { border-color: #86c5ad; color: #1f5f4f; }
   &.perigo { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+
+  /* O Bootstrap apaga a borda e o fundo do .btn com foco ou pressionado */
+  &.btn:is(:focus-visible, :active) { border-color: #86c5ad; background: var(--va-surface); color: #1f5f4f; }
+  &.btn.perigo:is(:focus-visible, :active) { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
 }
 
 .total-pilula {
@@ -806,6 +810,16 @@ form .field > .form-label {
 
 .swal2-container {
   z-index: 20000 !important;
+}
+
+/* Campo da janela (ex.: e-mail da nota): sem isto, a largura total somada à margem vaza da janela */
+.swal2-popup .swal2-input {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0.75rem 2rem 0.25rem;
+  justify-self: stretch;
 }
 
 .swal2-confirm {

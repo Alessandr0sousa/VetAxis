@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
-  ApuracaoComissoes, AtendimentoAFaturar, ConfiguracaoFiscal, Conta, ContaPayload, ContaResumo, Despesa, NotaFiscal, Pagina, Preco,
+  ApuracaoComissoes, AtendimentoAFaturar, ConfiguracaoFiscal, Conta, ContaPayload, ContaResumo, Despesa, MensagemWhatsappNota, NotaFiscal, Pagina, Preco,
   PrecoServico, PreviaConta, PreviaNotaFiscal,
   FechamentoComissao, LinhaComissao, RecebimentoPayload, RegraComissao, RegraComissaoPayload, RelatorioCaixa,
 } from '../models/financeiro.model';
@@ -119,6 +119,11 @@ export class FinanceiroService {
 
   enviarNotaFiscal(id: number, emails: string[]): Observable<NotaFiscal> {
     return this.http.post<NotaFiscal>(`${this.url}/notas-fiscais/${id}/email`, { emails });
+  }
+
+  /** Mensagem com o link do PDF da nota para abrir no WhatsApp. */
+  whatsappNotaFiscal(id: number): Observable<MensagemWhatsappNota> {
+    return this.http.post<MensagemWhatsappNota>(`${this.url}/notas-fiscais/${id}/whatsapp`, {});
   }
 
   // ---- Despesas

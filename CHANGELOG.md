@@ -9,11 +9,22 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 ## [Não lançado]
 
 ### Adicionado
-- Nota fiscal de serviço (NFS-e pela Focus NFe) no detalhe da conta em Faturamento: emissão com valor e discriminação ajustáveis, situação (processando, autorizada, com erro, cancelada), PDF, atualização, envio por e-mail e cancelamento com motivo (só ADMIN). Na lista de contas, a marca da NFS-e aparece ao lado da situação.
-- Tela Financeiro › Notas fiscais (ADMIN e atendente): lista com filtros, detalhe com os erros da prefeitura, PDF e XML.
-- Configuração fiscal (só ADMIN): ambiente, padrão (Nacional ou da prefeitura), dados do prestador, tributação (regime, LC 116, códigos, ISS), texto padrão, emissão automática ao quitar a conta e envio do certificado A1 para a Focus NFe. Também aceita os tokens de uma conta própria da clínica na Focus.
+- Nota fiscal de serviço (NFS-e pela Focus NFe) no detalhe da conta em Faturamento: emissão com valor e discriminação ajustáveis, situação (processando, autorizada, com erro, cancelada), PDF, atualização, envio por e-mail ou pelo WhatsApp e cancelamento com motivo (só ADMIN). Na lista de contas, a marca da NFS-e aparece ao lado da situação.
+- Tela Financeiro › Notas fiscais (ADMIN e atendente): lista com filtros, detalhe com os erros da prefeitura, PDF, XML e envio por e-mail ou pelo WhatsApp (mensagem pronta com o link do PDF).
+- Configuração fiscal (só ADMIN): ambiente, padrão (Nacional ou da prefeitura), dados do prestador, tributação (regime, LC 116, códigos, ISS), texto padrão, emissão automática ao quitar a conta e envio do certificado A1 para a Focus NFe. Também aceita os tokens de uma conta própria da clínica na Focus. Contato e endereço do prestador são preenchidos ali mesmo (com busca pelo CEP), inclusive pelo autônomo, e o envio do certificado salva os dados antes.
 - Módulo Internação (R$ 79/mês, só no Clínica Essencial; incluso no Profissional): em Meu plano, contratar e cancelar à parte com a assinatura em dia ou marcar junto com o plano; em Configurações › Planos, o ADMIN_SISTEMA liga e desliga (cortesia ou cobrado). Menu, rotas, dashboard e telas de internação seguem o módulo: sem ele, as internações ficam só para consulta, alta e óbito.
 - Módulo Fiscal (R$ 79/mês, planos pagos): em Meu plano e em Configurações › Planos, como o da Internação. Sem ele, somem a emissão de NFS-e no Faturamento e o item Notas fiscais; as notas já emitidas continuam aparecendo na conta, com o PDF.
+
+### Alterado
+- Agendamento de consulta não pede mais a anamnese: ela é preenchida pelo veterinário no atendimento.
+- O atendente não vê mais os botões de iniciar, laudar e editar em consultas, exames, cirurgias e vacinas: o atendimento fica com o veterinário e o administrador da clínica. Os serviços continuam com ele.
+- Faturamento › Contas: a situação (A receber, Pagas, Canceladas, Todas) é escolhida por botões com a contagem de cada uma, no lugar da lista suspensa. A contagem segue a busca e o período.
+- Notas fiscais: as ações da lista usam o botão quadrado padrão e o motivo da recusa ocupa até duas linhas (texto completo ao passar o mouse e no detalhe da nota).
+
+### Corrigido
+- Escala do autônomo não mostra mais o aviso "Sem permissão" ao abrir.
+- Campo de texto das janelas de confirmação (ex.: e-mail da nota) não passa mais da borda, e os botões quadrados das listas mantêm a borda depois do clique.
+- Emitir NFS-e pelo detalhe da conta: a janela de emissão abria escondida atrás do detalhe.
 
 ## [2.23.1] - 2026-12-14
 

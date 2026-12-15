@@ -62,8 +62,8 @@ export class Vacinas {
     }
 
     this.agendamentoService.atualizarAgendamento(atualizado).subscribe({
-      error: () => {
-        this.alertService.error('Erro ao iniciar vacina');
+      error: (err) => {
+        this.alertService.error(err?.error?.message || 'Erro ao iniciar vacina');
         this.voltarParaLista();
       },
     });

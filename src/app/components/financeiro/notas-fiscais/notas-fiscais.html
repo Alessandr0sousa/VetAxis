@@ -50,23 +50,24 @@
                 <td>
                   <span class="status-chip nota-{{ n.status.toLowerCase() }}">{{ n.statusRotulo }}</span>
                   @if (n.status === 'ERRO' && n.erros.length) {
-                    <div class="small text-danger">{{ n.erros[0].mensagem }}</div>
+                    <div class="small text-danger erro-resumo" [title]="n.erros[0].mensagem">{{ n.erros[0].mensagem }}</div>
                   }
                 </td>
                 <td class="text-end text-nowrap acoes">
                   @if (n.urlPdf) {
-                    <a class="btn btn-sm" title="PDF (DANFSe)" [href]="n.urlPdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf"></i></a>
+                    <a class="btn btn-sm btn-quadrado" title="PDF (DANFSe)" [href]="n.urlPdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf"></i></a>
                   }
                   @if (n.urlXml) {
-                    <a class="btn btn-sm" title="XML" [href]="n.urlXml" target="_blank" rel="noopener"><i class="fa-regular fa-file-code"></i></a>
+                    <a class="btn btn-sm btn-quadrado" title="XML" [href]="n.urlXml" target="_blank" rel="noopener"><i class="fa-regular fa-file-code"></i></a>
                   }
                   @if (n.status === 'PROCESSANDO') {
-                    <button type="button" class="btn btn-sm" title="Atualizar situação" (click)="atualizar(n)"><i class="fa-solid fa-rotate"></i></button>
+                    <button type="button" class="btn btn-sm btn-quadrado" title="Atualizar situação" (click)="atualizar(n)"><i class="fa-solid fa-rotate"></i></button>
                   }
                   @if (n.status === 'AUTORIZADA') {
-                    <button type="button" class="btn btn-sm" title="Enviar por e-mail" (click)="enviar(n)"><i class="fa-regular fa-envelope"></i></button>
+                    <button type="button" class="btn btn-sm btn-quadrado" title="Enviar pelo WhatsApp" (click)="whatsapp(n)"><i class="fa-brands fa-whatsapp"></i></button>
+                    <button type="button" class="btn btn-sm btn-quadrado" title="Enviar por e-mail" (click)="enviar(n)"><i class="fa-regular fa-envelope"></i></button>
                     @if (gestor) {
-                      <button type="button" class="btn btn-sm text-danger" title="Cancelar nota" (click)="cancelar(n)"><i class="fa-solid fa-ban"></i></button>
+                      <button type="button" class="btn btn-sm btn-quadrado perigo" title="Cancelar nota" (click)="cancelar(n)"><i class="fa-solid fa-ban"></i></button>
                     }
                   }
                 </td>
@@ -131,6 +132,9 @@
           <div class="modal-footer">
             @if (n.url) {
               <a class="btn btn-outline-secondary me-auto" [href]="n.url" target="_blank" rel="noopener">Consultar na prefeitura</a>
+            }
+            @if (n.status === 'AUTORIZADA') {
+              <button type="button" class="btn btn-outline-secondary" (click)="whatsapp(n)"><i class="fa-brands fa-whatsapp me-1"></i> WhatsApp</button>
             }
             @if (n.urlXml) {
               <a class="btn btn-outline-secondary" [href]="n.urlXml" target="_blank" rel="noopener"><i class="fa-regular fa-file-code me-1"></i> XML</a>
@@ -199,8 +203,11 @@
                 <input class="formControl" [(ngModel)]="c.razaoSocial" maxlength="160" />
               </div>
               <div class="col-6 col-md-4">
-                <label class="form-label">Inscrição municipal *</label>
+                <label class="form-label">Inscrição municipal{{ c.padrao === 'MUNICIPAL' ? ' *' : '' }}</label>
                 <input class="formControl" [(ngModel)]="c.inscricaoMunicipal" maxlength="30" />
+                @if (c.padrao === 'NACIONAL') {
+                  <div class="form-text">Deixe vazio se a nota for recusada por a inscrição não constar no cadastro nacional (CNC).</div>
+                }
               </div>
               <div class="col-6 col-md-4">
                 <label class="form-label">Município (código IBGE) *</label>
@@ -212,9 +219,43 @@
                 <input class="formControl" [(ngModel)]="c.codigoCnae" maxlength="10" placeholder="7500100" />
               </div>
             </div>
-            @if (c.endereco && !c.endereco.completo) {
-              <div class="alert alert-warning py-2 small mt-2 mb-0">Complete o endereço da clínica (logradouro, cidade e CEP) em Configurações: ele é enviado à Focus no cadastro da empresa.</div>
-            }
+
+            <h6 class="secao-config">Contato e endereço</h6>
+            <div class="row g-2">
+              <div class="col-12 col-md-8">
+                <label class="form-label" for="nfEmail">E-mail</label>
+                <input id="nfEmail" type="email" class="formControl" [(ngModel)]="c.email" maxlength="120" />
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label" for="nfTelefone">Telefone</label>
+                <input id="nfTelefone" class="formControl" inputmode="tel" [(ngModel)]="c.telefone" maxlength="15" placeholder="(00) 00000-0000" />
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="nfCep">CEP</label>
+                <input id="nfCep" class="formControl" inputmode="numeric" [(ngModel)]="c.endereco.cep" (change)="buscarCep(c.endereco.cep ?? '')" maxlength="9" placeholder="00000-000" />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label" for="nfLogradouro">Logradouro</label>
+                <input id="nfLogradouro" class="formControl" [(ngModel)]="c.endereco.logradouro" maxlength="255" />
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="nfNumero">Número</label>
+                <input id="nfNumero" class="formControl" [(ngModel)]="c.endereco.numero" maxlength="20" />
+              </div>
+              <div class="col-12 col-md-5">
+                <label class="form-label" for="nfBairro">Bairro</label>
+                <input id="nfBairro" class="formControl" [(ngModel)]="c.endereco.bairro" maxlength="120" />
+              </div>
+              <div class="col-8 col-md-5">
+                <label class="form-label" for="nfCidade">Cidade</label>
+                <input id="nfCidade" class="formControl" [(ngModel)]="c.endereco.cidade" maxlength="120" />
+              </div>
+              <div class="col-4 col-md-2">
+                <label class="form-label" for="nfUf">UF</label>
+                <input id="nfUf" class="formControl" [(ngModel)]="c.endereco.uf" maxlength="2" />
+              </div>
+            </div>
+            <p class="small text-muted mt-2 mb-0">Estes dados atualizam o cadastro da clínica e são enviados à Focus com o certificado.</p>
 
             <h6 class="secao-config">Tributação</h6>
             <div class="row g-2">
@@ -269,9 +310,6 @@
                 <span class="status-chip nota-processando">Certificado ainda não enviado</span>
               }
             </div>
-            @if (!c.configurada) {
-              <p class="small text-muted">Salve a configuração antes de enviar o certificado.</p>
-            }
             <div class="row g-2 align-items-end">
               <div class="col-12 col-md-6">
                 <label class="form-label">Arquivo (.pfx ou .p12)</label>
@@ -282,10 +320,10 @@
                 <input type="password" class="formControl" autocomplete="new-password" [ngModel]="senhaCertificado()" (ngModelChange)="senhaCertificado.set($event)" />
               </div>
               <div class="col-4 col-md-2">
-                <button type="button" class="btn btn-outline-primary w-100" [disabled]="salvando() || !c.configurada" (click)="enviarCertificado()">Enviar</button>
+                <button type="button" class="btn btn-outline-primary w-100" [disabled]="salvando()" (click)="enviarCertificado()">Enviar</button>
               </div>
             </div>
-            <p class="small text-muted mt-1 mb-0">O certificado vai direto para a Focus NFe e não fica guardado no Vetlume.</p>
+            <p class="small text-muted mt-1 mb-0">Ao enviar, os dados acima também são salvos. O certificado é repassado à Focus NFe e não fica guardado no Vetlume.</p>
 
             <button type="button" class="btn btn-link btn-sm px-0 mt-2" (click)="tokensManuais.set(!tokensManuais())">
               {{ tokensManuais() ? 'Ocultar' : 'A clínica já tem conta própria na Focus NFe?' }}

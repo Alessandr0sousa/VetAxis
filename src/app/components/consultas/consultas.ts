@@ -77,7 +77,7 @@ export class Consultas {
           this.emAtendimento.set(normalizarAgendamento({ ...item, ...agendamento }));
           this.modo.set('atendimento');
         },
-        error: () => this.alertService.error('Não foi possível iniciar a consulta.'),
+        error: (err) => this.alertService.error(err?.error?.message || 'Não foi possível iniciar a consulta.'),
       });
   }
 

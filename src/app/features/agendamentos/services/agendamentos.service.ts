@@ -574,18 +574,6 @@ export class AgendamentosService extends ApiService {
         `${this.endpoint}/consultas/${payload.id}`,
         payload,
       ).pipe(
-        catchError((error) => {
-          if (error?.status === 403) {
-            console.warn(
-              'AgendamentosService.atualizarConsulta - 403 no endpoint específico, tentando fallback no endpoint genérico',
-            );
-            return this.put<ConsultasFormAgendamentosModel>(
-              `${this.endpoint}/${payload.id}`,
-              payload,
-            );
-          }
-          return throwError(() => error);
-        }),
         tap((atualizado) => {
           const listaAtual = this.agendamentosSource.value.map((a) =>
             a.id === atualizado.id ? atualizado : a,
@@ -679,17 +667,6 @@ export class AgendamentosService extends ApiService {
       }
 
       return updateRequest$.pipe(
-        catchError((error: any) => {
-          // Se receber 403, tentar endpoint genérico como fallback
-          if (error?.status === 403) {
-            console.warn('⚠️ Recebido 403 no endpoint específico, tentando endpoint genérico:', `${this.endpoint}/${payload.id}`);
-            return this.put<ConsultasFormAgendamentosModel>(
-              `${this.endpoint}/${payload.id}`,
-              payloadComStatus,
-            );
-          }
-          return throwError(() => error);
-        }),
         tap((atualizado) => {
           const listaAtual = this.agendamentosSource.value.map((a) =>
             a.id === atualizado.id ? atualizado : a,

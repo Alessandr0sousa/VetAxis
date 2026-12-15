@@ -1,3 +1,16 @@
+td.acoes .btn { margin-left: 0.25rem; }
+
+/* Na lista, o motivo da recusa ocupa até duas linhas; o texto completo fica no detalhe da nota */
+.erro-resumo {
+  display: -webkit-box;
+  min-width: 180px;
+  max-width: 220px;
+  margin-top: 0.2rem;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
 .erros-nota {
   margin: 0.5rem 0 0;
   padding: 0.5rem 0.75rem 0.5rem 1.75rem;

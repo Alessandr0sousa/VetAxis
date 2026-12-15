@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Subscription, forkJoin } from 'rxjs';
 import {
   AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, FORMAS_RECEBIMENTO, FinanceiroService, FormaPagamento,
   ItemConta, PreviaNotaFiscal, ROTULO_STATUS_CONTA, StatusConta, dataBR, hojeISO, reais, somarDias,
@@ -8,7 +9,7 @@ import { RecursosDoPlanoService } from '@features/planos';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
 import { CampoMoedaDirective } from '@shared/directives';
-import { classeStatus, rotuloStatus } from '@shared/utils';
+import { abrirEmOutraAba, classeStatus, rotuloStatus } from '@shared/utils';
 
 type Aba = 'aFaturar' | 'contas';
 
@@ -51,6 +52,14 @@ const ROTULO_TIPO: Record<string, string> = {
   INTERNACAO: 'Internação',
 };
 
+/** Filtro de situação da aba Contas (status aceitos pela API; vazio = todas). */
+const SITUACOES = [
+  { status: 'ABERTA,PARCIAL', rotulo: 'A receber', icone: 'fa-solid fa-hand-holding-dollar', classe: 'situacao-receber' },
+  { status: 'PAGA', rotulo: 'Pagas', icone: 'fa-solid fa-circle-check', classe: 'situacao-paga' },
+  { status: 'CANCELADA', rotulo: 'Canceladas', icone: 'fa-solid fa-ban', classe: 'situacao-cancelada' },
+  { status: '', rotulo: 'Todas', icone: 'fa-solid fa-list', classe: 'situacao-todas' },
+];
+
 /**
  * Faturamento: atendimentos a faturar (valor da tabela de preços, ajustável), contas a receber e
  * recebimentos (podem ser em partes). O atendente só vê as contas e registra recebimentos.
@@ -87,7 +96,11 @@ export class FinanceiroFaturamento implements OnInit {
   readonly totalAFaturar = computed(() => this.aFaturar().reduce((s, a) => s + a.valorPrevisto, 0));
 
   // ---- Contas
+  readonly situacoes = SITUACOES;
   readonly filtroStatus = signal('ABERTA,PARCIAL');
+  /** Contas por situação, com a busca e o período atuais (null enquanto não carrega). */
+  readonly contagens = signal<Record<string, number> | null>(null);
+  private contando?: Subscription;
   readonly busca = signal('');
   readonly contasDe = signal('');
   readonly contasAte = signal('');
@@ -152,6 +165,21 @@ export class FinanceiroFaturamento implements OnInit {
   }
 
   // ======================= Contas =======================
+  filtrarSituacao(status: string): void {
+    this.filtroStatus.set(status);
+    this.carregarContas();
+  }
+
+  /** Total de cada situação para os botões do filtro; se falhar, eles ficam sem o número. */
+  private contarSituacoes(): void {
+    const filtros = { busca: this.busca(), de: this.contasDe(), ate: this.contasAte() };
+    this.contando?.unsubscribe();
+    this.contando = forkJoin(SITUACOES.map((s) => this.service.contas({ ...filtros, status: s.status }, 0, 1))).subscribe({
+      next: (paginas) => this.contagens.set(Object.fromEntries(SITUACOES.map((s, i) => [s.status, paginas[i].totalElements]))),
+      error: () => this.contagens.set(null),
+    });
+  }
+
   carregarContas(pagina = 0): void {
     this.carregandoContas.set(true);
     this.service.contas({ status: this.filtroStatus(), busca: this.busca(), de: this.contasDe(), ate: this.contasAte() }, pagina).subscribe({
@@ -167,6 +195,7 @@ export class FinanceiroFaturamento implements OnInit {
         this.alert.error(err?.error?.message ?? 'Não foi possível carregar as contas.');
       },
     });
+    this.contarSituacoes(); // depois da lista, para não atrasá-la
   }
 
   novaConta(): void {
@@ -293,6 +322,14 @@ export class FinanceiroFaturamento implements OnInit {
       next: () => this.alert.success('A nota será enviada por e-mail em instantes.'),
       error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível enviar a nota.'),
     });
+  }
+
+  /** Abre o WhatsApp com a mensagem e o link do PDF (sem telefone, o WhatsApp pede o contato). */
+  whatsappNota(conta: Conta): void {
+    const nota = conta.notaFiscal;
+    if (!nota) return;
+    abrirEmOutraAba(this.service.whatsappNotaFiscal(nota.id), (err) =>
+      this.alert.error(err?.error?.message ?? 'Não foi possível montar a mensagem do WhatsApp.'));
   }
 
   private reabrirDetalhe(contaId: number): void {

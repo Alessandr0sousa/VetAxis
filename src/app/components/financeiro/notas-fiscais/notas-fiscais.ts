@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Observable, switchMap, tap } from 'rxjs';
 import {
   ConfiguracaoFiscal, FinanceiroService, NotaFiscal, REGIMES_ESPECIAIS, REGIMES_TRIBUTARIOS, StatusNotaFiscal, dataBR, reais,
 } from '@features/financeiro';
 import { UserProfileService } from '@infrastructure/storage';
-import { AlertService } from '@shared/services';
+import { AlertService, ViaCepService } from '@shared/services';
+import { abrirEmOutraAba } from '@shared/utils';
 
 /**
  * Notas fiscais de serviço (NFS-e pela Focus NFe): lista das notas emitidas a partir das contas a
@@ -20,6 +22,7 @@ import { AlertService } from '@shared/services';
 export class FinanceiroNotasFiscais implements OnInit {
   private readonly service = inject(FinanceiroService);
   private readonly alert = inject(AlertService);
+  private readonly viaCep = inject(ViaCepService);
 
   readonly gestor = inject(UserProfileService).possuiPerfil(['ADMIN', 'ADMIN_SISTEMA']);
   readonly reais = reais;
@@ -114,6 +117,12 @@ export class FinanceiroNotasFiscais implements OnInit {
     });
   }
 
+  /** Abre o WhatsApp com a mensagem e o link do PDF (sem telefone, o WhatsApp pede o contato). */
+  whatsapp(n: NotaFiscal): void {
+    abrirEmOutraAba(this.service.whatsappNotaFiscal(n.id), (err) =>
+      this.alert.error(err?.error?.message ?? 'Não foi possível montar a mensagem do WhatsApp.'));
+  }
+
   private substituir(nota: NotaFiscal): void {
     this.notas.update((l) => l.map((n) => (n.id === nota.id ? nota : n)));
     if (this.detalhe()?.id === nota.id) this.detalhe.set(nota);
@@ -137,18 +146,50 @@ export class FinanceiroNotasFiscais implements OnInit {
     this.certificado.set(input.files?.[0] ?? null);
   }
 
-  salvarConfiguracao(): void {
-    const c = this.config();
-    if (!c) return;
-    this.salvando.set(true);
-    this.service.salvarConfiguracaoFiscal({
+  /** CEP completo: preenche o endereço e, se estiver vazio, o código IBGE do município. */
+  buscarCep(valor: string): void {
+    const cep = valor.replace(/\D/g, '');
+    if (cep.length !== 8) return;
+    this.viaCep.buscarCep(cep).subscribe({
+      next: (r) => {
+        if (r.erro) {
+          this.alert.warning('CEP não encontrado.');
+          return;
+        }
+        this.config.update((c) => c && {
+          ...c,
+          codigoMunicipio: c.codigoMunicipio || r.ibge,
+          endereco: {
+            ...c.endereco,
+            logradouro: r.logradouro || c.endereco.logradouro,
+            bairro: r.bairro || c.endereco.bairro,
+            cidade: r.localidade,
+            uf: r.uf,
+          },
+        });
+      },
+      error: () => this.alert.warning('Não foi possível consultar o CEP. Preencha o endereço à mão.'),
+    });
+  }
+
+  private gravar(c: ConfiguracaoFiscal): Observable<ConfiguracaoFiscal> {
+    return this.service.salvarConfiguracaoFiscal({
       ...c,
       aliquotaIss: Number(c.aliquotaIss) || 0,
       regimeTributario: Number(c.regimeTributario),
       regimeEspecialTributacao: c.regimeEspecialTributacao || null,
+      email: c.email?.trim() || null,
+      telefone: c.telefone?.trim() || null,
       tokenHomologacao: c.tokenHomologacao || null,
       tokenProducao: c.tokenProducao || null,
-    }).subscribe({
+    });
+  }
+
+  salvarConfiguracao(): void {
+    const c = this.config();
+    if (!c) return;
+    this.salvando.set(true);
+    this.gravar(c).subscribe({
       next: (salva) => {
         this.salvando.set(false);
         this.config.set({ ...salva, tokenHomologacao: '', tokenProducao: '' });
@@ -161,21 +202,29 @@ export class FinanceiroNotasFiscais implements OnInit {
     });
   }
 
+  /** Salva os dados da tela e envia o certificado (a Focus recebe o cadastro junto com ele). */
   enviarCertificado(): void {
+    const c = this.config();
+    if (!c) return;
     const arquivo = this.certificado();
     if (!arquivo || !this.senhaCertificado()) {
       this.alert.warning('Selecione o arquivo do certificado (.pfx) e informe a senha.');
       return;
     }
     this.salvando.set(true);
-    this.service.enviarCertificado(arquivo, this.senhaCertificado()).subscribe({
+    // Sem o token do ambiente a API não aceita a emissão ativa: ela é ligada depois do certificado
+    const temToken = c.ambiente === 'PRODUCAO' ? c.temTokenProducao || !!c.tokenProducao : c.temTokenHomologacao || !!c.tokenHomologacao;
+    this.gravar({ ...c, ativo: c.ativo && temToken }).pipe(
+      tap((salva) => this.config.set({ ...salva, tokenHomologacao: '', tokenProducao: '' })),
+      switchMap(() => this.service.enviarCertificado(arquivo, this.senhaCertificado())),
+    ).subscribe({
       next: (salva) => {
         this.salvando.set(false);
         this.certificado.set(null);
         this.senhaCertificado.set('');
-        this.config.update((c) => ({ ...(c ?? salva), ...salva, tokenHomologacao: '', tokenProducao: '' }));
+        this.config.set({ ...salva, tokenHomologacao: '', tokenProducao: '' });
         this.alert.success(
-          'Certificado enviado e clínica cadastrada na Focus NFe.' + (salva.avisos?.length ? ' ' + salva.avisos.join(' ') : ''),
+          'Certificado enviado e clínica cadastrada na Focus NFe.' + (salva.ativo ? '' : ' Para emitir notas, ligue "Emissão ativa" e salve.') + (salva.avisos?.length ? ' ' + salva.avisos.join(' ') : ''),
         );
       },
       error: (err) => {
