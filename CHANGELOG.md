@@ -10,6 +10,7 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ### Adicionado
 - Histórico do pet: botão **Editar** em cada atendimento da linha do tempo (consulta, exame, cirurgia, vacina e serviço), só para ADMIN e veterinário. Ele fecha o histórico e abre a tela do tipo já na edição: o atendimento concluído no formulário do atendimento (como o "Editar" do cartão do dia) e o ainda não realizado no formulário de agendamento (como o "Editar" da Agenda). Internações e agendamentos cancelados não têm o botão.
+- Módulo Internação (R$ 79/mês, só no Clínica Essencial; incluso no Profissional): em Meu plano, contratar e cancelar à parte com a assinatura em dia ou marcar junto com o plano; em Configurações › Planos, o ADMIN_SISTEMA liga e desliga (cortesia ou cobrado). Menu, rotas, dashboard e telas de internação seguem o módulo: sem ele, as internações ficam só para consulta, alta e óbito.
 
 ## [2.23.1] - 2026-12-14
 

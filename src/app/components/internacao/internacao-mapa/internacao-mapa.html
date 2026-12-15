@@ -12,6 +12,13 @@
       </div>
     </header>
 
+    @if (somenteLeitura()) {
+      <div class="alert alert-warning small m-3 mb-0">
+        <i class="fa-solid fa-lock me-1"></i>
+        Sua conta não tem o módulo Internação: o mapa fica só para consulta e impressão. Para contratar, acesse Meu plano.
+      </div>
+    }
+
     <div class="agenda-conteudo mapa-conteudo">
       <!-- Dia e turno -->
       <div class="mapa-barra">
@@ -161,12 +168,14 @@
               </section>
           }
 
-          <footer>
-            <button type="button" class="btn btn-primary w-100" (click)="abrirPassagem()">
-              <i class="fa-solid fa-check me-1"></i> Registrar passagem
-            </button>
-            <small>Fica registrada com o horário, quem passou e quem recebeu o plantão, junto com as pendências acima.</small>
-          </footer>
+          @if (!somenteLeitura()) {
+            <footer>
+              <button type="button" class="btn btn-primary w-100" (click)="abrirPassagem()">
+                <i class="fa-solid fa-check me-1"></i> Registrar passagem
+              </button>
+              <small>Fica registrada com o horário, quem passou e quem recebeu o plantão, junto com as pendências acima.</small>
+            </footer>
+          }
         </aside>
       </div>
     </div>

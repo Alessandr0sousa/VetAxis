@@ -9,6 +9,7 @@ import {
   StatusInternacao,
 } from '@features/internacoes';
 import { PetService } from '@features/pets';
+import { RecursosDoPlanoService } from '@features/planos';
 import { EscalaVeterinariosService, VeterinarioService } from '@features/veterinarios';
 import { AlertService } from '@shared/services';
 import { UserProfileService } from '@infrastructure/storage';
@@ -37,6 +38,9 @@ export class Dashboard implements OnInit, OnDestroy {
   private readonly userProfileService = inject(UserProfileService);
   /** O autônomo não tem internações (a API responde 403). */
   readonly ehAutonomo = this.userProfileService.ehAutonomo();
+  private readonly plano = inject(RecursosDoPlanoService);
+  /** Card de internados: só para quem abre as telas de internação (módulo, Profissional ou modo leitura). */
+  readonly comInternacao = computed(() => !this.ehAutonomo && this.plano.recursos().internacaoLeitura);
 
   readonly carregando = signal(false);
   readonly hoje = signal(new Date());

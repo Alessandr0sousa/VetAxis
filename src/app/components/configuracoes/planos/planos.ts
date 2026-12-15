@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
-import { CodigoPlano, PlanoCatalogo, PlanoConta, PlanoService } from '@features/planos';
+import { CodigoPlano, ModuloConta, PlanoCatalogo, PlanoConta, PlanoService } from '@features/planos';
 import { AlertService } from '@shared/services';
 import { contemTexto } from '@shared/utils';
 
@@ -12,7 +12,8 @@ interface Edicao {
 
 /**
  * Planos das contas (somente ADMIN_SISTEMA): escolhe o plano de cada clínica/autônomo e
- * o vencimento. Plano pago vencido volta para os limites do Freemium.
+ * o vencimento. Plano pago vencido volta para os limites do Freemium. Liga e desliga os módulos
+ * (ex.: Internação): por padrão como cortesia; "cobrar" põe o módulo na mensalidade (e no Asaas).
  */
 @Component({
   selector: 'app-planos',
@@ -28,6 +29,8 @@ export class Planos implements OnInit {
   readonly contas = signal<PlanoConta[]>([]);
   readonly carregando = signal(true);
   readonly salvando = signal<number | null>(null);
+  /** Módulo sendo ligado/desligado: "clinicaId:modulo". */
+  readonly salvandoModulo = signal<string | null>(null);
   readonly termo = signal('');
   readonly edicoes = signal<Record<number, Edicao>>({});
 
@@ -100,6 +103,50 @@ export class Planos implements OnInit {
       error: (err) => {
         this.salvando.set(null);
         this.alert.error(err?.error?.message || 'Erro ao salvar o plano.');
+      },
+    });
+  }
+
+  /** Módulos que aparecem para a conta (a Internação não existe para o autônomo). */
+  modulosDaConta(conta: PlanoConta): ModuloConta[] {
+    return (conta.modulos ?? []).filter((m) => conta.tipo === 'CLINICA' || m.codigo !== 'INTERNACAO');
+  }
+
+  /** Ligado pelo ADMIN_SISTEMA, contratado, sem custo ou aguardando pagamento (a linha existe). */
+  moduloLigado(m: ModuloConta): boolean {
+    return m.ativo || m.situacao !== null;
+  }
+
+  rotuloOrigem(m: ModuloConta): string {
+    if (m.situacao === 'SOLICITADO') return 'aguardando pagamento';
+    if (m.vigenteAte) return `até ${this.data(m.vigenteAte)}`;
+    switch (m.origem) {
+      case 'LEGADO': return 'já usava, sem custo';
+      case 'CONTRATADO': return 'contratado';
+      case 'ADMIN': return m.cobrado ? 'cobrado' : 'cortesia';
+      default: return '';
+    }
+  }
+
+  /** Liga/desliga o módulo ou muda a cobrança (padrão ao ligar: cortesia). */
+  async definirModulo(conta: PlanoConta, m: ModuloConta, ativo: boolean, cobrado = false): Promise<void> {
+    if (!ativo) {
+      const ok = await this.alert.confirm(
+        `Desligar o módulo ${m.rotulo} de ${conta.nome}? O acesso termina agora${m.cobrado ? ' e o valor sai da assinatura' : ''}.`,
+        'Desligar módulo',
+      );
+      if (!ok) return;
+    }
+    this.salvandoModulo.set(`${conta.clinicaId}:${m.codigo}`);
+    this.service.definirModulo(conta.clinicaId, m.codigo, ativo, cobrado).subscribe({
+      next: (atualizada) => {
+        this.contas.update((lista) => lista.map((c) => (c.clinicaId === atualizada.clinicaId ? atualizada : c)));
+        this.salvandoModulo.set(null);
+        this.alert.success(`${m.rotulo} de ${atualizada.nome}: ${ativo ? (cobrado ? 'ligado e cobrado' : 'ligado como cortesia') : 'desligado'}.`);
+      },
+      error: (err) => {
+        this.salvandoModulo.set(null);
+        this.alert.error(err?.error?.message || 'Erro ao alterar o módulo.');
       },
     });
   }

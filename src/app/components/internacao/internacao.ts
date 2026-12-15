@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Pet } from '../models/pet';
 import { VeterinarioModel } from '../models/veterinario-model';
 import { PetService } from '@features/pets';
+import { RecursosDoPlanoService } from '@features/planos';
 import { EscalaVeterinariosService, VeterinarioService } from '@features/veterinarios';
 import { UserProfileService } from '@infrastructure/storage';
 import { forkJoin, of } from 'rxjs';
@@ -111,6 +112,9 @@ export class Internacao {
   readonly internacoesFiltradas = this.facade.internacoesFiltradas;
   readonly statusPermitidos = this.facade.statusPermitidos;
   readonly selectedIsFinalizado = this.facade.selectedIsFinalizado;
+  private readonly plano = inject(RecursosDoPlanoService);
+  /** Sem o módulo Internação: só consulta, impressão, alta e óbito (a API barra o resto). */
+  readonly somenteLeitura = computed(() => !this.plano.recursos().internacao);
 
   readonly admissaoForm = createAdmissaoForm(this.fb, this.getNowLocalDateTime());
   readonly evolucaoForm = createEvolucaoForm(this.fb, this.getNowLocalDateTime());

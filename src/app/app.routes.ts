@@ -126,12 +126,14 @@ export const routes: Routes = [
       {
         path: 'internacoes/mapa',
         title: 'Mapa de execução',
+        canActivate: [planoGuard('internacaoLeitura')],
         loadComponent: () =>
           import('./components/internacao/internacao-mapa/internacao-mapa').then((m) => m.InternacaoMapa),
       },
       {
         path: 'internacoes',
         title: 'Internações',
+        canActivate: [planoGuard('internacaoLeitura')],
         loadComponent: () => import('./components/internacao/internacao').then((m) => m.Internacao),
       },
       { path: 'internacao', redirectTo: 'internacoes', pathMatch: 'full' },
