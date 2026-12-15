@@ -122,7 +122,6 @@ export class Planos implements OnInit {
     if (m.vigenteAte) return `até ${this.data(m.vigenteAte)}`;
     switch (m.origem) {
       case 'LEGADO': return 'já usava, sem custo';
-      case 'TESTE': return 'teste grátis';
       case 'CONTRATADO': return 'contratado';
       case 'ADMIN': return m.cobrado ? 'cobrado' : 'cortesia';
       default: return '';

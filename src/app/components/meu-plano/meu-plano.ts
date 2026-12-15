@@ -245,7 +245,7 @@ export class MeuPlano implements OnInit {
     if (this.contratado(m)) return `Contratado · ${this.reais(m.preco)}/mês`;
     if (this.semCusto(m)) return m.origem === 'LEGADO' ? 'Sem custo (sua clínica já usava a internação)' : 'Cortesia, sem custo';
     if (m.ativo && m.vigenteAte) {
-      return m.origem === 'TESTE' ? `Liberado no teste grátis até ${this.data(m.vigenteAte)}` : `Cancelado: vale até ${this.data(m.vigenteAte)}`;
+      return `Cancelado: vale até ${this.data(m.vigenteAte)}`;
     }
     if (!m.disponivel) return m.codigo === 'INTERNACAO' ? 'Disponível só no Clínica Essencial' : 'Disponível nos planos pagos: mude de plano';
     return `${this.reais(m.preco)}/mês`;

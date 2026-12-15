@@ -36,9 +36,9 @@ export interface ModuloConta extends ModuloCatalogo {
   /** ATIVO, ou SOLICITADO (aguarda o pagamento do plano); null = nunca teve. */
   situacao: 'ATIVO' | 'SOLICITADO' | null;
   cobrado: boolean | null;
-  /** CONTRATADO, ADMIN (ADMIN_SISTEMA), LEGADO (já usava) ou TESTE (teste grátis). */
-  origem: 'CONTRATADO' | 'ADMIN' | 'LEGADO' | 'TESTE' | null;
-  /** yyyy-MM-dd: cancelado (ou do teste), vale até esta data. */
+  /** CONTRATADO, ADMIN (ADMIN_SISTEMA) ou LEGADO (já usava). */
+  origem: 'CONTRATADO' | 'ADMIN' | 'LEGADO' | null;
+  /** yyyy-MM-dd: cancelado, vale até esta data. */
   vigenteAte: string | null;
 }
 
