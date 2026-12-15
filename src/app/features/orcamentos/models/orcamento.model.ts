@@ -84,6 +84,8 @@ export interface AprovacaoPayload {
   dia: string;
   /** HH:mm */
   horario: string;
+  duracaoMinutos: number | null;
+  confirmarEncaixe: boolean;
   descricao: string | null;
   observacoes: string | null;
   gerarConta: boolean;

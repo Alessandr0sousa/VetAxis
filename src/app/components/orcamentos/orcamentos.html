@@ -332,14 +332,14 @@
               }
               <div class="col-12 col-md-6">
                 <label class="form-label">Agendar como *</label>
-                <select class="formControl" [(ngModel)]="a.tipoAgendamento">
+                <select class="formControl" [ngModel]="a.tipoAgendamento" (ngModelChange)="alterarAprovacao({ tipoAgendamento: $event })">
                   @for (t of tiposAgendamento(); track t.valor) { <option [value]="t.valor">{{ t.rotulo }}</option> }
                 </select>
               </div>
               @if (a.tipoAgendamento === 'SERVICO') {
                 <div class="col-12 col-md-6">
                   <label class="form-label">Serviço *</label>
-                  <select class="formControl" [(ngModel)]="a.servicoId">
+                  <select class="formControl" [ngModel]="a.servicoId" (ngModelChange)="alterarAprovacao({ servicoId: $event })">
                     <option [ngValue]="null">Escolha</option>
                     @for (s of servicosAtivos(); track s.chave) { <option [ngValue]="s.id">{{ s.nome }}</option> }
                   </select>
@@ -354,19 +354,27 @@
               @if (!autonomo) {
                 <div class="col-12">
                   <label class="form-label">Veterinário *</label>
-                  <select class="formControl" [(ngModel)]="a.veterinarioId">
+                  <select class="formControl" [ngModel]="a.veterinarioId" (ngModelChange)="alterarAprovacao({ veterinarioId: $event })">
                     <option [ngValue]="null">Escolha</option>
                     @for (v of veterinarios(); track v.id) { <option [ngValue]="v.id">{{ v.nome }}</option> }
                   </select>
                 </div>
               }
-              <div class="col-6">
+              <div class="col-12 col-md-6">
                 <label class="form-label">Data *</label>
-                <input type="date" class="formControl" [(ngModel)]="a.dia" />
+                <input type="date" class="formControl" [ngModel]="a.dia" (ngModelChange)="alterarAprovacao({ dia: $event })" />
               </div>
-              <div class="col-6">
-                <label class="form-label">Horário *</label>
-                <input type="time" class="formControl" [(ngModel)]="a.horario" />
+              <div class="col-12">
+                <app-escolha-horario
+                  [tipo]="a.tipoAgendamento"
+                  [veterinarioId]="autonomo ? veterinarioAutonomo : a.veterinarioId"
+                  [dia]="a.dia"
+                  [servicoId]="a.tipoAgendamento === 'SERVICO' ? a.servicoId : null"
+                  [horario]="a.horario"
+                  (horarioChange)="alterarAprovacao({ horario: $event })"
+                  [duracao]="a.duracao"
+                  (duracaoChange)="alterarAprovacao({ duracao: $event })"
+                />
               </div>
               <div class="col-12">
                 <label class="form-label">Observações do agendamento</label>

@@ -54,6 +54,8 @@ export interface AgendarProximaDose {
   /** dd/MM/yyyy */
   dia: string;
   horario: string;
+  duracaoMinutos: number | null;
+  confirmarEncaixe: boolean;
   estoqueItemId: number | null;
   nome: string;
   dose: string;

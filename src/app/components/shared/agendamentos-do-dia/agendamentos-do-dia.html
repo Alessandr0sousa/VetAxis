@@ -84,6 +84,9 @@
         {{ item.pet?.cliente?.nome || 'Tutor não informado' }}
       </span>
       <span class="vet"><i class="fa-regular fa-user"></i> {{ item.veterinario?.nome || '—' }}</span>
+      @if (item.encaixe) {
+        <span class="meta" [title]="item.encaixePor ? 'Confirmado por ' + item.encaixePor : ''"><i class="fa-solid fa-layer-group"></i> Encaixe</span>
+      }
     </div>
     @if (podeIniciar(item.status)) {
       <footer>

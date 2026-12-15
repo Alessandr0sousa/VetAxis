@@ -1,15 +1,19 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DisponibilidadeService } from '@features/agendamentos';
 import { AlertaVacina, VacinaAlertasService } from '@features/vacinas';
 import { VeterinarioService } from '@features/veterinarios';
 import { RecursosDoPlanoService } from '@features/planos';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
+import { EscolhaHorario } from '../../shared/escolha-horario/escolha-horario';
 
 interface Agendando {
   alerta: AlertaVacina;
   dia: string;
   horario: string;
+  /** null = duração padrão da clínica. */
+  duracao: number | null;
   veterinarioId: number | null;
 }
 
@@ -28,7 +32,7 @@ const dataBR = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/');
 @Component({
   selector: 'app-vacinas-a-vencer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, EscolhaHorario],
   templateUrl: './vacinas-a-vencer.html',
   styleUrl: './vacinas-a-vencer.scss',
 })
@@ -36,6 +40,8 @@ export class VacinasAVencer implements OnInit {
   private readonly service = inject(VacinaAlertasService);
   private readonly veterinarioService = inject(VeterinarioService);
   private readonly alert = inject(AlertService);
+  private readonly disponibilidade = inject(DisponibilidadeService);
+  private readonly escolhaHorario = viewChild(EscolhaHorario);
   private readonly plano = inject(RecursosDoPlanoService);
 
   readonly gestor = inject(UserProfileService).possuiPerfil(['ADMIN', 'ADMIN_SISTEMA']);
@@ -95,7 +101,7 @@ export class VacinasAVencer implements OnInit {
   // ---- Agendar a próxima dose
   abrirAgendamento(a: AlertaVacina): void {
     const hoje = hojeISO();
-    this.agendando.set({ alerta: a, dia: a.proximaDose < hoje ? hoje : a.proximaDose, horario: '09:00', veterinarioId: a.veterinarioId });
+    this.agendando.set({ alerta: a, dia: a.proximaDose < hoje ? hoje : a.proximaDose, horario: '', duracao: null, veterinarioId: a.veterinarioId });
     if (!this.veterinarios().length) {
       this.veterinarioService.listar(0, 300).subscribe({
         next: (p) => this.veterinarios.set((p.content ?? []).map((v) => ({ id: Number(v.id), nome: String(v.nome ?? '') }))),
@@ -103,7 +109,12 @@ export class VacinasAVencer implements OnInit {
     }
   }
 
-  confirmarAgendamento(): void {
+  /** Outro dia ou veterinário: a lista de horários muda. */
+  alterar(dados: Partial<Agendando>): void {
+    this.agendando.update((ag) => (ag ? { ...ag, ...('dia' in dados || 'veterinarioId' in dados ? { horario: '' } : {}), ...dados } : ag));
+  }
+
+  confirmarAgendamento(confirmarEncaixe = false): void {
     const ag = this.agendando();
     if (!ag) return;
     if (!ag.dia || !ag.horario || !ag.veterinarioId) {
@@ -118,6 +129,8 @@ export class VacinasAVencer implements OnInit {
         veterinarioId: ag.veterinarioId,
         dia: dataBR(ag.dia),
         horario: ag.horario,
+        duracaoMinutos: ag.duracao,
+        confirmarEncaixe,
         estoqueItemId: a.estoqueItemId,
         nome: a.vacina,
         dose: a.proxima,
@@ -130,8 +143,15 @@ export class VacinasAVencer implements OnInit {
           this.alert.success(`${a.vacina} de ${a.pet} agendada para ${dataBR(ag.dia)} às ${ag.horario}.`);
           this.carregar();
         },
-        error: (err) => {
+        error: async (err) => {
           this.salvando.set(false);
+          if (this.disponibilidade.horarioOcupado(err)) {
+            this.escolhaHorario()?.recarregar();
+            if (err.error.detalhes.permiteEncaixe) {
+              if (await this.disponibilidade.confirmarEncaixe(err)) this.confirmarAgendamento(true);
+              return;
+            }
+          }
           this.alert.error(err?.error?.message ?? 'Não foi possível agendar a vacina.');
         },
       });

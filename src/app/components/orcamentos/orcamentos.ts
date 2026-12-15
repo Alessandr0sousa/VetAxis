@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -7,6 +7,7 @@ import {
   AprovacaoPayload, ItemOrcamento, Orcamento, OrcamentoPayload, OrcamentoResumo, OrcamentoService, ROTULO_STATUS_ORCAMENTO,
   StatusOrcamento, TIPOS_AGENDAMENTO_ORCAMENTO, TipoAgendamentoOrcamento, TipoItemOrcamento,
 } from '@features/orcamentos';
+import { DisponibilidadeService } from '@features/agendamentos';
 import { ClientesService } from '@features/clientes';
 import { PetService } from '@features/pets';
 import { VeterinarioService } from '@features/veterinarios';
@@ -19,6 +20,7 @@ import { CampoMoedaDirective } from '@shared/directives';
 import { Cliente } from '../models/cliente';
 import { Pet } from '../models/pet';
 import { VeterinarioModel } from '../models/veterinario-model';
+import { EscolhaHorario } from '../shared/escolha-horario/escolha-horario';
 
 /** Validade padrão de um orçamento novo (dias). */
 const VALIDADE_DIAS = 15;
@@ -51,6 +53,8 @@ interface Aprovacao {
   veterinarioId: number | null;
   dia: string;
   horario: string;
+  /** null = duração padrão do serviço ou da clínica. */
+  duracao: number | null;
   descricao: string;
   observacoes: string;
   gerarConta: boolean;
@@ -80,7 +84,7 @@ interface Opcao {
 @Component({
   selector: 'app-orcamentos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, CampoMoedaDirective],
+  imports: [FormsModule, CampoMoedaDirective, EscolhaHorario],
   templateUrl: './orcamentos.html',
   styleUrls: ['../financeiro/faturamento/faturamento.scss', './orcamentos.scss'],
 })
@@ -88,6 +92,8 @@ export class Orcamentos implements OnInit {
   private readonly service = inject(OrcamentoService);
   private readonly alert = inject(AlertService);
   private readonly clientesService = inject(ClientesService);
+  private readonly disponibilidade = inject(DisponibilidadeService);
+  private readonly escolhaHorario = viewChild(EscolhaHorario);
   private readonly petService = inject(PetService);
   private readonly veterinarioService = inject(VeterinarioService);
   private readonly servicoService = inject(ServicoService);
@@ -99,6 +105,7 @@ export class Orcamentos implements OnInit {
   readonly dataBR = dataBR;
   readonly gestor = this.perfil.possuiPerfil(['ADMIN', 'ADMIN_SISTEMA']);
   readonly autonomo = this.perfil.ehAutonomo();
+  readonly veterinarioAutonomo = this.perfil.getUserProfile()?.veterinarioId ?? null;
   readonly recursos = this.recursosDoPlano.recursos;
   readonly podeCompartilhar = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function';
 
@@ -427,14 +434,20 @@ export class Orcamentos implements OnInit {
       petId: o.petId,
       veterinarioId: o.veterinarioId,
       dia: somarDias(hojeISO(), 1),
-      horario: '09:00',
+      horario: '',
+      duracao: null,
       descricao: '',
       observacoes: '',
       gerarConta: true,
     });
   }
 
-  aprovar(): void {
+  /** Outro dia ou veterinário: a lista de horários muda. */
+  alterarAprovacao(dados: Partial<Aprovacao>): void {
+    this.aprovacao.update((a) => (a ? { ...a, ...('dia' in dados || 'veterinarioId' in dados ? { horario: '' } : {}), ...dados } : a));
+  }
+
+  aprovar(confirmarEncaixe = false): void {
     const a = this.aprovacao();
     if (!a) return;
     if (!a.petId) {
@@ -460,6 +473,8 @@ export class Orcamentos implements OnInit {
       veterinarioId: this.autonomo ? null : a.veterinarioId,
       dia: a.dia,
       horario: a.horario,
+      duracaoMinutos: a.duracao,
+      confirmarEncaixe,
       descricao: a.descricao.trim() || null,
       observacoes: a.observacoes.trim() || null,
       gerarConta: this.recursos().financeiro && a.gerarConta,
@@ -473,8 +488,15 @@ export class Orcamentos implements OnInit {
         this.detalhe.set(orc);
         this.carregar(this.pagina());
       },
-      error: (err) => {
+      error: async (err) => {
         this.salvando.set(false);
+        if (this.disponibilidade.horarioOcupado(err)) {
+          this.escolhaHorario()?.recarregar();
+          if (err.error.detalhes.permiteEncaixe) {
+            if (await this.disponibilidade.confirmarEncaixe(err)) this.aprovar(true);
+            return;
+          }
+        }
         this.alert.error(err?.error?.message ?? 'Não foi possível aprovar o orçamento.');
       },
     });

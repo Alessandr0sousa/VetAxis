@@ -3,6 +3,7 @@ import { Location } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { opcoesDuracao, rotuloDuracao } from '@features/agendamentos';
 import { EstoqueService, ItemEstoque } from '@features/estoque';
 import { ServicoModel, ServicoService } from '@features/servicos';
 import { AlertService, Customservice, ViaCepService } from '@shared/services';
@@ -92,9 +93,16 @@ export class ServicosForm extends BaseForm<ServicoModel> implements OnInit {
       nome: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
       categoria: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
       preco: [null as number | null, [Validators.required, Validators.min(0)]],
+      duracaoMinutos: [null as number | null],
       descricao: ['', Validators.maxLength(2000)],
       ativo: [true],
     });
+  }
+
+  readonly rotuloDuracao = rotuloDuracao;
+
+  opcoesDuracao(): number[] {
+    return opcoesDuracao(this.dto?.duracaoMinutos);
   }
 
   invalido(campo: string): boolean {

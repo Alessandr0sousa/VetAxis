@@ -22,65 +22,6 @@
   margin-top: 0 !important;
 }
 
-.horarios {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: 0.4rem;
-}
-
-.horario-option {
-  input[type='radio'] {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  label {
-    display: block;
-    padding: 0.35rem 0.25rem;
-    text-align: center;
-    font-weight: 600;
-    font-size: 0.85rem;
-    border: 1px solid var(--va-border);
-    border-radius: var(--va-radius-sm);
-    background: var(--va-surface);
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  label:hover {
-    border-color: var(--va-primary);
-  }
-
-  input[type='radio']:checked + label {
-    background: var(--va-primary);
-    border-color: var(--va-primary);
-    color: #fff;
-  }
-
-  input[type='radio']:focus-visible + label {
-    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.25);
-  }
-
-  &.horario-agendado label {
-    background: #fee2e2;
-    border-color: #fecaca;
-    color: #b91c1c;
-    text-decoration: line-through;
-    cursor: not-allowed;
-  }
-}
-
-.legenda-ocupado {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: #fee2e2;
-  border: 1px solid #fecaca;
-  vertical-align: middle;
-}
-
 @media (max-width: 1100px) {
   .agendamento-layout {
     grid-template-columns: 1fr;
@@ -152,21 +93,6 @@
   }
 
   input { padding-left: 2.1rem; }
-}
-
-.horario-dica {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin: 0;
-  padding: 0.55rem 0.8rem;
-  border: 1px solid #cde7df;
-  border-radius: var(--va-radius-sm);
-  background: #eef7f3;
-  color: #1f5f4f;
-  font-size: 0.85rem;
-
-  &.aviso { border-color: #fed7aa; background: #fff7ed; color: #9a3412; }
 }
 
 .divisoria {
