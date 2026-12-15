@@ -113,9 +113,17 @@
                     <span class="evento-meta"><i class="fa-solid fa-user-doctor"></i> {{ e.veterinario }}</span>
                   }
                 </div>
-                @if (e.status) {
-                  <span class="status-chip" [class]="classeStatus(e.status)">{{ rotuloStatus(e.status) }}</span>
-                }
+                <div class="d-flex flex-column align-items-end gap-2 flex-shrink-0">
+                  @if (e.status) {
+                    <span class="status-chip" [class]="classeStatus(e.status)">{{ rotuloStatus(e.status) }}</span>
+                  }
+                  @if (podeEditar(e)) {
+                    <button type="button" class="btn btn-sm btn-outline-primary" (click)="editarAtendimento(e)"
+                      title="Abrir este atendimento para editar">
+                      <i class="fa-solid fa-pen me-1"></i> Editar
+                    </button>
+                  }
+                </div>
               </header>
 
               @if (e.campos.length) {

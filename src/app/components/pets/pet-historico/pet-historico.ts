@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import type { AgendamentoCompleto } from '@core/models';
 import { AnexoService } from '@features/agendamentos';
 import { DocumentoPet, DocumentoPetService, InternacaoHistorico, ModeloDocumento, PetHistorico, PetService } from '@features/pets';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
-import { classeStatus, rotuloStatus } from '@shared/utils';
+import { classeStatus, obterStatusAgendamento, rotuloStatus } from '@shared/utils';
+import { HistoricoModalService } from '../../shared/historico-modal/historico-modal.service';
 import { PetResumo } from '../../shared/pet-resumo/pet-resumo';
 import { PetDocumentos } from '../pet-documentos/pet-documentos';
 import { PetModelosDocumento } from '../pet-modelos-documento/pet-modelos-documento';
@@ -22,6 +23,8 @@ interface Campo {
 interface Evento {
   chave: string;
   tipo: Tipo;
+  /** Agendamento do atendimento (as internações não têm). */
+  agendamentoId?: number;
   ordem: string;
   data: string;
   titulo: string;
@@ -69,6 +72,11 @@ const CAMPOS_EVOLUCAO: [string, string][] = [
 
 const RELACAO: Record<Exclude<Tipo, 'INTERNACAO'>, string> = {
   CONSULTA: 'consulta', EXAME: 'exame', CIRURGIA: 'cirurgia', VACINA: 'vacina', SERVICO: 'servico',
+};
+
+/** Tela de cada tipo, que abre a edição do atendimento pedida pelo histórico. */
+const ROTA_EDICAO: Record<Exclude<Tipo, 'INTERNACAO'>, string> = {
+  CONSULTA: '/consultas', EXAME: '/agenda/exames', CIRURGIA: '/agenda/cirurgias', VACINA: '/agenda/vacinas', SERVICO: '/agenda/servicos',
 };
 
 function texto(valor: unknown): string {
@@ -140,7 +148,11 @@ export class PetHistoricoPage implements OnInit {
   readonly podeEditarDocumentos = inject(UserProfileService).possuiPerfil(['ADMIN_SISTEMA', 'ADMIN', 'VETERINARIO']);
   /** A atendente gera, edita e exclui termos e declarações (não receituários). */
   readonly atendente = inject(UserProfileService).possuiPerfil(['ATENDENTE']);
+  /** ADMIN e veterinário editam os atendimentos a partir da linha do tempo. */
+  readonly podeEditarAtendimentos = inject(UserProfileService).possuiPerfil(['ADMIN_SISTEMA', 'ADMIN', 'VETERINARIO']);
   private readonly alert = inject(AlertService);
+  private readonly router = inject(Router);
+  private readonly historicoModal = inject(HistoricoModalService);
 
   readonly historico = signal<PetHistorico | null>(null);
   readonly carregando = signal(true);
@@ -279,6 +291,24 @@ export class PetHistoricoPage implements OnInit {
     });
   }
 
+  /** Atendimento editável pela linha do tempo (internação e cancelado não). */
+  podeEditar(e: Evento): boolean {
+    return this.podeEditarAtendimentos && !!e.agendamentoId && e.tipo !== 'INTERNACAO' && e.status !== 'CANCELADO';
+  }
+
+  /**
+   * Fecha o histórico e abre a tela do tipo, que carrega o agendamento e abre a edição
+   * (o atendimento concluído no formulário do atendimento; os demais no formulário de agendamento).
+   */
+  editarAtendimento(e: Evento): void {
+    if (!this.podeEditar(e) || e.tipo === 'INTERNACAO') return;
+    this.historicoModal.fechar();
+    void this.router.navigateByUrl(ROTA_EDICAO[e.tipo], {
+      state: { editarAgendamentoId: e.agendamentoId },
+      onSameUrlNavigation: 'reload',
+    });
+  }
+
   total(tipo: Tipo): number {
     return this.historico()?.resumo?.[tipo] ?? 0;
   }
@@ -314,11 +344,12 @@ export class PetHistoricoPage implements OnInit {
     return {
       chave: `ag-${a.id}`,
       tipo,
+      agendamentoId: a.id,
       ordem: ordemDoAgendamento(a.dia, a.horario),
       data: `${a.dia ?? ''} ${a.horario ?? ''}`.trim(),
       titulo: texto(registro['nome']) || a.nome || TIPOS[tipo]?.rotulo,
       veterinario: a.veterinario?.nome,
-      status: a.status,
+      status: obterStatusAgendamento(a) || null,
       campos,
       anexos: ((a as unknown as { anexos?: { id: number; nome: string; tipo: string }[] }).anexos ?? []),
       insumos: (extra.insumos ?? []).map((i) => `${i.nome ?? 'Item'}: ${i.quantidade ?? ''} ${i.unidade ?? ''}`.trim()),

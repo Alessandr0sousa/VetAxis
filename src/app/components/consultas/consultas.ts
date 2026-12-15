@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
-import { switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, switchMap } from 'rxjs';
 import { AgendamentoCompleto, StatusAgendamento, TipoAgendamento } from '@core/models';
 import { AgendamentosService } from '@features/agendamentos';
 import { AlertService } from '@shared/services';
-import { normalizarAgendamento } from '@shared/utils';
+import { atendimentoConcluido, normalizarAgendamento } from '@shared/utils';
 import { AgendamentosDoDia } from '../shared/agendamentos-do-dia/agendamentos-do-dia';
 import { PetResumo } from '../shared/pet-resumo/pet-resumo';
 import { ConsultaForm } from './consulta-form/consulta-form';
@@ -29,16 +31,49 @@ export class Consultas {
   readonly editando = signal(false);
   /** Consulta de origem quando o usuário opta por agendar um retorno. */
   readonly retorno = signal<AgendamentoCompleto | undefined>(undefined);
+  /** Agendamento ainda não realizado aberto pelo histórico do pet, no formulário de agendamento. */
+  readonly agendamentoEmEdicao = signal<AgendamentoCompleto | undefined>(undefined);
+  private readonly router = inject(Router);
+
+  constructor() {
+    // Botão "Editar" da linha do tempo do pet: chega com o id do agendamento no state da navegação
+    this.router.events
+      .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => {
+        const id = this.router.lastSuccessfulNavigation?.extras.state?.['editarAgendamentoId'];
+        if (typeof id === 'number') this.abrirPeloHistorico(id);
+      });
+  }
+
+  /** Consulta concluída abre na edição do atendimento; as demais, na edição do agendamento. */
+  private abrirPeloHistorico(id: number): void {
+    this.agendamentoService.buscarPorId(id).subscribe({
+      next: (agendamento) => {
+        const item = normalizarAgendamento(agendamento);
+        if (atendimentoConcluido(item.status)) {
+          this.editar(item);
+          return;
+        }
+        this.retorno.set(undefined);
+        this.emAtendimento.set(undefined);
+        this.agendamentoEmEdicao.set(item);
+        this.modo.set('agendar');
+      },
+      error: () => this.alertService.error('Não foi possível abrir a consulta.'),
+    });
+  }
 
   agendar(retorno?: AgendamentoCompleto): void {
     this.retorno.set(retorno);
     this.emAtendimento.set(undefined);
+    this.agendamentoEmEdicao.set(undefined);
     this.modo.set('agendar');
   }
 
   voltarParaLista(): void {
     this.retorno.set(undefined);
     this.emAtendimento.set(undefined);
+    this.agendamentoEmEdicao.set(undefined);
     this.editando.set(false);
     this.modo.set('lista');
   }
