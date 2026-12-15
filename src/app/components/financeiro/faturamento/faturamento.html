@@ -358,7 +358,9 @@
               <p class="small text-muted">Nenhum recebimento.</p>
             }
             <p class="mt-2">Restante: <strong>{{ reais(d.restante) }}</strong></p>
-            <h6 class="mt-3">Nota fiscal de serviço</h6>
+            @if (d.notaFiscal || fiscal()) {
+              <h6 class="mt-3">Nota fiscal de serviço</h6>
+            }
             @if (d.notaFiscal; as n) {
               <div class="nota-linha">
                 <span class="status-chip nota-{{ n.status.toLowerCase() }}">{{ n.statusRotulo }}</span>
@@ -368,16 +370,16 @@
                   @if (n.urlPdf) {
                     <a class="btn btn-sm btn-outline-secondary" [href]="n.urlPdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf me-1"></i> PDF</a>
                   }
-                  @if (n.status === 'PROCESSANDO') {
+                  @if (fiscal() && n.status === 'PROCESSANDO') {
                     <button type="button" class="btn btn-sm btn-outline-secondary" (click)="atualizarNota(d)"><i class="fa-solid fa-rotate me-1"></i> Atualizar</button>
                   }
-                  @if (n.status === 'AUTORIZADA') {
+                  @if (fiscal() && n.status === 'AUTORIZADA') {
                     <button type="button" class="btn btn-sm btn-outline-secondary" (click)="enviarNota(d)"><i class="fa-regular fa-envelope me-1"></i> E-mail</button>
                     @if (gestor) {
                       <button type="button" class="btn btn-sm btn-outline-danger" (click)="cancelarNota(d)">Cancelar nota</button>
                     }
                   }
-                  @if ((n.status === 'ERRO' || n.status === 'CANCELADA') && d.status !== 'CANCELADA') {
+                  @if (fiscal() && (n.status === 'ERRO' || n.status === 'CANCELADA') && d.status !== 'CANCELADA') {
                     <button type="button" class="btn btn-sm btn-primary" (click)="abrirEmissao(d)"><i class="fa-solid fa-receipt me-1"></i> Emitir novamente</button>
                   }
                 </span>
@@ -385,7 +387,7 @@
               @if (n.status === 'ERRO') {
                 <p class="small text-danger mb-0 mt-1">A prefeitura recusou a nota. Veja o motivo em Financeiro › Notas fiscais, corrija e emita novamente.</p>
               }
-            } @else if (d.status !== 'CANCELADA') {
+            } @else if (fiscal() && d.status !== 'CANCELADA') {
               <div class="nota-linha">
                 <span class="small text-muted">Nenhuma nota emitida para esta conta.</span>
                 <button type="button" class="btn btn-sm btn-primary ms-auto" (click)="abrirEmissao(d)"><i class="fa-solid fa-receipt me-1"></i> Emitir NFS-e</button>

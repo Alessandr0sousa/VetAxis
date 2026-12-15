@@ -218,7 +218,7 @@ export const routes: Routes = [
       {
         path: 'financeiro/notas-fiscais',
         title: 'Notas fiscais',
-        canActivate: [roleGuard, planoGuard('financeiro')],
+        canActivate: [roleGuard, planoGuard('financeiro'), planoGuard('fiscal')],
         data: { roles: ['ADMIN_SISTEMA', 'ADMIN', 'ATENDENTE'] },
         loadComponent: () => import('./components/financeiro/notas-fiscais/notas-fiscais').then((m) => m.FinanceiroNotasFiscais),
       },

@@ -13,6 +13,7 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 - Tela Financeiro › Notas fiscais (ADMIN e atendente): lista com filtros, detalhe com os erros da prefeitura, PDF e XML.
 - Configuração fiscal (só ADMIN): ambiente, padrão (Nacional ou da prefeitura), dados do prestador, tributação (regime, LC 116, códigos, ISS), texto padrão, emissão automática ao quitar a conta e envio do certificado A1 para a Focus NFe. Também aceita os tokens de uma conta própria da clínica na Focus.
 - Módulo Internação (R$ 79/mês, só no Clínica Essencial; incluso no Profissional): em Meu plano, contratar e cancelar à parte com a assinatura em dia ou marcar junto com o plano; em Configurações › Planos, o ADMIN_SISTEMA liga e desliga (cortesia ou cobrado). Menu, rotas, dashboard e telas de internação seguem o módulo: sem ele, as internações ficam só para consulta, alta e óbito.
+- Módulo Fiscal (R$ 79/mês, planos pagos): em Meu plano e em Configurações › Planos, como o da Internação. Sem ele, somem a emissão de NFS-e no Faturamento e o item Notas fiscais; as notas já emitidas continuam aparecendo na conta, com o PDF.
 
 ## [2.23.1] - 2026-12-14
 

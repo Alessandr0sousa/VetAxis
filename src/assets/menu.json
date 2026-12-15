@@ -61,7 +61,7 @@
       "recurso": "financeiro",
       "children": [
         { "label": "Faturamento", "icon": "fa-solid fa-file-invoice-dollar", "routerLink": ["/financeiro/faturamento"], "roles": ["ADMIN_SISTEMA", "ADMIN", "ATENDENTE"] },
-        { "label": "Notas fiscais", "icon": "fa-solid fa-receipt", "routerLink": ["/financeiro/notas-fiscais"], "roles": ["ADMIN_SISTEMA", "ADMIN", "ATENDENTE"] },
+        { "label": "Notas fiscais", "icon": "fa-solid fa-receipt", "routerLink": ["/financeiro/notas-fiscais"], "roles": ["ADMIN_SISTEMA", "ADMIN", "ATENDENTE"], "recurso": "fiscal" },
         { "label": "Despesas", "icon": "fa-solid fa-credit-card", "routerLink": ["/financeiro/despesas"], "roles": ["ADMIN_SISTEMA", "ADMIN"] },
         { "label": "Relatório de caixa", "icon": "fa-solid fa-chart-pie", "routerLink": ["/financeiro/relatorios"], "roles": ["ADMIN_SISTEMA", "ADMIN"] },
         { "label": "Tabela de preços", "icon": "fa-solid fa-tags", "routerLink": ["/financeiro/precos"], "roles": ["ADMIN_SISTEMA", "ADMIN"] },

@@ -4,6 +4,7 @@ import {
   AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, FORMAS_RECEBIMENTO, FinanceiroService, FormaPagamento,
   ItemConta, PreviaNotaFiscal, ROTULO_STATUS_CONTA, StatusConta, dataBR, hojeISO, reais, somarDias,
 } from '@features/financeiro';
+import { RecursosDoPlanoService } from '@features/planos';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
 import { CampoMoedaDirective } from '@shared/directives';
@@ -67,6 +68,9 @@ export class FinanceiroFaturamento implements OnInit {
 
   /** ADMIN da clínica e autônomo; o atendente só recebe. */
   readonly gestor = inject(UserProfileService).possuiPerfil(['ADMIN', 'ADMIN_SISTEMA']);
+  private readonly plano = inject(RecursosDoPlanoService);
+  /** Módulo Fiscal: sem ele, as notas já emitidas continuam visíveis, mas não há emissão nem ações. */
+  readonly fiscal = computed(() => this.plano.recursos().fiscal);
   readonly formas = FORMAS_RECEBIMENTO;
   readonly reais = reais;
   readonly dataBR = dataBR;
