@@ -10,11 +10,20 @@
 			<a class="btn btn-claro" routerLink="/internacoes/mapa">
 				<i class="fa-solid fa-table-cells me-1"></i> Mapa de execução
 			</a>
-			<button type="button" class="btn btn-destaque" (click)="abrirModalNovaInternacao()">
-				<i class="fa-solid fa-plus me-1"></i> Nova internação
-			</button>
+			@if (!somenteLeitura()) {
+				<button type="button" class="btn btn-destaque" (click)="abrirModalNovaInternacao()">
+					<i class="fa-solid fa-plus me-1"></i> Nova internação
+				</button>
+			}
 		</div>
 	</header>
+
+	@if (somenteLeitura()) {
+		<div class="alert alert-warning small m-3 mb-0">
+			<i class="fa-solid fa-lock me-1"></i>
+			Sua conta não tem o módulo Internação: as internações cadastradas ficam só para consulta, impressão, alta e óbito. Para contratar, acesse Meu plano.
+		</div>
+	}
 
 	<div class="layout-grid agenda-conteudo">
 		<aside class="internacoes-sidebar card">
@@ -45,6 +54,7 @@
 				[selected]="selected()"
 				[activeTab]="activeTab()"
 				[selectedIsFinalizado]="selectedIsFinalizado()"
+				[somenteLeitura]="somenteLeitura()"
 				[evolucoesLoading]="evolucoesLoading()"
 				[evolucoes]="evolucoes()"
 				[evolucoesPage]="evolucoesPage()"

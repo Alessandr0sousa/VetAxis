@@ -12,6 +12,7 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 - Nota fiscal de serviço (NFS-e pela Focus NFe) no detalhe da conta em Faturamento: emissão com valor e discriminação ajustáveis, situação (processando, autorizada, com erro, cancelada), PDF, atualização, envio por e-mail e cancelamento com motivo (só ADMIN). Na lista de contas, a marca da NFS-e aparece ao lado da situação.
 - Tela Financeiro › Notas fiscais (ADMIN e atendente): lista com filtros, detalhe com os erros da prefeitura, PDF e XML.
 - Configuração fiscal (só ADMIN): ambiente, padrão (Nacional ou da prefeitura), dados do prestador, tributação (regime, LC 116, códigos, ISS), texto padrão, emissão automática ao quitar a conta e envio do certificado A1 para a Focus NFe. Também aceita os tokens de uma conta própria da clínica na Focus.
+- Módulo Internação (R$ 79/mês, só no Clínica Essencial; incluso no Profissional): em Meu plano, contratar e cancelar à parte com a assinatura em dia ou marcar junto com o plano; em Configurações › Planos, o ADMIN_SISTEMA liga e desliga (cortesia ou cobrado). Menu, rotas, dashboard e telas de internação seguem o módulo: sem ele, as internações ficam só para consulta, alta e óbito.
 
 ## [2.23.1] - 2026-12-14
 

@@ -21,13 +21,15 @@
       "label": "Internações",
       "icon": "fa-solid fa-procedures",
       "routerLink": ["/internacoes"],
-      "ocultoAutonomo": true
+      "ocultoAutonomo": true,
+      "recurso": "internacaoLeitura"
     },
     {
       "label": "Mapa de execução",
       "icon": "fa-solid fa-table-cells",
       "routerLink": ["/internacoes/mapa"],
-      "ocultoAutonomo": true
+      "ocultoAutonomo": true,
+      "recurso": "internacaoLeitura"
     },
     {
       "label": "Orçamentos",

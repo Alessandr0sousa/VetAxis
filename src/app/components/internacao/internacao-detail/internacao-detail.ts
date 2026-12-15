@@ -22,6 +22,8 @@ export class InternacaoDetail {
   readonly selected = input<InternacaoResponseDTO | null>(null);
   readonly activeTab = input.required<'resumo' | 'evolucao' | 'prescricao' | 'alta'>();
   readonly selectedIsFinalizado = input.required<boolean>();
+  /** Sem o módulo Internação: sem evolução, prescrição, mudança de status nem remoção (alta e óbito continuam). */
+  readonly somenteLeitura = input(false);
 
   readonly evolucoesLoading = input.required<boolean>();
   readonly evolucoes = input.required<InternacaoEvolucaoResponseDTO[]>();

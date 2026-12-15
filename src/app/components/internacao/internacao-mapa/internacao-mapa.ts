@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { RecursosDoPlanoService } from '@features/planos';
 import {
   DoseMapa,
   InternacaoMapaService,
@@ -78,6 +79,9 @@ export class InternacaoMapa {
   private readonly service = inject(InternacaoMapaService);
   private readonly alert = inject(AlertService);
   private readonly navegador = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly plano = inject(RecursosDoPlanoService);
+  /** Sem o módulo Internação: o mapa fica só para consulta e impressão. */
+  readonly somenteLeitura = computed(() => !this.plano.recursos().internacao);
 
   readonly turnos = TURNOS;
   readonly legenda: { classe: string; rotulo: string }[] = [
@@ -235,7 +239,7 @@ export class InternacaoMapa {
   abrirDose(paciente: PacienteMapa, prescricao: PrescricaoMapa, dose: DoseMapa): void {
     this.doseSelecionada.set({
       paciente: paciente.petNome ?? '',
-      encerrada: paciente.statusInternacao === 'ALTA_CONCLUIDA' || paciente.statusInternacao === 'OBITO',
+      encerrada: this.somenteLeitura() || paciente.statusInternacao === 'ALTA_CONCLUIDA' || paciente.statusInternacao === 'OBITO',
       prescricao,
       dose,
     });
@@ -258,7 +262,7 @@ export class InternacaoMapa {
     // Fora do turno aberto: monta o contexto mínimo a partir da pendência.
     this.doseSelecionada.set({
       paciente: p.petNome ?? '',
-      encerrada: false,
+      encerrada: this.somenteLeitura(),
       prescricao: { id: p.prescricaoId, descricao: p.descricao, dose: p.dose, via: p.via } as PrescricaoMapa,
       dose: p,
     });

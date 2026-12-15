@@ -6,7 +6,7 @@
         <h4 class="titulo">Planos</h4>
         <p class="subtitulo">
           Plano e vencimento de cada conta. Vencido, a conta volta aos limites do Freemium.
-          Usuário extra na clínica: R$ 25,00/mês.
+          Usuário extra na clínica: R$ 25,00/mês. Módulo Internação (só Clínica Essencial): R$ 79,00/mês.
         </p>
       </div>
       <div class="acoes">
@@ -47,6 +47,13 @@
                 <i class="fa-solid fa-paw"></i>
                 <span>{{ p.maxPets === null ? 'Pets sem limite' : 'Até ' + p.maxPets + ' pets' }}</span>
               </li>
+              @for (m of p.modulos; track m.codigo) {
+                @if (m.incluso) {
+                  <li><i class="fa-solid fa-check"></i><span>{{ m.rotulo }} incluída</span></li>
+                } @else if (m.disponivel) {
+                  <li><i class="fa-solid fa-puzzle-piece"></i><span>Módulo {{ m.rotulo }}: +{{ reais(m.preco) }}/mês</span></li>
+                }
+              }
               @for (r of restricoes(p); track r) {
                 <li class="restricao"><i class="fa-solid fa-circle-minus"></i><span>{{ r }}</span></li>
               } @empty {
@@ -93,6 +100,7 @@
                 <th>Plano</th>
                 <th>Vencimento</th>
                 <th>Uso</th>
+                <th>Módulos</th>
                 <th class="text-end">Cobrança mensal</th>
                 <th class="text-end">Ações</th>
               </tr>
@@ -100,7 +108,7 @@
             <tbody>
               @if (carregando()) {
                 <tr>
-                  <td colspan="6" class="empty-state">
+                  <td colspan="7" class="empty-state">
                     <div class="spinner-border spinner-border-sm text-secondary" role="status"></div> Carregando...
                   </td>
                 </tr>
@@ -155,6 +163,43 @@
                         <span class="extra">{{ c.cobranca.usuariosExtras }} usuário{{ c.cobranca.usuariosExtras > 1 ? 's' : '' }} extra</span>
                       }
                     </td>
+                    <td class="modulos-conta">
+                      @for (m of modulosDaConta(c); track m.codigo) {
+                        @let chave = c.clinicaId + ':' + m.codigo;
+                        @if (m.incluso) {
+                          <div class="sub"><i class="fa-solid fa-check me-1"></i>{{ m.rotulo }}: incluída no plano</div>
+                        } @else if (m.disponivel || moduloLigado(m)) {
+                          <div class="modulo-linha">
+                            <label class="form-check form-switch mb-0">
+                              <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                [checked]="moduloLigado(m)"
+                                [disabled]="salvandoModulo() === chave"
+                                (change)="definirModulo(c, m, $any($event.target).checked)"
+                              />
+                              <span class="form-check-label">{{ m.rotulo }}</span>
+                            </label>
+                            @if (moduloLigado(m)) {
+                              <small class="sub">{{ rotuloOrigem(m) }}</small>
+                              @if (m.disponivel && m.situacao === 'ATIVO' && !m.vigenteAte) {
+                                <label class="form-check mb-0 cobrar">
+                                  <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    [checked]="!!m.cobrado"
+                                    [disabled]="salvandoModulo() === chave"
+                                    (change)="definirModulo(c, m, true, $any($event.target).checked)"
+                                  />
+                                  <span class="form-check-label">cobrar</span>
+                                </label>
+                              }
+                            }
+                          </div>
+                        }
+                      }
+                    </td>
                     <td class="text-end text-nowrap">
                       <strong>{{ reais(c.cobranca.total) }}</strong>
                       @if (c.cobranca.usuariosExtras > 0) {
@@ -162,6 +207,9 @@
                           {{ reais(c.cobranca.plano) }} + {{ c.cobranca.usuariosExtras }} extra{{ c.cobranca.usuariosExtras > 1 ? 's' : '' }}
                           ({{ reais(c.cobranca.valorUsuariosExtras) }})
                         </div>
+                      }
+                      @if (c.cobranca.valorModulos > 0) {
+                        <div class="sub">módulos {{ reais(c.cobranca.valorModulos) }}</div>
                       }
                     </td>
                     <td class="text-end text-nowrap">
@@ -179,7 +227,7 @@
                     </td>
                   </tr>
                 } @empty {
-                  <tr><td colspan="6" class="empty-state">Nenhuma conta encontrada.</td></tr>
+                  <tr><td colspan="7" class="empty-state">Nenhuma conta encontrada.</td></tr>
                 }
               }
             </tbody>
