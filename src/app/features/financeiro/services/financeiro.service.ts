@@ -3,7 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
-  ApuracaoComissoes, AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, Despesa, Pagina, Preco, PrecoServico, PreviaConta,
+  ApuracaoComissoes, AtendimentoAFaturar, ConfiguracaoFiscal, Conta, ContaPayload, ContaResumo, Despesa, MensagemWhatsappNota, NotaFiscal, Pagina, Preco,
+  PrecoServico, PreviaConta, PreviaNotaFiscal,
   FechamentoComissao, LinhaComissao, RecebimentoPayload, RegraComissao, RegraComissaoPayload, RelatorioCaixa,
 } from '../models/financeiro.model';
 
@@ -73,6 +74,56 @@ export class FinanceiroService {
 
   estornar(recebimentoId: number): Observable<Conta> {
     return this.http.delete<Conta>(`${this.url}/recebimentos/${recebimentoId}`);
+  }
+
+  // ---- NFS-e (Focus NFe)
+  configuracaoFiscal(): Observable<ConfiguracaoFiscal> {
+    return this.http.get<ConfiguracaoFiscal>(`${this.url}/fiscal/configuracao`);
+  }
+
+  salvarConfiguracaoFiscal(config: ConfiguracaoFiscal): Observable<ConfiguracaoFiscal> {
+    return this.http.put<ConfiguracaoFiscal>(`${this.url}/fiscal/configuracao`, config);
+  }
+
+  /** Certificado A1 (.pfx/.p12): vai para a Focus NFe, que devolve os tokens da clínica. */
+  enviarCertificado(arquivo: File, senha: string): Observable<ConfiguracaoFiscal> {
+    const form = new FormData();
+    form.append('arquivo', arquivo);
+    form.append('senha', senha);
+    return this.http.post<ConfiguracaoFiscal>(`${this.url}/fiscal/certificado`, form);
+  }
+
+  notasFiscais(filtros: { status?: string; de?: string; ate?: string; busca?: string }, page = 0, size = 20): Observable<Pagina<NotaFiscal>> {
+    return this.http.get<Pagina<NotaFiscal>>(`${this.url}/notas-fiscais`, { params: this.params({ ...filtros, page, size }) });
+  }
+
+  notaFiscal(id: number): Observable<NotaFiscal> {
+    return this.http.get<NotaFiscal>(`${this.url}/notas-fiscais/${id}`);
+  }
+
+  previaNotaFiscal(contaId: number): Observable<PreviaNotaFiscal> {
+    return this.http.get<PreviaNotaFiscal>(`${this.url}/contas/${contaId}/nota-fiscal`);
+  }
+
+  emitirNotaFiscal(contaId: number, dados: { valor?: number; discriminacao?: string }): Observable<NotaFiscal> {
+    return this.http.post<NotaFiscal>(`${this.url}/contas/${contaId}/nota-fiscal`, dados);
+  }
+
+  atualizarNotaFiscal(id: number): Observable<NotaFiscal> {
+    return this.http.post<NotaFiscal>(`${this.url}/notas-fiscais/${id}/atualizar`, {});
+  }
+
+  cancelarNotaFiscal(id: number, justificativa: string): Observable<NotaFiscal> {
+    return this.http.post<NotaFiscal>(`${this.url}/notas-fiscais/${id}/cancelar`, { justificativa });
+  }
+
+  enviarNotaFiscal(id: number, emails: string[]): Observable<NotaFiscal> {
+    return this.http.post<NotaFiscal>(`${this.url}/notas-fiscais/${id}/email`, { emails });
+  }
+
+  /** Mensagem com o link do PDF da nota para abrir no WhatsApp. */
+  whatsappNotaFiscal(id: number): Observable<MensagemWhatsappNota> {
+    return this.http.post<MensagemWhatsappNota>(`${this.url}/notas-fiscais/${id}/whatsapp`, {});
   }
 
   // ---- Despesas

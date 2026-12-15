@@ -52,12 +52,13 @@ const LINHAS: Linha[] = [
   { rotulo: 'Histórico do pet', icone: 'fa-solid fa-clock-rotate-left', valor: (p) => p.recursos.historicoPet },
   { rotulo: 'Financeiro (faturamento, despesas e caixa)', icone: 'fa-solid fa-money-bill-wave', valor: (p) => p.recursos.financeiro },
   { rotulo: 'Internação', icone: 'fa-solid fa-procedures', valor: modulo('INTERNACAO') },
+  { rotulo: 'Nota fiscal de serviço (NFS-e)', icone: 'fa-solid fa-receipt', valor: modulo('FISCAL') },
 ];
 
 /**
  * Meu plano: compara o plano atual com os outros do tipo da conta e muda de plano pelo Asaas.
  * O plano escolhido só passa a valer quando o pagamento da fatura é confirmado.
- * Módulos (ex.: Internação): com a assinatura em dia, contrata/cancela à parte (libera na hora e
+ * Módulos (Internação e Fiscal): com a assinatura em dia, contrata/cancela à parte (libera na hora e
  * entra na próxima mensalidade); sem ela, os módulos marcados vão junto com o plano assinado.
  */
 @Component({

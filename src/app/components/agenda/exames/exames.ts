@@ -119,8 +119,8 @@ export class Exames implements OnInit {
     }
 
     this.agendamentoService.atualizarAgendamento(atualizado).subscribe({
-      error: () => {
-        this.alertService.error('Erro ao iniciar exame');
+      error: (err) => {
+        this.alertService.error(err?.error?.message || 'Erro ao iniciar exame');
         this.voltarParaLista();
       },
     });

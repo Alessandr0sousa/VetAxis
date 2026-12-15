@@ -216,6 +216,13 @@ export const routes: Routes = [
         loadComponent: () => import('./components/financeiro/faturamento/faturamento').then((m) => m.FinanceiroFaturamento),
       },
       {
+        path: 'financeiro/notas-fiscais',
+        title: 'Notas fiscais',
+        canActivate: [roleGuard, planoGuard('financeiro'), planoGuard('fiscal')],
+        data: { roles: ['ADMIN_SISTEMA', 'ADMIN', 'ATENDENTE'] },
+        loadComponent: () => import('./components/financeiro/notas-fiscais/notas-fiscais').then((m) => m.FinanceiroNotasFiscais),
+      },
+      {
         path: 'financeiro/despesas',
         title: 'Despesas',
         canActivate: [roleGuard, planoGuard('financeiro')],

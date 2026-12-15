@@ -12,11 +12,12 @@ const TODOS: RecursosPlano = {
   financeiro: true,
   internacao: true,
   internacaoLeitura: true,
+  fiscal: true,
 };
 
 /**
  * Telas incluídas no plano e nos módulos da conta logada (o Freemium não tem agenda de exames e
- * vacinas nem histórico do pet; a internação depende do módulo). Fica em cache por conta
+ * vacinas nem histórico do pet; internação e NFS-e dependem dos módulos). Fica em cache por conta
  * (clínica): outra conta logada carrega de novo; recarregar() busca de novo (ex.: módulo contratado).
  */
 @Injectable({ providedIn: 'root' })
