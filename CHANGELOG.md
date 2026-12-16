@@ -8,6 +8,10 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.28.0] - 2026-12-16
+
+Compatível com a API Vetlume 2.28.0.
+
 ### Adicionado
 - Alerta na tela inicial a partir de 10 dias antes do vencimento do plano, com os dias que faltam e o botão **Atualizar plano** (para os demais perfis da clínica, a orientação de falar com o administrador). Depois de vencido, o alerta continua e, em conta que nunca pagou, lista o que ficou bloqueado: financeiro, histórico do pet e agenda de exames e vacinas.
 
