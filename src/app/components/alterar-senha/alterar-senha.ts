@@ -16,6 +16,7 @@ import { AlertService } from '@shared/services';
   imports: [ReactiveFormsModule],
   templateUrl: './alterar-senha.html',
   styleUrl: './alterar-senha.scss',
+  host: { '[class.obrigatoria]': 'obrigatoria()' },
 })
 export class AlterarSenha {
   private readonly auth = inject(AutenticacaoService);

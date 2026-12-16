@@ -1,9 +1,16 @@
 .alterar-senha { max-width: 560px; }
 
-/* Sem a barra e o menu, a tela fica no centro */
-.alterar-senha.obrigatoria {
-  margin: 0 auto;
-  padding: 2rem 1rem;
+/* Sem a barra e o menu, a tela fica no centro e rola sozinha (o body não rola) */
+:host(.obrigatoria) {
+  display: block;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+
+  .alterar-senha {
+    margin: 0 auto;
+    padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .senha-campos {
@@ -14,7 +21,8 @@
 
 .senha-requisitos {
   display: grid;
-  gap: 0.3rem;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.3rem 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
