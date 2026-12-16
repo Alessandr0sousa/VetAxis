@@ -8,6 +8,10 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.26.1] - 2026-12-15
+
+Compatível com a API Vetlume 2.26.1.
+
 ### Alterado
 - Notas fiscais: a situação (Todas, Autorizadas, Processando, Com erro, Canceladas) é escolhida por botões com a contagem de cada uma, como em Faturamento. Em telas de notebook, os botões da lista não ficam mais cortados na borda.
 
