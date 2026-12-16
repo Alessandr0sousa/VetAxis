@@ -8,6 +8,10 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.26.2] - 2026-12-15
+
+Compatível com a API Vetlume 2.26.2.
+
 ### Alterado
 - Despesas: a situação (A pagar, Vencidas, Pagas, Todas) é escolhida por botões com a contagem de cada uma, como em Faturamento e Notas fiscais.
 - Orçamentos: o mesmo filtro em botões (Aguardando resposta, Abertos, Enviados, Aprovados, Recusados, Expirados, Todos).
