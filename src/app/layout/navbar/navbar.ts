@@ -68,6 +68,8 @@ export class Navbar {
       logo: this.clinicaService.urlLogo(profile?.clinicaLogo) || '/assets/img/marca/icone.png',
       logoDaClinica: !!profile?.clinicaLogo,
       autonomo: !!profile?.autonomo,
+      /** Entrou pelo Google: a senha não é usada. */
+      google: !!profile?.google,
       /** No autônomo, o "logo da clínica" é a foto dele. */
       foto: profile?.autonomo ? this.clinicaService.urlLogo(profile?.clinicaLogo) : null,
       /** ADMIN de clínica: pode trocar a logo (vai no topo e nos PDFs). */

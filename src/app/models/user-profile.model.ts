@@ -17,4 +17,8 @@ export interface UserProfile {
   clinicaLogo: string | null;
   /** Clínicas que o usuário pode abrir (troca pelo menu do usuário). */
   clinicas?: ClinicaAcesso[];
+  /** Entrou pelo Google (pode nem ter uma senha para trocar). */
+  google?: boolean;
+  /** Entrou com a senha dada por outra pessoa: só a tela Alterar senha fica disponível. */
+  trocarSenha?: boolean;
 }

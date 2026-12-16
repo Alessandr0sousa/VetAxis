@@ -8,6 +8,15 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+Exige a API com `PUT /auth/senha` (publicar a API e o frontend juntos).
+
+### Adicionado
+- Tela Alterar senha (menu do usuário): pede a senha atual e mostra os requisitos da nova (8 caracteres ou mais, maiúscula, minúscula, número e símbolo). Não aparece para quem entra pelo Google.
+- Troca obrigatória: quem entra com uma senha criada ou redefinida por outra pessoa (e, uma vez, todos os usuários atuais) vai direto para a tela Alterar senha e só usa o sistema depois de criar a nova. Os formulários de usuário e de clínica avisam que a senha é provisória.
+
+### Corrigido
+- Login: "E-mail ou senha inválidos" só aparece quando a API recusa o login. Sem conexão, com muitas tentativas ou com erro no servidor, o aviso diz qual é o problema.
+
 ## [2.25.0] - 2026-12-15
 
 Compatível com a API Vetlume 2.25.0.

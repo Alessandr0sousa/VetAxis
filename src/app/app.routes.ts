@@ -7,6 +7,7 @@ import {
   loginRedirectGuard,
   planoGuard,
   roleGuard,
+  trocaSenhaGuard,
 } from '@infrastructure/guards';
 
 export const routes: Routes = [
@@ -37,12 +38,18 @@ export const routes: Routes = [
   {
     path: '',
     // O autônomo só acessa o Estoque (autonomoGuard redireciona o resto).
-    canActivateChild: [authGuard, autonomoGuard],
+    canActivateChild: [authGuard, trocaSenhaGuard, autonomoGuard],
     children: [
       {
         path: 'dashboard',
         title: 'Dashboard',
         loadComponent: () => import('./components/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      // Minha conta: única tela aberta enquanto a troca de senha estiver pendente
+      {
+        path: 'alterar-senha',
+        title: 'Alterar senha',
+        loadComponent: () => import('./components/alterar-senha/alterar-senha').then((m) => m.AlterarSenha),
       },
 
       // Cadastros

@@ -44,6 +44,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     if (error?.status === 401) {
       console.error('❌ HTTP 401 - Token inválido ou expirado');
       redirectToLogin();
+    } else if (error?.status === 403 && error?.error?.detalhes?.codigo === 'TROCA_DE_SENHA') {
+      userProfileService.atualizarPerfil({ trocarSenha: true });
+      void router.navigateByUrl('/alterar-senha');
     } else if (error?.status === 403) {
       alertService.error(
         'Acesso negado para este usuário neste recurso. Verifique seu perfil/permissões.',

@@ -25,6 +25,10 @@ export interface AuthResponse {
   veterinarioId?: number | null;
   /** Todas as clínicas que o usuário pode abrir (a atual inclusa). */
   clinicas?: ClinicaAcesso[];
+  /** Entrou pelo Google (pode nem ter uma senha para trocar). */
+  google?: boolean;
+  /** Entrou com a senha dada por outra pessoa: só a tela Alterar senha fica disponível. */
+  trocarSenha?: boolean;
 }
 
 /** POST /login/google: sessão aberta ou, sem conta, os dados para o cadastro. */
