@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, si
 import { RouterLink } from '@angular/router';
 import { PlanoConta, PlanoService } from '@features/planos';
 import { UserProfileService } from '@infrastructure/storage';
+import { AVISAR_VENCIMENTO_EM_DIAS, diasParaVencer } from '../plano-vencimento/plano-vencimento';
 
 /** Limites mostrados além de usuários e pets (só aparecem os que o plano limita). */
 const OUTROS_LIMITES: { chave: 'clientes' | 'servicos' | 'medicamentos' | 'produtos' | 'agendamentosMes' | 'orcamentosMes' | 'diasEscala'; icone: string; rotulo: string }[] = [
@@ -13,9 +14,6 @@ const OUTROS_LIMITES: { chave: 'clientes' | 'servicos' | 'medicamentos' | 'produ
   { chave: 'orcamentosMes', icone: 'fa-solid fa-file-invoice', rotulo: 'orçamentos no mês' },
   { chave: 'diasEscala', icone: 'fa-solid fa-calendar-check', rotulo: 'dias de escala' },
 ];
-
-/** Dias para o vencimento a partir dos quais o aviso fica em destaque. */
-const AVISAR_VENCIMENTO_EM_DIAS = 10;
 
 /**
  * Plano da conta logada no Dashboard: uso x limites, usuários extras (cobrados à parte) e
@@ -38,14 +36,7 @@ export class PlanoAviso implements OnInit {
   /** Quem pode mudar de plano: o autônomo e o ADMIN da clínica. */
   readonly podeMudar = inject(UserProfileService).possuiPerfil(['ADMIN']);
 
-  readonly diasParaVencer = computed(() => {
-    const v = this.plano()?.vencimento;
-    if (!v) return null;
-    const [a, m, d] = v.split('-').map(Number);
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-    return Math.round((new Date(a, m - 1, d).getTime() - hoje.getTime()) / 86_400_000);
-  });
+  readonly diasParaVencer = computed(() => diasParaVencer(this.plano()));
 
   /** Demais limites do plano com o uso atual (no Freemium: clientes, serviços, estoque, agenda e escala). */
   readonly outros = computed(() => {
@@ -59,8 +50,9 @@ export class PlanoAviso implements OnInit {
   readonly mensagem = computed(() => {
     const p = this.plano();
     if (!p) return '';
-    if (p.vencido) return `O plano ${p.planoRotulo} venceu. A conta está com os limites do ${p.planoEfetivoRotulo}.`;
-    const dias = this.diasParaVencer();
+    // No quadro resumido, o vencimento fica no alerta próprio (PlanoVencimento)
+    if (p.vencido && !this.compacto()) return `O plano ${p.planoRotulo} venceu. A conta está com os limites do ${p.planoEfetivoRotulo}.`;
+    const dias = this.compacto() ? null : this.diasParaVencer();
     if (dias !== null && dias <= AVISAR_VENCIMENTO_EM_DIAS) {
       return dias === 0 ? 'O plano vence hoje.' : `O plano vence em ${dias} dia${dias > 1 ? 's' : ''}.`;
     }

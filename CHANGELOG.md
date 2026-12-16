@@ -8,6 +8,16 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.28.0] - 2026-12-16
+
+Compatível com a API Vetlume 2.28.0.
+
+### Adicionado
+- Alerta na tela inicial a partir de 10 dias antes do vencimento do plano, com os dias que faltam e o botão **Atualizar plano** (para os demais perfis da clínica, a orientação de falar com o administrador). Depois de vencido, o alerta continua e, em conta que nunca pagou, lista o que ficou bloqueado: financeiro, histórico do pet e agenda de exames e vacinas.
+
+### Alterado
+- Cadastro pelo Google: o veterinário autônomo é avisado dos 30 dias grátis do plano Autônomo (sem nota fiscal). Nele e na clínica, o cartão diz que, sem assinar, depois valem os limites do plano gratuito e algumas telas ficam bloqueadas.
+
 ## [2.27.1] - 2026-12-16
 
 Compatível com a API Vetlume 2.27.1.

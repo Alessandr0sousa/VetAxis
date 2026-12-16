@@ -82,6 +82,8 @@ export interface PlanoConta {
   /** yyyy-MM-dd; null = sem vencimento. */
   vencimento: string | null;
   vencido: boolean;
+  /** Plano pago com vencimento numa conta que nunca pagou: vencido, bloqueia telas. */
+  emTeste?: boolean;
   planoEfetivo: CodigoPlano;
   planoEfetivoRotulo: string;
   /** null = sem limite. */
@@ -109,7 +111,7 @@ export interface PlanoConta {
     orcamentosMes: number;
     diasEscala?: number;
   };
-  /** Telas incluídas no plano contratado e nos módulos. */
+  /** Telas incluídas no plano contratado e nos módulos, menos as bloqueadas pelo teste vencido. */
   recursos: RecursosPlano;
   modulos: ModuloConta[];
   /** Cobrança mensal do plano contratado (R$): mensalidade + usuários extras + módulos cobrados. */

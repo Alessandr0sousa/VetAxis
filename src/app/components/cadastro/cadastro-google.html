@@ -23,13 +23,13 @@
             [attr.aria-checked]="tipo === 'CLINICA'" (click)="escolher('CLINICA')">
             <i class="fa-solid fa-hospital"></i>
             <strong>Clínica</strong>
-            <span>30 dias grátis do plano Clínica Essencial. Você será o administrador.</span>
+            <span>30 dias grátis do plano Clínica Essencial. Você será o administrador. Sem assinar, depois valem os limites do plano gratuito e algumas telas ficam bloqueadas.</span>
           </button>
           <button type="button" class="cadastro-tipo" role="radio" [class.ativo]="tipo === 'AUTONOMO'"
             [attr.aria-checked]="tipo === 'AUTONOMO'" (click)="escolher('AUTONOMO')">
             <i class="fa-solid fa-user-doctor"></i>
             <strong>Veterinário autônomo</strong>
-            <span>Atende por conta própria. Começa no plano gratuito.</span>
+            <span>30 dias grátis do plano Autônomo, sem nota fiscal. Sem assinar, depois valem os limites do plano gratuito e algumas telas ficam bloqueadas.</span>
           </button>
         </div>
 

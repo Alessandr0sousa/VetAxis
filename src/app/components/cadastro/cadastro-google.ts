@@ -17,7 +17,7 @@ const digitos = (v: string | null | undefined) => (v ?? '').replace(/\D/g, '');
 
 /**
  * Cadastro de conta nova a partir do Google: clínica (30 dias de Clínica Essencial, o usuário vira
- * administrador) ou veterinário autônomo (plano Freemium). O e-mail vem da conta Google.
+ * administrador) ou veterinário autônomo (30 dias do plano Autônomo). O e-mail vem da conta Google.
  */
 @Component({
   selector: 'app-cadastro-google',
