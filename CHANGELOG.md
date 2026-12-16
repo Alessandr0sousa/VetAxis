@@ -8,6 +8,14 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.27.0] - 2026-12-15
+
+Compatível com a API Vetlume 2.27.0.
+
+### Adicionado
+- Escolha de horário a partir da agenda do veterinário, agrupada em manhã, tarde e noite, no formulário de agendamento, na aprovação de orçamento e em Vacinas a vencer. Horário ocupado aparece marcado e só é agendado como **encaixe**, com confirmação; a Agenda e a lista do dia indicam o encaixe e quem confirmou. Também dá para digitar outro horário ou liberar dias fora da escala, com aviso.
+- Duração dos atendimentos: padrão da clínica por tipo (tela Escala, botão **Duração dos atendimentos**, para ADMIN e autônomo), duração opcional em cada serviço do catálogo e ajuste em cada agendamento.
+
 ## [2.26.2] - 2026-12-15
 
 Compatível com a API Vetlume 2.26.2.

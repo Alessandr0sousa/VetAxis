@@ -67,6 +67,11 @@ export interface Agendamento extends BaseEntity {
   clinicaId: number;
   dia: string;
   horario: string;
+  /** Tempo reservado na agenda (no envio, null = padrão do serviço ou da clínica). */
+  duracaoMinutos?: number | null;
+  /** Marcado por cima de outro horário, com a confirmação de `encaixePor`. */
+  encaixe?: boolean;
+  encaixePor?: string | null;
   pet: Pet;
   tipoAgendamento?: TipoAgendamento;
   isRetorno?: boolean;

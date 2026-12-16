@@ -20,6 +20,8 @@ export interface ServicoModel extends BaseEntity {
   descricao?: string | null;
   /** Preço de venda. */
   preco: number;
+  /** Tempo reservado na agenda, em minutos (null = padrão da clínica para serviços). */
+  duracaoMinutos?: number | null;
   /** Soma do custo dos itens do estoque (calculado pelo backend). */
   custo?: number;
   ativo: boolean;

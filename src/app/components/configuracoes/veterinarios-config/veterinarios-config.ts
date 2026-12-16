@@ -4,6 +4,7 @@ import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } fr
 import { AlertService } from '@shared/services';
 import { UserProfileService } from '@infrastructure/storage';
 import { PERFIS_ADMIN } from '@infrastructure/guards';
+import { DuracoesAgendamentoDialogo } from '../duracoes-agendamento/duracoes-agendamento';
 import { VeterinarioModel } from '../../models/veterinario-model';
 import { VeterinarioService } from '@features/veterinarios';
 import { FuncionarioService } from '@features/funcionarios';
@@ -51,7 +52,7 @@ const CORES_ESCALA = [
 @Component({
   selector: 'app-veterinarios-config',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, DuracoesAgendamentoDialogo],
   templateUrl: './veterinarios-config.html',
   styleUrl: './veterinarios-config.scss',
 })
@@ -169,6 +170,9 @@ export class VeterinariosConfig implements OnInit {
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   });
 
+  /** Duração padrão dos atendimentos: ADMIN da clínica e o autônomo. */
+  readonly podeConfigurarDuracoes = this.userProfileService.possuiPerfil(PERFIS_ADMIN) || this.userProfileService.ehAutonomo();
+  readonly configurandoDuracoes = signal(false);
   readonly podeExcluirPlantao = this.userProfileService.possuiPerfil(PERFIS_ADMIN);
   /** Plantão cadastrado sendo gravado (id). */
   readonly salvandoPlantao = signal<number | null>(null);

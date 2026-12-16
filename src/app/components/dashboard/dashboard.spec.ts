@@ -1,4 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
@@ -130,6 +132,8 @@ describe('Dashboard', () => {
         { provide: AlertService, useValue: alertServiceMock },
         { provide: PlanoService, useValue: planoServiceMock },
         { provide: VacinaAlertasService, useValue: vacinaAlertasServiceMock },
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter([]),
         provideZonelessChangeDetection(),
       ],

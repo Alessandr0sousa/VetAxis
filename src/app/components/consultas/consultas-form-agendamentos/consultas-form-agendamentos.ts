@@ -14,16 +14,16 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Observable, forkJoin, interval } from 'rxjs';
+import { Observable, forkJoin } from 'rxjs';
 import { AutenticacaoService } from '@core/services';
-import { AgendamentosService } from '@features/agendamentos';
+import { AgendamentosService, DisponibilidadeService } from '@features/agendamentos';
 import { EstoqueService, ItemEstoque } from '@features/estoque';
 import { PetService } from '@features/pets';
 import { ServicoModel, ServicoService } from '@features/servicos';
 import { EscalaVeterinariosItem, EscalaVeterinariosService, VeterinarioService } from '@features/veterinarios';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
-import { formatarDataBR, normalizarAgendamentos, parseDataBR } from '@shared/utils';
+import { formatarDataBR, parseDataBR } from '@shared/utils';
 import { TipoAgendamento, TipoAgendamentoLabels } from '../../models/agendamentos-model';
 import { StatusAgendamento } from '../../models/consulta-model';
 import { ConsultasFormAgendamentosModel } from '../../models/consultas-form-agendametos-model';
@@ -31,14 +31,10 @@ import { Pet } from '../../models/pet';
 import { VeterinarioModel } from '../../models/veterinario-model';
 import { AgendaCalendario } from '../../shared/agenda-calendario/agenda-calendario';
 import { AnexosUpload } from '../../shared/anexos-upload/anexos-upload';
+import { EscolhaHorario } from '../../shared/escolha-horario/escolha-horario';
 import { InsumoVacina, VacinaInsumos, insumosIncompletos, insumosParaApi } from '../../shared/vacina-insumos/vacina-insumos';
 import { ConsultasList } from '../consultas-list/consultas-list';
 import { FinanceiroService } from '@features/financeiro';
-
-type HorarioDisponivel = {
-  horario: string;
-  agendado: boolean;
-};
 
 /** Rótulos dos controles para listar o que falta preencher (chave = caminho no form). */
 const ROTULOS_CAMPOS: Record<string, string> = {
@@ -61,9 +57,6 @@ const ROTULOS_CAMPOS: Record<string, string> = {
   'vacina.dose': 'Dose',
 };
 
-/** Intervalo entre horários gerados a partir da escala (minutos). */
-const INTERVALO_HORARIOS_MIN = 60;
-
 /**
  * Formulário único de agendamento para todos os tipos (consulta, exame, cirurgia, vacina).
  *
@@ -75,7 +68,7 @@ const INTERVALO_HORARIOS_MIN = 60;
 @Component({
   selector: 'app-consultas-form-agendamentos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AgendaCalendario, CommonModule, ReactiveFormsModule, ConsultasList, AnexosUpload, VacinaInsumos],
+  imports: [AgendaCalendario, CommonModule, ReactiveFormsModule, ConsultasList, AnexosUpload, EscolhaHorario, VacinaInsumos],
   templateUrl: './consultas-form-agendamentos.html',
   styleUrls: ['./consultas-form-agendamentos.scss'],
 })
@@ -86,11 +79,13 @@ export class ConsultasFormAgendamentos implements OnInit {
   @Input() tipoAgendamento: TipoAgendamento = TipoAgendamento.CONSULTA;
   @Output() cancelar = new EventEmitter<void>();
   @ViewChild(AnexosUpload) anexosUpload?: AnexosUpload;
+  @ViewChild(EscolhaHorario) escolhaHorario?: EscolhaHorario;
 
   private readonly fb = inject(FormBuilder);
   private readonly vetService = inject(VeterinarioService);
   private readonly petService = inject(PetService);
   private readonly agendamentoService = inject(AgendamentosService);
+  private readonly disponibilidade = inject(DisponibilidadeService);
   private readonly escalaService = inject(EscalaVeterinariosService);
   private readonly swa = inject(AlertService);
   private readonly destroyRef = inject(DestroyRef);
@@ -110,7 +105,20 @@ export class ConsultasFormAgendamentos implements OnInit {
   diaSelected = formatarDataBR(new Date());
 
   readonly escalasVeterinario = signal<EscalaVeterinariosItem[]>([]);
-  readonly agendamentosDoDia = signal<ConsultasFormAgendamentosModel[]>([]);
+  /** Campos do formulário usados na escolha do horário. */
+  readonly veterinarioId = signal<number | null>(null);
+  readonly diaForm = signal('');
+  readonly horario = signal('');
+  /** null = duração padrão do serviço ou da clínica. */
+  readonly duracao = signal<number | null>(null);
+  /** Libera no calendário os dias em que o veterinário não tem escala. */
+  readonly diasForaDaEscala = signal(false);
+  /** Horário já salvo, quando o dia escolhido é o do agendamento em edição. */
+  readonly horarioOriginal = computed(() => {
+    const original = parseDataBR(this.dto?.dia);
+    const data = this.dataSelecionada();
+    return this.dto?.id && original && data && this.mesmoDia(original, data) ? this.dto.horario.slice(0, 5) : null;
+  });
   /** Data selecionada (meia-noite local) — usada para filtrar a escala por dia/mês/ano. */
   readonly dataSelecionada = signal<Date | null>(null);
 
@@ -145,61 +153,6 @@ export class ConsultasFormAgendamentos implements OnInit {
     return [...unicas.values()].sort((a, b) => a.getTime() - b.getTime());
   });
 
-  /** "Agora" (horário local): atualizado ao trocar de dia e a cada minuto, para esconder horários que já passaram. */
-  readonly agora = signal(new Date());
-
-  /** Horários da escala no dia selecionado, sem descartar os que já passaram. */
-  private readonly horariosDaEscala = computed<HorarioDisponivel[]>(() => {
-    const data = this.dataSelecionada();
-    if (!data) return [];
-
-    const chave = this.chaveData(data.getFullYear(), data.getMonth() + 1, data.getDate());
-    const escalasDoDia = this.escalasVeterinario().filter(
-      (escala) => this.chaveData(escala.ano, escala.mes, escala.dia) === chave,
-    );
-    if (escalasDoDia.length === 0) return [];
-
-    // Horário do próprio agendamento em edição não deve aparecer como ocupado.
-    const horariosOcupados = new Set(
-      this.agendamentosDoDia()
-        .filter((a) => a.id !== this.dto?.id && a.status !== StatusAgendamento.CANCELADO)
-        .map((a) => a.horario),
-    );
-
-    const horarios = new Set<string>();
-    for (const escala of escalasDoDia) {
-      this.gerarHorarios(escala.horaInicio, escala.horaFim).forEach((h) => horarios.add(h));
-    }
-
-    return [...horarios]
-      .sort((a, b) => a.localeCompare(b))
-      .map((horario) => ({ horario, agendado: horariosOcupados.has(horario) }));
-  });
-
-  /**
-   * Só horários futuros. Na edição, o dia/horário já salvos continuam selecionáveis
-   * (concluir/editar um atendimento antigo); o backend recusa (400) remarcar para o passado.
-   */
-  readonly horariosDisponiveis = computed<HorarioDisponivel[]>(() => {
-    const data = this.dataSelecionada();
-    if (!data) return [];
-    const agora = this.agora();
-    return this.horariosDaEscala().filter(
-      (h) => this.ehHorarioOriginal(data, h.horario) || !this.jaPassou(data, h.horario, agora),
-    );
-  });
-
-  /** O dia selecionado é hoje e todos os horários da escala já passaram. */
-  readonly semHorariosHoje = computed(() => {
-    const data = this.dataSelecionada();
-    return (
-      !!data &&
-      this.mesmoDia(data, this.agora()) &&
-      this.horariosDaEscala().length > 0 &&
-      this.horariosDisponiveis().length === 0
-    );
-  });
-
   /** Veterinário autônomo: o veterinário do agendamento é sempre ele (o backend força). */
   readonly ehAutonomo = this.userProfileService.ehAutonomo();
   private readonly vetIdAutonomo = this.userProfileService.getUserProfile()?.veterinarioId ?? null;
@@ -225,9 +178,12 @@ export class ConsultasFormAgendamentos implements OnInit {
     this.form = this.criarForm();
     this.aplicarValidadoresPorTipo();
     this.carregarDadosIniciais();
-    interval(60_000)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.agora.set(new Date()));
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      const { veterinario, dia, horario } = this.form.getRawValue();
+      this.veterinarioId.set(veterinario?.id ?? null);
+      this.diaForm.set(dia ?? '');
+      this.horario.set(horario ?? '');
+    });
     if (this.tipoAgendamento === TipoAgendamento.VACINA) this.carregarVacinasEstoque();
     if (this.tipoAgendamento === TipoAgendamento.SERVICO) this.carregarServicos();
     if (this.tipoAgendamento === TipoAgendamento.CONSULTA) this.carregarTiposConsulta();
@@ -367,18 +323,15 @@ export class ConsultasFormAgendamentos implements OnInit {
   }
 
   onDiaSelecionado(dia: string): void {
-    this.agora.set(new Date());
     this.diaSelected = dia;
     this.form.patchValue({ dia, horario: '' });
     this.form.get('dia')?.markAsTouched();
     this.dataSelecionada.set(parseDataBR(dia));
-    this.carregarAgendamentosDoDia();
   }
 
-  onHorarioClick(event: Event, horario: HorarioDisponivel): void {
-    if (!horario.agendado) return;
-    event.preventDefault();
-    event.stopPropagation();
+  onHorarioEscolhido(horario: string): void {
+    this.form.patchValue({ horario });
+    this.form.get('horario')?.markAsTouched();
   }
 
   private carregarDadosIniciais(): void {
@@ -403,7 +356,6 @@ export class ConsultasFormAgendamentos implements OnInit {
     this.form.patchValue({ veterinario: vet, veterinarioNome: vet.nome });
     if (!jaSelecionado) {
       this.carregarEscalaVeterinario(vet.id!);
-      this.carregarAgendamentosDoDia();
     }
   }
 
@@ -522,12 +474,8 @@ export class ConsultasFormAgendamentos implements OnInit {
       this.form.get('veterinario')?.markAsTouched();
       this.form.patchValue({ horario: '' });
       this.escalasVeterinario.set([]);
-      this.agendamentosDoDia.set([]);
 
-      if (vet?.id) {
-        this.carregarEscalaVeterinario(vet.id);
-        this.carregarAgendamentosDoDia();
-      }
+      if (vet?.id) this.carregarEscalaVeterinario(vet.id);
       return;
     }
 
@@ -561,8 +509,8 @@ export class ConsultasFormAgendamentos implements OnInit {
 
     const dataEscolhida = parseDataBR(formValue.dia);
     if (dataEscolhida && !this.ehHorarioOriginal(dataEscolhida, formValue.horario) && this.jaPassou(dataEscolhida, formValue.horario, new Date())) {
-      this.agora.set(new Date());
       this.form.patchValue({ horario: '' });
+      this.escolhaHorario?.recarregar();
       this.swa.warning('Esse horário já passou. Escolha outro horário.');
       return;
     }
@@ -613,6 +561,7 @@ export class ConsultasFormAgendamentos implements OnInit {
       pet: { id: formValue.pet.id },
       clinicaId,
       isRetorno: formValue.isRetorno ?? false,
+      duracaoMinutos: this.duracao(),
       tipo: this.tipoAgendamento,
       tipoAgendamento: this.tipoAgendamento,
       ...(formValue.isRetorno === true && { consultaOrigemId }),
@@ -649,6 +598,10 @@ export class ConsultasFormAgendamentos implements OnInit {
       Object.assign(agendaDto, dados);
     }
 
+    this.enviar(agendaDto);
+  }
+
+  private enviar(agendaDto: ConsultasFormAgendamentosModel & { confirmarEncaixe?: boolean }): void {
     this.salvando.set(true);
     this.requisicaoSalvar(agendaDto)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -661,8 +614,16 @@ export class ConsultasFormAgendamentos implements OnInit {
           }
           this.cancelarAgendamento();
         },
-        error: (err) => {
+        error: async (err) => {
           this.salvando.set(false);
+          // Ocupado (inclusive por quem agendou enquanto este formulário estava aberto)
+          if (this.disponibilidade.horarioOcupado(err)) {
+            this.escolhaHorario?.recarregar();
+            if (err.error.detalhes.permiteEncaixe) {
+              if (await this.disponibilidade.confirmarEncaixe(err)) this.enviar({ ...agendaDto, confirmarEncaixe: true });
+              return;
+            }
+          }
           // 400/409 trazem a mensagem de negócio (ex.: autônomo sem dados profissionais).
           // 400 "Não é possível agendar em um dia/horário que já passou" e afins.
           this.swa.error(err?.error?.message || (err instanceof Error ? err.message : '') || 'Erro ao salvar agendamento.');
@@ -729,6 +690,7 @@ export class ConsultasFormAgendamentos implements OnInit {
       const cirurgia = o.cirurgia ?? o;
       const vacina = o.vacina ?? o;
       const dia = origem.dia || formatarDataBR(new Date());
+      this.duracao.set(origem.duracaoMinutos ?? null);
       this.diaSelected = dia;
       this.dataSelecionada.set(parseDataBR(dia));
       this.form.patchValue({
@@ -768,7 +730,6 @@ export class ConsultasFormAgendamentos implements OnInit {
 
     if (origem.veterinario?.id) {
       this.carregarEscalaVeterinario(origem.veterinario.id);
-      this.carregarAgendamentosDoDia();
     }
   }
 
@@ -783,42 +744,6 @@ export class ConsultasFormAgendamentos implements OnInit {
           this.escalasVeterinario.set([]);
         },
       });
-  }
-
-  /** Carrega os agendamentos do dia selecionado para o veterinário atual (marca horários ocupados). */
-  private carregarAgendamentosDoDia(): void {
-    const veterinarioId = this.form.get('veterinario')?.value?.id;
-    const dia = this.form.get('dia')?.value;
-    if (!veterinarioId || !dia) {
-      this.agendamentosDoDia.set([]);
-      return;
-    }
-
-    this.agendamentoService
-      .buscarPorCampo({ campo: 'dia', valor: dia, page: 0, size: 200, sort: [] })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => {
-          this.agendamentosDoDia.set(
-            normalizarAgendamentos(response.content).filter((a) => a.veterinario?.id === veterinarioId),
-          );
-        },
-        error: () => {
-          this.swa.error('Erro ao carregar agendamentos do dia.');
-          this.agendamentosDoDia.set([]);
-        },
-      });
-  }
-
-  private gerarHorarios(horaInicio: string, horaFim: string): string[] {
-    const [hInicio, mInicio] = horaInicio.split(':').map(Number);
-    const [hFim, mFim] = horaFim.split(':').map(Number);
-    const horarios: string[] = [];
-
-    for (let min = hInicio * 60 + mInicio; min < hFim * 60 + mFim; min += INTERVALO_HORARIOS_MIN) {
-      horarios.push(`${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`);
-    }
-    return horarios;
   }
 
   /** Dia/horário salvos no agendamento em edição (continuam selecionáveis). */

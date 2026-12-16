@@ -93,35 +93,17 @@
           </div>
 
           <div class="col-12 col-md-8 form-field">
-            <span class="form-label">Horário *</span>
-            @if (horariosDisponiveis().length > 0) {
-              <div class="horarios" role="radiogroup" aria-label="Horários disponíveis">
-                @for (h of horariosDisponiveis(); track h.horario) {
-                  <div class="horario-option" [class.horario-agendado]="h.agendado" [attr.title]="h.agendado ? 'Ocupado' : null">
-                    <input
-                      type="radio"
-                      [value]="h.horario"
-                      formControlName="horario"
-                      id="horario-{{ h.horario }}"
-                      [attr.aria-disabled]="h.agendado ? 'true' : null"
-                      (click)="onHorarioClick($event, h)"
-                    />
-                    <label for="horario-{{ h.horario }}">{{ h.horario }}</label>
-                  </div>
-                }
-              </div>
-              <small class="text-muted"><span class="legenda-ocupado"></span> Ocupado</small>
-            } @else if (semHorariosHoje()) {
-              <p class="horario-dica aviso">
-                <i class="fa-solid fa-clock"></i>
-                Sem horários disponíveis hoje. Escolha outro dia no calendário.
-              </p>
-            } @else {
-              <p class="horario-dica">
-                <i class="fa-solid fa-circle-info"></i>
-                Selecione um veterinário e um dia disponível para ver os horários.
-              </p>
-            }
+            <app-escolha-horario
+              [tipo]="tipoAgendamento"
+              [veterinarioId]="veterinarioId()"
+              [dia]="diaForm()"
+              [servicoId]="servicoSelecionadoId()"
+              [ignorarId]="dto?.id"
+              [horarioOriginal]="horarioOriginal()"
+              [horario]="horario()"
+              (horarioChange)="onHorarioEscolhido($event)"
+              [(duracao)]="duracao"
+            />
             @if (form.get('horario')?.invalid && form.get('horario')?.touched) {
               <div class="field-error">Selecione um horário.</div>
             }
@@ -330,9 +312,16 @@
         <div class="aside-topo"><h5>Calendário</h5></div>
         <div class="card-body p-2 pt-0">
           <app-agenda-calendario
-            [diasHabilitados]="diasHabilitados()"
+            [diasHabilitados]="diasForaDaEscala() ? [] : diasHabilitados()"
             (diaSelecionado)="onDiaSelecionado($event)"
           ></app-agenda-calendario>
+          @if (diasHabilitados().length > 0) {
+            <div class="form-check mx-2 mb-2">
+              <input id="foraDaEscala" type="checkbox" class="form-check-input" [checked]="diasForaDaEscala()"
+                (change)="diasForaDaEscala.set($any($event.target).checked)" />
+              <label for="foraDaEscala" class="form-check-label small">Mostrar dias fora da escala</label>
+            </div>
+          }
         </div>
       </div>
       <app-consultas-list [diaSelected]="diaSelected"></app-consultas-list>

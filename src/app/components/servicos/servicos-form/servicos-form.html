@@ -66,6 +66,13 @@
             }
           </div>
           <div class="col-12 form-field">
+            <label for="duracao" class="form-label">Duração na agenda</label>
+            <select id="duracao" class="formControl" formControlName="duracaoMinutos">
+              <option [ngValue]="null">Padrão da clínica para serviços</option>
+              @for (m of opcoesDuracao(); track m) { <option [ngValue]="m">{{ rotuloDuracao(m) }}</option> }
+            </select>
+          </div>
+          <div class="col-12 form-field">
             <label for="descricao" class="form-label">Descrição</label>
             <textarea
               id="descricao"

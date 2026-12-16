@@ -1,0 +1,84 @@
+<div class="duracao">
+  <label class="form-label" [attr.for]="id + '-duracao'">Duração</label>
+  <select class="formControl" [id]="id + '-duracao'" (change)="mudarDuracao($any($event.target).value)">
+    @if (duracaoAtual() === null) {
+      <option value="" selected>Padrão da clínica</option>
+    }
+    @for (m of opcoes(); track m) {
+      <option [value]="m" [selected]="m === duracaoAtual()">{{ rotuloDuracao(m) }}</option>
+    }
+  </select>
+</div>
+
+<div class="escolha">
+  <span class="form-label" [id]="id + '-rotulo'">Horário *</span>
+  @if (erro()) {
+    <p class="dica aviso" role="alert">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>Não foi possível carregar os horários.
+        <button type="button" class="btn btn-link btn-sm p-0" (click)="recarregar()">Tentar de novo</button></span>
+    </p>
+  } @else if (!dados()) {
+    <p class="dica">
+      <i class="fa-solid fa-circle-info"></i>
+      {{ carregando() ? 'Carregando horários...' : 'Selecione o veterinário e o dia para ver os horários.' }}
+    </p>
+  } @else {
+    <div role="radiogroup" [attr.aria-labelledby]="id + '-rotulo'" [class.atualizando]="carregando()">
+      @for (p of periodos(); track p.nome) {
+        <span class="periodo">{{ p.nome }}</span>
+        <div class="horarios">
+          @for (h of p.horarios; track h.horario) {
+            <button
+              type="button"
+              role="radio"
+              class="opcao"
+              [class.ocupado]="!h.livre"
+              [class.escolhido]="h.horario === horario()"
+              [attr.aria-checked]="h.horario === horario()"
+              [attr.aria-label]="h.horario + ' às ' + h.fim + (h.livre ? '' : ', ocupado')"
+              [title]="h.horario + ' às ' + h.fim + (h.livre ? '' : ' (ocupado)')"
+              (click)="escolher(h.horario)"
+            >{{ h.horario }}</button>
+          }
+        </div>
+      }
+    </div>
+
+    @if (semHorarios()) {
+      <p class="dica aviso"><i class="fa-solid fa-clock"></i> Os horários da escala deste dia já passaram.</p>
+    } @else if (dados()!.escala.length === 0) {
+      <p class="dica aviso"><i class="fa-solid fa-calendar-xmark"></i> O veterinário não tem escala neste dia.</p>
+    } @else if (horarios().length === 0) {
+      <p class="dica aviso"><i class="fa-solid fa-clock"></i> Nenhum turno da escala comporta essa duração.</p>
+    }
+
+    <div class="rodape">
+      @if (temOcupado()) { <small class="text-muted"><span class="legenda"></span> Ocupado</small> }
+      @if (horarios().length > 0) {
+        <button type="button" class="btn btn-link btn-sm p-0" (click)="alternarManual()">
+          {{ mostrarManual() ? 'Voltar para a lista' : 'Outro horário' }}
+        </button>
+      }
+    </div>
+
+    @if (mostrarManual()) {
+      <input
+        type="time"
+        class="formControl manual"
+        aria-label="Outro horário"
+        [value]="horario()"
+        (change)="horario.set($any($event.target).value)"
+      />
+    }
+    @if (ocupado()) {
+      <p class="dica aviso" role="status">
+        <i class="fa-solid fa-triangle-exclamation"></i> Horário ocupado: para agendar, será preciso confirmar o encaixe.
+      </p>
+    } @else if (foraDaEscala()) {
+      <p class="dica aviso" role="status">
+        <i class="fa-solid fa-triangle-exclamation"></i> Fora da escala do veterinário. Você pode agendar mesmo assim.
+      </p>
+    }
+  }
+</div>

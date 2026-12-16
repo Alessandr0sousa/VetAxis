@@ -5,7 +5,17 @@
       <h4 class="titulo">Escala da equipe</h4>
       <p class="subtitulo">Plantões de veterinários e funcionários: consulte o mês e edite os horários por dia.</p>
     </div>
+    @if (podeConfigurarDuracoes) {
+      <div class="acoes">
+        <button type="button" class="btn btn-claro" (click)="configurandoDuracoes.set(true)">
+          <i class="fa-regular fa-clock me-1"></i> Duração dos atendimentos
+        </button>
+      </div>
+    }
   </header>
+  @if (configurandoDuracoes()) {
+    <app-duracoes-agendamento (fechar)="configurandoDuracoes.set(false)" />
+  }
 
   <form [formGroup]="form" (ngSubmit)="salvarEscala()">
     <!-- Filtros -->

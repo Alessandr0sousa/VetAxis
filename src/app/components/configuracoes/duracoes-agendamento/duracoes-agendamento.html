@@ -1,0 +1,39 @@
+<div class="internacao-dialog-overlay">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Duração dos atendimentos</h5>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="fechar.emit()"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted">
+          Tempo reservado na agenda para cada tipo. Dá para mudar em cada agendamento; os já marcados não mudam.
+        </p>
+        @if (duracoes(); as d) {
+          <div class="row g-2">
+            @for (t of tipos; track t.codigo) {
+              <div class="col-6">
+                <label class="form-label" [attr.for]="'duracao-' + t.codigo">{{ t.rotulo }}</label>
+                <select class="formControl" [id]="'duracao-' + t.codigo" (change)="mudar(t.codigo, $any($event.target).value)">
+                  @for (m of opcoesDuracao(d[t.codigo]); track m) {
+                    <option [value]="m" [selected]="m === d[t.codigo]">{{ rotuloDuracao(m) }}</option>
+                  }
+                </select>
+              </div>
+            }
+          </div>
+          <p class="small text-muted mt-3 mb-0">Cada serviço pode ter a própria duração, em Cadastros › Serviços.</p>
+        } @else {
+          <p class="mb-0">Carregando...</p>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="fechar.emit()">Cancelar</button>
+        <button type="button" class="btn btn-primary" [disabled]="salvando() || !duracoes()" (click)="salvar()">
+          @if (salvando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+          Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

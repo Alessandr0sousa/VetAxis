@@ -75,20 +75,27 @@
               <span class="small text-muted">Prevista para {{ dataBR(ag.alerta.proximaDose) }}</span>
             </p>
             <div class="row g-2">
-              <div class="col-6">
+              <div class="col-12 col-sm-6">
                 <label class="form-label" for="agDia">Dia</label>
-                <input id="agDia" type="date" class="formControl" [(ngModel)]="ag.dia" />
+                <input id="agDia" type="date" class="formControl" [ngModel]="ag.dia" (ngModelChange)="alterar({ dia: $event })" />
               </div>
-              <div class="col-6">
-                <label class="form-label" for="agHora">Horário</label>
-                <input id="agHora" type="time" class="formControl" [(ngModel)]="ag.horario" />
-              </div>
-              <div class="col-12">
+              <div class="col-12 col-sm-6">
                 <label class="form-label" for="agVet">Veterinário</label>
-                <select id="agVet" class="formControl" [(ngModel)]="ag.veterinarioId">
+                <select id="agVet" class="formControl" [ngModel]="ag.veterinarioId" (ngModelChange)="alterar({ veterinarioId: $event })">
                   <option [ngValue]="null">Selecione</option>
                   @for (v of veterinarios(); track v.id) { <option [ngValue]="v.id">{{ v.nome }}</option> }
                 </select>
+              </div>
+              <div class="col-12">
+                <app-escolha-horario
+                  tipo="VACINA"
+                  [veterinarioId]="ag.veterinarioId"
+                  [dia]="ag.dia"
+                  [horario]="ag.horario"
+                  (horarioChange)="alterar({ horario: $event })"
+                  [duracao]="ag.duracao"
+                  (duracaoChange)="alterar({ duracao: $event })"
+                />
               </div>
             </div>
           </div>
