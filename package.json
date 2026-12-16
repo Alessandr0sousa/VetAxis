@@ -1,6 +1,6 @@
 {
   "name": "vetlume",
-  "version": "2.27.0",
+  "version": "2.27.1",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
