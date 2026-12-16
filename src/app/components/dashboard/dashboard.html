@@ -6,9 +6,11 @@
       <p class="subtitulo">Visão consolidada da clínica em {{ dataHojeLabel() }}</p>
     </div>
     <div class="acoes">
-      <app-plano-aviso [compacto]="true"></app-plano-aviso>
+      <app-plano-aviso #avisoPlano [compacto]="true"></app-plano-aviso>
     </div>
   </header>
+
+  <app-plano-vencimento [plano]="avisoPlano.plano()"></app-plano-vencimento>
 
   <section class="kpi-grid" aria-label="Resumo numérico do sistema">
     <a class="kpi-card" routerLink="/clientes">

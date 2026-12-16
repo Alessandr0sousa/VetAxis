@@ -1,0 +1,39 @@
+.plano-vencimento {
+  --cor: #f59e0b;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1rem;
+  background: color-mix(in srgb, var(--va-surface) 88%, var(--cor));
+  border: 1px solid var(--cor);
+  border-radius: var(--va-radius-md);
+
+  &.vencido { --cor: #dc2626; }
+
+  .icone {
+    color: var(--cor);
+    font-size: 1.3rem;
+  }
+
+  .texto {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+
+    span { font-size: 0.88rem; }
+  }
+
+  .btn { white-space: nowrap; }
+}
+
+@media (max-width: 600px) {
+  .plano-vencimento {
+    flex-wrap: wrap;
+
+    .texto { flex-basis: calc(100% - 3rem); }
+    .btn { width: 100%; }
+  }
+}
