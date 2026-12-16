@@ -14,15 +14,23 @@
   <div class="agenda-conteudo">
     <div class="card">
       <div class="card-header filtros-painel">
-        <select class="formControl" [ngModel]="filtroStatus()" (ngModelChange)="filtroStatus.set($event); carregar()">
-          <option value="PENDENTE">Aguardando resposta</option>
-          <option value="ABERTO">Abertos</option>
-          <option value="ENVIADO">Enviados</option>
-          <option value="APROVADO">Aprovados</option>
-          <option value="RECUSADO">Recusados</option>
-          <option value="EXPIRADO">Expirados</option>
-          <option value="">Todos</option>
-        </select>
+        <div class="situacoes" role="group" aria-label="Situação do orçamento">
+          @for (s of situacoes; track s.status) {
+            <button
+              type="button"
+              class="resumo-chip {{ s.classe }}"
+              [class.ativo]="filtroStatus() === s.status"
+              [attr.aria-pressed]="filtroStatus() === s.status"
+              [disabled]="contagens()?.[s.status] === 0 && s.status !== '' && filtroStatus() !== s.status"
+              [title]="s.status === 'PENDENTE' ? 'Abertos, enviados e expirados' : ''"
+              (click)="filtrarSituacao(s.status)"
+            >
+              <i [class]="s.icone"></i>
+              @if (contagens(); as n) { <strong>{{ n[s.status] }}</strong> }
+              {{ s.rotulo }}
+            </button>
+          }
+        </div>
         <input class="formControl busca" placeholder="Buscar nº, cliente ou pet" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="carregar()" />
         <label>De <input type="date" class="formControl" [ngModel]="de()" (ngModelChange)="de.set($event)" /></label>
         <label>Até <input type="date" class="formControl" [ngModel]="ate()" (ngModelChange)="ate.set($event)" /></label>

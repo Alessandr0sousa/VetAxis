@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { forkJoin, of } from 'rxjs';
+import { Subscription, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { dataBR, hojeISO, reais, somarDias } from '@features/financeiro';
 import {
@@ -19,6 +19,17 @@ import { CampoMoedaDirective } from '@shared/directives';
 import { Cliente } from '../models/cliente';
 import { Pet } from '../models/pet';
 import { VeterinarioModel } from '../models/veterinario-model';
+
+/** Filtro de situação da lista, em botões com a contagem (como em Faturamento). PENDENTE = abertos, enviados e expirados. */
+const SITUACOES = [
+  { status: 'PENDENTE', rotulo: 'Aguardando resposta', icone: 'fa-solid fa-hourglass-half', classe: 'situacao-receber' },
+  { status: 'ABERTO', rotulo: 'Abertos', icone: 'fa-regular fa-file-lines', classe: 'situacao-aberto' },
+  { status: 'ENVIADO', rotulo: 'Enviados', icone: 'fa-solid fa-paper-plane', classe: 'situacao-receber' },
+  { status: 'APROVADO', rotulo: 'Aprovados', icone: 'fa-solid fa-circle-check', classe: 'situacao-paga' },
+  { status: 'RECUSADO', rotulo: 'Recusados', icone: 'fa-solid fa-ban', classe: 'situacao-cancelada' },
+  { status: 'EXPIRADO', rotulo: 'Expirados', icone: 'fa-regular fa-calendar-xmark', classe: 'situacao-expirado' },
+  { status: '', rotulo: 'Todos', icone: 'fa-solid fa-list', classe: 'situacao-todas' },
+];
 
 /** Validade padrão de um orçamento novo (dias). */
 const VALIDADE_DIAS = 15;
@@ -103,7 +114,11 @@ export class Orcamentos implements OnInit {
   readonly podeCompartilhar = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function';
 
   // ---- Lista
+  readonly situacoes = SITUACOES;
   readonly filtroStatus = signal('PENDENTE');
+  /** Orçamentos por situação, com a busca e o período atuais (null enquanto não carrega). */
+  readonly contagens = signal<Record<string, number> | null>(null);
+  private contando?: Subscription;
   readonly busca = signal('');
   readonly de = signal('');
   readonly ate = signal('');
@@ -161,7 +176,23 @@ export class Orcamentos implements OnInit {
   }
 
   // ======================= Lista =======================
+  filtrarSituacao(status: string): void {
+    this.filtroStatus.set(status);
+    this.carregar();
+  }
+
+  /** Total de cada situação para os botões do filtro; se falhar, eles ficam sem o número. */
+  private contarSituacoes(): void {
+    const filtros = { busca: this.busca(), de: this.de(), ate: this.ate() };
+    this.contando?.unsubscribe();
+    this.contando = forkJoin(SITUACOES.map((s) => this.service.listar({ ...filtros, status: s.status }, 0, 1))).subscribe({
+      next: (paginas) => this.contagens.set(Object.fromEntries(SITUACOES.map((s, i) => [s.status, paginas[i].totalElements]))),
+      error: () => this.contagens.set(null),
+    });
+  }
+
   carregar(pagina = 0): void {
+    this.contarSituacoes();
     this.carregando.set(true);
     this.service.listar({ status: this.filtroStatus(), busca: this.busca(), de: this.de(), ate: this.ate() }, pagina).subscribe({
       next: (p) => {

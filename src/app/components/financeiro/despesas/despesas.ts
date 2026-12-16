@@ -1,10 +1,19 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Subscription, forkJoin } from 'rxjs';
 import {
   Despesa, FORMAS_PAGAMENTO, FinanceiroService, FormaPagamento, ROTULO_SITUACAO_DESPESA, SituacaoDespesa, dataBR, hojeISO, reais,
 } from '@features/financeiro';
 import { AlertService } from '@shared/services';
 import { CampoMoedaDirective } from '@shared/directives';
+
+/** Filtro de situação da lista, em botões com a contagem (como em Faturamento). "A pagar" inclui as vencidas. */
+const SITUACOES: { status: '' | SituacaoDespesa; rotulo: string; icone: string; classe: string }[] = [
+  { status: 'ABERTA', rotulo: 'A pagar', icone: 'fa-solid fa-hand-holding-dollar', classe: 'situacao-receber' },
+  { status: 'VENCIDA', rotulo: 'Vencidas', icone: 'fa-solid fa-triangle-exclamation', classe: 'situacao-cancelada' },
+  { status: 'PAGA', rotulo: 'Pagas', icone: 'fa-solid fa-circle-check', classe: 'situacao-paga' },
+  { status: '', rotulo: 'Todas', icone: 'fa-solid fa-list', classe: 'situacao-todas' },
+];
 
 /** Despesas (contas a pagar) da clínica: cadastro, pagamento e filtros por situação e vencimento. */
 @Component({
@@ -22,7 +31,11 @@ export class FinanceiroDespesas implements OnInit {
   readonly reais = reais;
   readonly dataBR = dataBR;
 
+  readonly situacoes = SITUACOES;
   readonly situacao = signal<'' | SituacaoDespesa>('ABERTA');
+  /** Despesas por situação, com a busca e o período atuais (null enquanto não carrega). */
+  readonly contagens = signal<Record<string, number> | null>(null);
+  private contando?: Subscription;
   readonly busca = signal('');
   readonly de = signal('');
   readonly ate = signal('');
@@ -45,7 +58,23 @@ export class FinanceiroDespesas implements OnInit {
     return s ? ROTULO_SITUACAO_DESPESA[s] : '';
   }
 
+  filtrarSituacao(situacao: '' | SituacaoDespesa): void {
+    this.situacao.set(situacao);
+    this.carregar();
+  }
+
+  /** Total de cada situação para os botões do filtro; se falhar, eles ficam sem o número. */
+  private contarSituacoes(): void {
+    const filtros = { busca: this.busca(), de: this.de(), ate: this.ate() };
+    this.contando?.unsubscribe();
+    this.contando = forkJoin(SITUACOES.map((s) => this.service.despesas({ ...filtros, situacao: s.status }, 0, 1))).subscribe({
+      next: (paginas) => this.contagens.set(Object.fromEntries(SITUACOES.map((s, i) => [s.status, paginas[i].totalElements]))),
+      error: () => this.contagens.set(null),
+    });
+  }
+
   carregar(pagina = 0): void {
+    this.contarSituacoes();
     this.carregando.set(true);
     this.service.despesas({ situacao: this.situacao(), busca: this.busca(), de: this.de(), ate: this.ate() }, pagina).subscribe({
       next: (p) => {

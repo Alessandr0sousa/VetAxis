@@ -14,12 +14,23 @@
   <div class="agenda-conteudo">
   <div class="card">
     <div class="card-header filtros-painel">
-      <select class="formControl" [ngModel]="situacao()" (ngModelChange)="situacao.set($event); carregar()">
-        <option value="ABERTA">A pagar</option>
-        <option value="VENCIDA">Vencidas</option>
-        <option value="PAGA">Pagas</option>
-        <option value="">Todas</option>
-      </select>
+      <div class="situacoes" role="group" aria-label="Situação da despesa">
+        @for (s of situacoes; track s.status) {
+          <button
+            type="button"
+            class="resumo-chip {{ s.classe }}"
+            [class.ativo]="situacao() === s.status"
+            [attr.aria-pressed]="situacao() === s.status"
+            [disabled]="contagens()?.[s.status] === 0 && s.status !== '' && situacao() !== s.status"
+            [title]="s.status === 'ABERTA' ? 'Inclui as vencidas' : ''"
+            (click)="filtrarSituacao(s.status)"
+          >
+            <i [class]="s.icone"></i>
+            @if (contagens(); as n) { <strong>{{ n[s.status] }}</strong> }
+            {{ s.rotulo }}
+          </button>
+        }
+      </div>
       <input class="formControl busca" placeholder="Buscar descrição ou fornecedor" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="carregar()" />
       <label>Vencimento de <input type="date" class="formControl" [ngModel]="de()" (ngModelChange)="de.set($event)" /></label>
       <label>até <input type="date" class="formControl" [ngModel]="ate()" (ngModelChange)="ate.set($event)" /></label>
