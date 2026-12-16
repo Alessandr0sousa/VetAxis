@@ -16,13 +16,22 @@
   <div class="agenda-conteudo">
   <div class="card">
     <div class="card-header filtros-painel">
-      <select class="formControl" [ngModel]="status()" (ngModelChange)="status.set($event); carregar()">
-        <option value="">Todas</option>
-        <option value="AUTORIZADA">Autorizadas</option>
-        <option value="PROCESSANDO">Processando</option>
-        <option value="ERRO">Com erro</option>
-        <option value="CANCELADA">Canceladas</option>
-      </select>
+      <div class="situacoes" role="group" aria-label="Situação da nota">
+        @for (s of situacoes; track s.status) {
+          <button
+            type="button"
+            class="resumo-chip {{ s.classe }}"
+            [class.ativo]="status() === s.status"
+            [attr.aria-pressed]="status() === s.status"
+            [disabled]="contagens()?.[s.status] === 0 && s.status !== '' && status() !== s.status"
+            (click)="filtrarSituacao(s.status)"
+          >
+            <i [class]="s.icone"></i>
+            @if (contagens(); as n) { <strong>{{ n[s.status] }}</strong> }
+            {{ s.rotulo }}
+          </button>
+        }
+      </div>
       <input class="formControl busca" placeholder="Buscar tomador, CPF/CNPJ ou número" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="carregar()" />
       <label>De <input type="date" class="formControl" [ngModel]="de()" (ngModelChange)="de.set($event)" /></label>
       <label>Até <input type="date" class="formControl" [ngModel]="ate()" (ngModelChange)="ate.set($event)" /></label>
@@ -39,12 +48,12 @@
           } @else {
             @for (n of notas(); track n.id) {
               <tr>
-                <td class="text-nowrap">{{ dataHora(n.emitidaEm ?? n.criadaEm) }}</td>
+                <td>{{ dataHora(n.emitidaEm ?? n.criadaEm) }}</td>
                 <td class="text-nowrap">
                   <a href="" (click)="$event.preventDefault(); detalhe.set(n)">{{ n.numero ? 'Nº ' + n.numero : 'Ver nota' }}</a>
                   @if (n.ambiente === 'HOMOLOGACAO') { <div><span class="badge text-bg-warning">Homologação</span></div> }
                 </td>
-                <td>{{ n.tomadorNome ?? 'Não identificado' }}<div class="small text-muted">{{ documento(n.tomadorDocumento) }}</div></td>
+                <td>{{ n.tomadorNome ?? 'Não identificado' }}<div class="small text-muted text-nowrap">{{ documento(n.tomadorDocumento) }}</div></td>
                 <td class="small">{{ n.contaDescricao }}</td>
                 <td class="text-end text-nowrap">{{ reais(n.valor) }}</td>
                 <td>

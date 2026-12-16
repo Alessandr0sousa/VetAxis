@@ -1,12 +1,21 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Observable, switchMap, tap } from 'rxjs';
+import { Observable, Subscription, forkJoin, switchMap, tap } from 'rxjs';
 import {
   ConfiguracaoFiscal, FinanceiroService, NotaFiscal, REGIMES_ESPECIAIS, REGIMES_TRIBUTARIOS, StatusNotaFiscal, dataBR, reais,
 } from '@features/financeiro';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService, ViaCepService } from '@shared/services';
 import { abrirEmOutraAba } from '@shared/utils';
+
+/** Filtro de situação da lista, em botões com a contagem (como em Faturamento). */
+const SITUACOES: { status: '' | StatusNotaFiscal; rotulo: string; icone: string; classe: string }[] = [
+  { status: '', rotulo: 'Todas', icone: 'fa-solid fa-list', classe: 'situacao-todas' },
+  { status: 'AUTORIZADA', rotulo: 'Autorizadas', icone: 'fa-solid fa-circle-check', classe: 'situacao-paga' },
+  { status: 'PROCESSANDO', rotulo: 'Processando', icone: 'fa-solid fa-hourglass-half', classe: 'situacao-receber' },
+  { status: 'ERRO', rotulo: 'Com erro', icone: 'fa-solid fa-triangle-exclamation', classe: 'situacao-cancelada' },
+  { status: 'CANCELADA', rotulo: 'Canceladas', icone: 'fa-solid fa-ban', classe: 'situacao-nota-cancelada' },
+];
 
 /**
  * Notas fiscais de serviço (NFS-e pela Focus NFe): lista das notas emitidas a partir das contas a
@@ -30,7 +39,11 @@ export class FinanceiroNotasFiscais implements OnInit {
   readonly regimes = REGIMES_TRIBUTARIOS;
   readonly regimesEspeciais = REGIMES_ESPECIAIS;
 
+  readonly situacoes = SITUACOES;
   readonly status = signal<'' | StatusNotaFiscal>('');
+  /** Notas por situação, com a busca e o período atuais (null enquanto não carrega). */
+  readonly contagens = signal<Record<string, number> | null>(null);
+  private contando?: Subscription;
   readonly busca = signal('');
   readonly de = signal('');
   readonly ate = signal('');
@@ -51,7 +64,23 @@ export class FinanceiroNotasFiscais implements OnInit {
     this.carregar();
   }
 
+  filtrarSituacao(status: '' | StatusNotaFiscal): void {
+    this.status.set(status);
+    this.carregar();
+  }
+
+  /** Total de cada situação para os botões do filtro; se falhar, eles ficam sem o número. */
+  private contarSituacoes(): void {
+    const filtros = { busca: this.busca(), de: this.de(), ate: this.ate() };
+    this.contando?.unsubscribe();
+    this.contando = forkJoin(SITUACOES.map((s) => this.service.notasFiscais({ ...filtros, status: s.status }, 0, 1))).subscribe({
+      next: (paginas) => this.contagens.set(Object.fromEntries(SITUACOES.map((s, i) => [s.status, paginas[i].totalElements]))),
+      error: () => this.contagens.set(null),
+    });
+  }
+
   carregar(pagina = 0): void {
+    this.contarSituacoes();
     this.carregando.set(true);
     this.service.notasFiscais({ status: this.status(), busca: this.busca(), de: this.de(), ate: this.ate() }, pagina).subscribe({
       next: (p) => {
@@ -126,6 +155,7 @@ export class FinanceiroNotasFiscais implements OnInit {
   private substituir(nota: NotaFiscal): void {
     this.notas.update((l) => l.map((n) => (n.id === nota.id ? nota : n)));
     if (this.detalhe()?.id === nota.id) this.detalhe.set(nota);
+    this.contarSituacoes();
   }
 
   // ======================= Configuração fiscal =======================

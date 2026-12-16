@@ -1,5 +1,7 @@
 td.acoes .btn { margin-left: 0.25rem; }
 
+.situacao-nota-cancelada { --cor: #64748b; }
+
 /* Na lista, o motivo da recusa ocupa até duas linhas; o texto completo fica no detalhe da nota */
 .erro-resumo {
   display: -webkit-box;
