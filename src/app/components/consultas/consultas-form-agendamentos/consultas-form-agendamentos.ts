@@ -45,7 +45,6 @@ const ROTULOS_CAMPOS: Record<string, string> = {
   dia: 'Dia',
   horario: 'Horário',
   peso: 'Peso',
-  'consulta.anamnese': 'Anamnese / motivo (mín. 10 caracteres)',
   'exame.tipo': 'Tipo de exame',
   'exame.descricao': 'Descrição',
   'exame.materialColetado': 'Material coletado',
@@ -252,7 +251,6 @@ export class ConsultasFormAgendamentos implements OnInit {
       consultaOrigem: [null],
       consulta: this.fb.group({
         tipo: [''],
-        anamnese: [''],
         status: [StatusAgendamento.AGENDADO],
       }),
       exame: this.fb.group({
@@ -288,7 +286,7 @@ export class ConsultasFormAgendamentos implements OnInit {
   /** Habilita apenas o grupo do tipo atual e aplica seus validadores. */
   private aplicarValidadoresPorTipo(): void {
     const regras: Record<TipoAgendamento, [string, Record<string, any[]>]> = {
-      [TipoAgendamento.CONSULTA]: ['consulta', { anamnese: [Validators.required, Validators.minLength(10)] }],
+      [TipoAgendamento.CONSULTA]: ['consulta', {}], // a anamnese é do veterinário, no atendimento
       [TipoAgendamento.EXAME]: [
         'exame',
         { tipo: [Validators.required], descricao: [Validators.required], materialColetado: [Validators.required] },
@@ -700,7 +698,6 @@ export class ConsultasFormAgendamentos implements OnInit {
         horario: origem.horario ?? '',
         consulta: {
           tipo: (o.consulta ? o.consulta.tipo : o.tipo) ?? '',
-          anamnese: origem.anamnese ?? '',
           status: origem.status ?? StatusAgendamento.AGENDADO,
         },
         exame: { tipo: exame.tipo ?? '', descricao: exame.descricao ?? '', materialColetado: exame.materialColetado ?? '' },

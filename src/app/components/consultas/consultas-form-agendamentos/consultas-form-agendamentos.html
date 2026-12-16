@@ -284,13 +284,6 @@
                   </select>
                 </div>
               }
-              <div class="col-12 form-field" formGroupName="consulta">
-                <label for="anamnese" class="form-label">Anamnese / motivo *</label>
-                <textarea id="anamnese" rows="3" class="formControl" formControlName="anamnese"></textarea>
-                @if (form.get('consulta.anamnese')?.invalid && form.get('consulta.anamnese')?.touched) {
-                  <div class="field-error">Descreva o motivo com pelo menos 10 caracteres.</div>
-                }
-              </div>
             }
           }
 

@@ -8,11 +8,58 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
-Exige a API Vetlume com horários livres e a migration `000044`.
+Exige a API Vetlume com horários livres e a migration `2026_12_15_000044_agenda_duracao_e_encaixe`.
 
 ### Adicionado
 - Escolha de horário a partir da agenda do veterinário, agrupada em manhã, tarde e noite, no formulário de agendamento, na aprovação de orçamento e em Vacinas a vencer. Horário ocupado aparece marcado e só é agendado como **encaixe**, com confirmação; a Agenda e a lista do dia indicam o encaixe e quem confirmou. Também dá para digitar outro horário ou liberar dias fora da escala, com aviso.
 - Duração dos atendimentos: padrão da clínica por tipo (tela Escala, botão **Duração dos atendimentos**, para ADMIN e autônomo), duração opcional em cada serviço do catálogo e ajuste em cada agendamento.
+
+## [2.26.2] - 2026-12-15
+
+Compatível com a API Vetlume 2.26.2.
+
+### Alterado
+- Despesas: a situação (A pagar, Vencidas, Pagas, Todas) é escolhida por botões com a contagem de cada uma, como em Faturamento e Notas fiscais.
+- Orçamentos: o mesmo filtro em botões (Aguardando resposta, Abertos, Enviados, Aprovados, Recusados, Expirados, Todos).
+
+## [2.26.1] - 2026-12-15
+
+Compatível com a API Vetlume 2.26.1.
+
+### Alterado
+- Notas fiscais: a situação (Todas, Autorizadas, Processando, Com erro, Canceladas) é escolhida por botões com a contagem de cada uma, como em Faturamento. Em telas de notebook, os botões da lista não ficam mais cortados na borda.
+
+## [2.26.0] - 2026-12-15
+
+Compatível com a API Vetlume 2.26.0.
+
+### Adicionado
+- Tela Alterar senha (menu do usuário): pede a senha atual e mostra os requisitos da nova (8 caracteres ou mais, maiúscula, minúscula, número e símbolo). Não aparece para quem entra pelo Google.
+- Troca obrigatória: quem entra com uma senha criada ou redefinida por outra pessoa (e, uma vez, todos os usuários atuais) vai direto para a tela Alterar senha e só usa o sistema depois de criar a nova. Os formulários de usuário e de clínica avisam que a senha é provisória.
+
+### Corrigido
+- Login: "E-mail ou senha inválidos" só aparece quando a API recusa o login. Sem conexão, com muitas tentativas ou com erro no servidor, o aviso diz qual é o problema.
+
+## [2.25.0] - 2026-12-15
+
+Compatível com a API Vetlume 2.25.0.
+
+### Adicionado
+- Nota fiscal de serviço (NFS-e pela Focus NFe) no detalhe da conta em Faturamento: emissão com valor e discriminação ajustáveis, situação (processando, autorizada, com erro, cancelada), PDF, atualização, envio por e-mail ou pelo WhatsApp e cancelamento com motivo (só ADMIN). Na lista de contas, a marca da NFS-e aparece ao lado da situação.
+- Tela Financeiro › Notas fiscais (ADMIN e atendente): lista com filtros, detalhe com os erros da prefeitura, PDF, XML e envio por e-mail ou pelo WhatsApp (mensagem pronta com o link do PDF).
+- Configuração fiscal (só ADMIN): ambiente, padrão (Nacional ou da prefeitura), dados do prestador, tributação (regime, LC 116, códigos, ISS), texto padrão, emissão automática ao quitar a conta e envio do certificado A1 para a Focus NFe. Também aceita os tokens de uma conta própria da clínica na Focus. Contato e endereço do prestador são preenchidos ali mesmo (com busca pelo CEP), inclusive pelo autônomo, e o envio do certificado salva os dados antes.
+- Módulo Fiscal (R$ 79/mês, planos pagos): em Meu plano e em Configurações › Planos, como o da Internação. Sem ele, somem a emissão de NFS-e no Faturamento e o item Notas fiscais; as notas já emitidas continuam aparecendo na conta, com o PDF.
+
+### Alterado
+- Agendamento de consulta não pede mais a anamnese: ela é preenchida pelo veterinário no atendimento.
+- O atendente não vê mais os botões de iniciar, laudar e editar em consultas, exames, cirurgias e vacinas: o atendimento fica com o veterinário e o administrador da clínica. Os serviços continuam com ele.
+- Faturamento › Contas: a situação (A receber, Pagas, Canceladas, Todas) é escolhida por botões com a contagem de cada uma, no lugar da lista suspensa. A contagem segue a busca e o período.
+- Notas fiscais: as ações da lista usam o botão quadrado padrão e o motivo da recusa ocupa até duas linhas (texto completo ao passar o mouse e no detalhe da nota).
+
+### Corrigido
+- Escala do autônomo não mostra mais o aviso "Sem permissão" ao abrir.
+- Campo de texto das janelas de confirmação (ex.: e-mail da nota) não passa mais da borda, e os botões quadrados das listas mantêm a borda depois do clique.
+- Emitir NFS-e pelo detalhe da conta: a janela de emissão abria escondida atrás do detalhe.
 
 ## [2.24.0] - 2026-12-15
 

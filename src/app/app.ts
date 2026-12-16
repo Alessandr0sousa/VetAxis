@@ -2,7 +2,7 @@ import { Component, DestroyRef, afterNextRender, computed, inject, signal } from
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
-import { AuthTokenService, NavigationStateService } from '@infrastructure/storage';
+import { AuthTokenService, NavigationStateService, UserProfileService } from '@infrastructure/storage';
 import { LayoutService } from './layout/layout.service';
 import { MenuPrincipal } from './layout/menu-principal/menu-principal';
 import { Navbar } from './layout/navbar/navbar';
@@ -16,13 +16,15 @@ import { HistoricoModal } from './components/shared/historico-modal/historico-mo
 })
 export class App {
   private readonly tokenService = inject(AuthTokenService);
+  private readonly perfil = inject(UserProfileService);
   private readonly navState = inject(NavigationStateService);
   private readonly router = inject(Router);
   readonly layout = inject(LayoutService);
 
   /** Evita renderizar antes de o token/perfil serem lidos do sessionStorage (no navegador). */
   readonly ready = signal(false);
-  readonly showLayout = computed(() => this.tokenService.isAuthenticated());
+  /** Sem barra nem menu no login e enquanto a troca de senha estiver pendente. */
+  readonly showLayout = computed(() => this.tokenService.isAuthenticated() && !this.perfil.getUserProfile()?.trocarSenha);
 
   constructor() {
     afterNextRender(() => {

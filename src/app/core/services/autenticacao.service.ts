@@ -55,12 +55,19 @@ export class AutenticacaoService extends ApiService {
       autonomo: !!response.autonomo,
       veterinarioId: response.veterinarioId ?? null,
       clinicas: response.clinicas ?? [],
+      google: !!response.google,
+      trocarSenha: !!response.trocarSenha,
     });
   }
 
   /** Token novo na mesma clínica (a sessão continua enquanto o usuário está ativo). */
   renovarSessao(): Observable<AuthResponse> {
     return this.post<AuthResponse>('auth/renovar', {});
+  }
+
+  /** O usuário troca a própria senha; devolve uma sessão nova, sem a troca pendente. */
+  alterarSenha(dados: { senhaAtual: string; novaSenha: string; confirmacao: string }): Observable<AuthResponse> {
+    return this.put<AuthResponse>('auth/senha', dados);
   }
 
   /** Abre a sessão em outra clínica do usuário (a escolhida passa a abrir nos próximos logins). */

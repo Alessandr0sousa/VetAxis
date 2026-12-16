@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Subscription, forkJoin } from 'rxjs';
 import {
   AtendimentoAFaturar, Conta, ContaPayload, ContaResumo, FORMAS_RECEBIMENTO, FinanceiroService, FormaPagamento,
-  ItemConta, ROTULO_STATUS_CONTA, StatusConta, dataBR, hojeISO, reais, somarDias,
+  ItemConta, PreviaNotaFiscal, ROTULO_STATUS_CONTA, StatusConta, dataBR, hojeISO, reais, somarDias,
 } from '@features/financeiro';
+import { RecursosDoPlanoService } from '@features/planos';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
 import { CampoMoedaDirective } from '@shared/directives';
-import { classeStatus, rotuloStatus } from '@shared/utils';
+import { abrirEmOutraAba, classeStatus, rotuloStatus } from '@shared/utils';
 
 type Aba = 'aFaturar' | 'contas';
 
@@ -28,6 +30,14 @@ interface Edicao {
   semPreco: boolean;
 }
 
+/** Emissão da NFS-e de uma conta (prévia ajustável). */
+interface EmissaoNota {
+  conta: Conta;
+  previa: PreviaNotaFiscal;
+  valor: number;
+  discriminacao: string;
+}
+
 interface Recebendo {
   conta: ContaResumo;
   valor: number;
@@ -41,6 +51,14 @@ const ROTULO_TIPO: Record<string, string> = {
   CONSULTA: 'Consulta', EXAME: 'Exame', VACINA: 'Vacina', CIRURGIA: 'Cirurgia', SERVICO: 'Serviço',
   INTERNACAO: 'Internação',
 };
+
+/** Filtro de situação da aba Contas (status aceitos pela API; vazio = todas). */
+const SITUACOES = [
+  { status: 'ABERTA,PARCIAL', rotulo: 'A receber', icone: 'fa-solid fa-hand-holding-dollar', classe: 'situacao-receber' },
+  { status: 'PAGA', rotulo: 'Pagas', icone: 'fa-solid fa-circle-check', classe: 'situacao-paga' },
+  { status: 'CANCELADA', rotulo: 'Canceladas', icone: 'fa-solid fa-ban', classe: 'situacao-cancelada' },
+  { status: '', rotulo: 'Todas', icone: 'fa-solid fa-list', classe: 'situacao-todas' },
+];
 
 /**
  * Faturamento: atendimentos a faturar (valor da tabela de preços, ajustável), contas a receber e
@@ -59,6 +77,9 @@ export class FinanceiroFaturamento implements OnInit {
 
   /** ADMIN da clínica e autônomo; o atendente só recebe. */
   readonly gestor = inject(UserProfileService).possuiPerfil(['ADMIN', 'ADMIN_SISTEMA']);
+  private readonly plano = inject(RecursosDoPlanoService);
+  /** Módulo Fiscal: sem ele, as notas já emitidas continuam visíveis, mas não há emissão nem ações. */
+  readonly fiscal = computed(() => this.plano.recursos().fiscal);
   readonly formas = FORMAS_RECEBIMENTO;
   readonly reais = reais;
   readonly dataBR = dataBR;
@@ -75,7 +96,11 @@ export class FinanceiroFaturamento implements OnInit {
   readonly totalAFaturar = computed(() => this.aFaturar().reduce((s, a) => s + a.valorPrevisto, 0));
 
   // ---- Contas
+  readonly situacoes = SITUACOES;
   readonly filtroStatus = signal('ABERTA,PARCIAL');
+  /** Contas por situação, com a busca e o período atuais (null enquanto não carrega). */
+  readonly contagens = signal<Record<string, number> | null>(null);
+  private contando?: Subscription;
   readonly busca = signal('');
   readonly contasDe = signal('');
   readonly contasAte = signal('');
@@ -89,6 +114,7 @@ export class FinanceiroFaturamento implements OnInit {
   readonly edicao = signal<Edicao | null>(null);
   readonly recebendo = signal<Recebendo | null>(null);
   readonly detalhe = signal<Conta | null>(null);
+  readonly emissao = signal<EmissaoNota | null>(null);
   readonly salvando = signal(false);
 
   readonly subtotalEdicao = computed(() => {
@@ -139,6 +165,21 @@ export class FinanceiroFaturamento implements OnInit {
   }
 
   // ======================= Contas =======================
+  filtrarSituacao(status: string): void {
+    this.filtroStatus.set(status);
+    this.carregarContas();
+  }
+
+  /** Total de cada situação para os botões do filtro; se falhar, eles ficam sem o número. */
+  private contarSituacoes(): void {
+    const filtros = { busca: this.busca(), de: this.contasDe(), ate: this.contasAte() };
+    this.contando?.unsubscribe();
+    this.contando = forkJoin(SITUACOES.map((s) => this.service.contas({ ...filtros, status: s.status }, 0, 1))).subscribe({
+      next: (paginas) => this.contagens.set(Object.fromEntries(SITUACOES.map((s, i) => [s.status, paginas[i].totalElements]))),
+      error: () => this.contagens.set(null),
+    });
+  }
+
   carregarContas(pagina = 0): void {
     this.carregandoContas.set(true);
     this.service.contas({ status: this.filtroStatus(), busca: this.busca(), de: this.contasDe(), ate: this.contasAte() }, pagina).subscribe({
@@ -154,6 +195,7 @@ export class FinanceiroFaturamento implements OnInit {
         this.alert.error(err?.error?.message ?? 'Não foi possível carregar as contas.');
       },
     });
+    this.contarSituacoes(); // depois da lista, para não atrasá-la
   }
 
   novaConta(): void {
@@ -207,6 +249,92 @@ export class FinanceiroFaturamento implements OnInit {
       },
       error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível estornar.'),
     });
+  }
+
+  // ======================= Nota fiscal (NFS-e) =======================
+  abrirEmissao(conta: Conta): void {
+    this.service.previaNotaFiscal(conta.id).subscribe({
+      next: (previa) => this.emissao.set({ conta, previa, valor: previa.valor, discriminacao: previa.discriminacao }),
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível preparar a nota fiscal.'),
+    });
+  }
+
+  confirmarEmissao(): void {
+    const e = this.emissao();
+    if (!e) return;
+    if (!(Number(e.valor) > 0) || !e.discriminacao.trim()) {
+      this.alert.warning('Informe o valor e a discriminação do serviço.');
+      return;
+    }
+    this.salvando.set(true);
+    this.service.emitirNotaFiscal(e.conta.id, { valor: Number(e.valor), discriminacao: e.discriminacao.trim() }).subscribe({
+      next: (nota) => {
+        this.salvando.set(false);
+        this.emissao.set(null);
+        this.alert.success(nota.status === 'AUTORIZADA' ? 'Nota fiscal autorizada.' : 'Nota enviada para a prefeitura. A autorização pode levar alguns minutos.');
+        this.reabrirDetalhe(e.conta.id);
+      },
+      error: (err) => {
+        this.salvando.set(false);
+        this.emissao.set(null);
+        this.alert.error(err?.error?.message ?? 'Não foi possível emitir a nota fiscal.');
+        this.reabrirDetalhe(e.conta.id);
+      },
+    });
+  }
+
+  atualizarNota(conta: Conta): void {
+    const nota = conta.notaFiscal;
+    if (!nota) return;
+    this.service.atualizarNotaFiscal(nota.id).subscribe({
+      next: (n) => {
+        if (n.status === 'PROCESSANDO') this.alert.info('A prefeitura ainda está processando a nota.');
+        this.reabrirDetalhe(conta.id);
+      },
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível consultar a nota.'),
+    });
+  }
+
+  async cancelarNota(conta: Conta): Promise<void> {
+    const nota = conta.notaFiscal;
+    if (!nota) return;
+    const justificativa = await this.alert.prompt('Motivo do cancelamento (mínimo de 15 caracteres)', `Cancelar a NFS-e nº ${nota.numero ?? ''}`);
+    if (!justificativa) return;
+    if (justificativa.trim().length < 15) {
+      this.alert.warning('O motivo do cancelamento precisa ter pelo menos 15 caracteres.');
+      return;
+    }
+    this.service.cancelarNotaFiscal(nota.id, justificativa.trim()).subscribe({
+      next: () => {
+        this.alert.success('Nota fiscal cancelada.');
+        this.reabrirDetalhe(conta.id);
+      },
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível cancelar a nota.'),
+    });
+  }
+
+  async enviarNota(conta: Conta): Promise<void> {
+    const nota = conta.notaFiscal;
+    if (!nota) return;
+    const email = await this.alert.prompt('E-mail do cliente', 'Enviar a nota fiscal por e-mail');
+    if (!email?.trim()) return;
+    this.service.enviarNotaFiscal(nota.id, [email.trim()]).subscribe({
+      next: () => this.alert.success('A nota será enviada por e-mail em instantes.'),
+      error: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível enviar a nota.'),
+    });
+  }
+
+  /** Abre o WhatsApp com a mensagem e o link do PDF (sem telefone, o WhatsApp pede o contato). */
+  whatsappNota(conta: Conta): void {
+    const nota = conta.notaFiscal;
+    if (!nota) return;
+    abrirEmOutraAba(this.service.whatsappNotaFiscal(nota.id), (err) =>
+      this.alert.error(err?.error?.message ?? 'Não foi possível montar a mensagem do WhatsApp.'));
+  }
+
+  private reabrirDetalhe(contaId: number): void {
+    this.service.conta(contaId).subscribe({ next: (c) => this.detalhe.set(c) });
+    this.carregarContas(this.pagina());
   }
 
   // ======================= Edição da conta =======================

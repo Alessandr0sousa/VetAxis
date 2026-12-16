@@ -66,12 +66,22 @@
   } @else {
     <div class="card">
       <div class="card-header filtros-painel">
-        <select class="formControl" [ngModel]="filtroStatus()" (ngModelChange)="filtroStatus.set($event); carregarContas()">
-          <option value="ABERTA,PARCIAL">A receber</option>
-          <option value="PAGA">Pagas</option>
-          <option value="CANCELADA">Canceladas</option>
-          <option value="">Todas</option>
-        </select>
+        <div class="situacoes" role="group" aria-label="Situação da conta">
+          @for (s of situacoes; track s.status) {
+            <button
+              type="button"
+              class="resumo-chip {{ s.classe }}"
+              [class.ativo]="filtroStatus() === s.status"
+              [attr.aria-pressed]="filtroStatus() === s.status"
+              [disabled]="contagens()?.[s.status] === 0 && s.status !== '' && filtroStatus() !== s.status"
+              (click)="filtrarSituacao(s.status)"
+            >
+              <i [class]="s.icone"></i>
+              @if (contagens(); as n) { <strong>{{ n[s.status] }}</strong> }
+              {{ s.rotulo }}
+            </button>
+          }
+        </div>
         <input class="formControl busca" placeholder="Buscar descrição, tutor ou pet" [ngModel]="busca()" (ngModelChange)="busca.set($event)" (keyup.enter)="carregarContas()" />
         <label>De <input type="date" class="formControl" [ngModel]="contasDe()" (ngModelChange)="contasDe.set($event)" /></label>
         <label>Até <input type="date" class="formControl" [ngModel]="contasAte()" (ngModelChange)="contasAte.set($event)" /></label>
@@ -94,7 +104,14 @@
                   <td class="text-end text-nowrap">{{ reais(c.total) }}</td>
                   <td class="text-end text-nowrap">{{ reais(c.recebido) }}</td>
                   <td class="text-end text-nowrap"><strong>{{ reais(c.restante) }}</strong></td>
-                  <td><span class="status-chip conta-{{ c.status.toLowerCase() }}">{{ rotuloStatus(c.status) }}</span></td>
+                  <td>
+                    <span class="status-chip conta-{{ c.status.toLowerCase() }}">{{ rotuloStatus(c.status) }}</span>
+                    @if (c.notaFiscal; as n) {
+                      <span class="nota-marca nota-{{ n.status.toLowerCase() }}" [title]="'NFS-e ' + n.statusRotulo.toLowerCase()">
+                        <i class="fa-solid fa-receipt"></i> {{ n.numero ? 'NFS-e ' + n.numero : 'NFS-e' }}
+                      </span>
+                    }
+                  </td>
                   <td class="text-end text-nowrap acoes">
                     @if (c.status !== 'CANCELADA' && c.restante > 0) {
                       <button type="button" class="btn btn-sm btn-success" (click)="abrirRecebimento(c)"><i class="fa-solid fa-hand-holding-dollar me-1"></i> Receber</button>
@@ -302,6 +319,43 @@
               <p class="small text-muted">Nenhum recebimento.</p>
             }
             <p class="mt-2">Restante: <strong>{{ reais(d.restante) }}</strong></p>
+            @if (d.notaFiscal || fiscal()) {
+              <h6 class="mt-3">Nota fiscal de serviço</h6>
+            }
+            @if (d.notaFiscal; as n) {
+              <div class="nota-linha">
+                <span class="status-chip nota-{{ n.status.toLowerCase() }}">{{ n.statusRotulo }}</span>
+                @if (n.numero) { <strong>NFS-e nº {{ n.numero }}</strong> }
+                @if (n.ambiente === 'HOMOLOGACAO') { <span class="badge text-bg-warning">Homologação (sem valor fiscal)</span> }
+                <span class="ms-auto d-flex gap-1 flex-wrap">
+                  @if (n.urlPdf) {
+                    <a class="btn btn-sm btn-outline-secondary" [href]="n.urlPdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf me-1"></i> PDF</a>
+                  }
+                  @if (fiscal() && n.status === 'PROCESSANDO') {
+                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="atualizarNota(d)"><i class="fa-solid fa-rotate me-1"></i> Atualizar</button>
+                  }
+                  @if (fiscal() && n.status === 'AUTORIZADA') {
+                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="whatsappNota(d)"><i class="fa-brands fa-whatsapp me-1"></i> WhatsApp</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="enviarNota(d)"><i class="fa-regular fa-envelope me-1"></i> E-mail</button>
+                    @if (gestor) {
+                      <button type="button" class="btn btn-sm btn-outline-danger" (click)="cancelarNota(d)">Cancelar nota</button>
+                    }
+                  }
+                  @if (fiscal() && (n.status === 'ERRO' || n.status === 'CANCELADA') && d.status !== 'CANCELADA') {
+                    <button type="button" class="btn btn-sm btn-primary" (click)="abrirEmissao(d)"><i class="fa-solid fa-receipt me-1"></i> Emitir novamente</button>
+                  }
+                </span>
+              </div>
+              @if (n.status === 'ERRO') {
+                <p class="small text-danger mb-0 mt-1">A prefeitura recusou a nota. Veja o motivo em Financeiro › Notas fiscais, corrija e emita novamente.</p>
+              }
+            } @else if (fiscal() && d.status !== 'CANCELADA') {
+              <div class="nota-linha">
+                <span class="small text-muted">Nenhuma nota emitida para esta conta.</span>
+                <button type="button" class="btn btn-sm btn-primary ms-auto" (click)="abrirEmissao(d)"><i class="fa-solid fa-receipt me-1"></i> Emitir NFS-e</button>
+              </div>
+            }
+
             @if (d.comissaoFechada) {
               <p class="small text-muted mb-0"><i class="fa-solid fa-lock me-1"></i>Esta conta entrou numa comissão fechada. Para alterar ou cancelar, desfaça o fechamento em Comissões.</p>
             }
@@ -316,6 +370,56 @@
             @if (d.status !== 'CANCELADA' && d.restante > 0) {
               <button type="button" class="btn btn-success" (click)="abrirRecebimento(d)">Receber</button>
             }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ======================= Diálogo: emitir NFS-e ======================= -->
+  <!-- Fica depois do detalhe da conta: é aberto por cima dele, na mesma camada -->
+  @if (emissao(); as em) {
+    <div class="internacao-dialog-overlay">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header modal-escuro">
+            <div>
+              <span class="rotulo">{{ em.conta.descricao }}</span>
+              <h5 class="modal-title">Emitir NFS-e</h5>
+            </div>
+            <button type="button" class="btn-fechar" aria-label="Fechar" (click)="emissao.set(null)"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="modal-body">
+            @if (em.previa.ambiente === 'HOMOLOGACAO') {
+              <div class="alert alert-warning py-2 small">Ambiente de homologação: a nota é de teste e não tem valor fiscal.</div>
+            }
+            @for (a of em.previa.avisos; track a) {
+              <div class="alert alert-info py-2 small">{{ a }}</div>
+            }
+            <p class="small mb-2">
+              <span class="text-muted">Tomador:</span>
+              <strong>{{ em.previa.tomadorNome ?? 'Consumidor não identificado' }}</strong>
+              @if (em.previa.tomadorDocumento) { · {{ em.previa.tomadorDocumento }} }
+              @if (em.previa.tomadorEmail) { · {{ em.previa.tomadorEmail }} }
+            </p>
+            <div class="row g-2">
+              <div class="col-12 col-sm-5">
+                <label class="form-label">Valor do serviço *</label>
+                <input campoMoeda class="formControl" [(ngModel)]="em.valor" />
+                <div class="form-text">Total da conta: {{ reais(em.conta.total) }}</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Discriminação do serviço *</label>
+                <textarea class="formControl" rows="7" maxlength="2000" [(ngModel)]="em.discriminacao"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="emissao.set(null)">Cancelar</button>
+            <button type="button" class="btn btn-primary" [disabled]="salvando()" (click)="confirmarEmissao()">
+              @if (salvando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+              <i class="fa-solid fa-receipt me-1"></i> Emitir
+            </button>
           </div>
         </div>
       </div>

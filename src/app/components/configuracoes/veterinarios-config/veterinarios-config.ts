@@ -388,8 +388,9 @@ export class VeterinariosConfig implements OnInit {
     });
   }
 
-  /** Funcionários ativos (o autônomo não tem funcionários: a lista fica vazia). */
+  /** Funcionários ativos (o autônomo não tem funcionários e a API recusa a lista com 403: nem pede). */
   private carregarFuncionarios(): void {
+    if (this.userProfileService.ehAutonomo()) return;
     this.funcionarioService.listar(0, 200).subscribe({
       next: (data) =>
         this.funcionarios.set(

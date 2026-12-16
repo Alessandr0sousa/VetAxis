@@ -13,7 +13,7 @@ interface Edicao {
 /**
  * Planos das contas (somente ADMIN_SISTEMA): escolhe o plano de cada clínica/autônomo e
  * o vencimento. Plano pago vencido volta para os limites do Freemium. Liga e desliga os módulos
- * (ex.: Internação): por padrão como cortesia; "cobrar" põe o módulo na mensalidade (e no Asaas).
+ * (Internação e Fiscal): por padrão como cortesia; "cobrar" põe o módulo na mensalidade (e no Asaas).
  */
 @Component({
   selector: 'app-planos',

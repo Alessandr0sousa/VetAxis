@@ -1,7 +1,7 @@
 export type CodigoPlano = 'FREEMIUM' | 'AUTONOMO' | 'CLINICA_ESSENCIAL' | 'CLINICA_PROFISSIONAL';
 
-/** Módulos contratados à parte: Internação (só no Clínica Essencial; inclusa no Profissional). */
-export type CodigoModulo = 'INTERNACAO';
+/** Módulos contratados à parte: Internação (só no Clínica Essencial; inclusa no Profissional) e Fiscal (NFS-e, planos pagos). */
+export type CodigoModulo = 'INTERNACAO' | 'FISCAL';
 
 /** Telas que o plano inclui (o Freemium não tem agenda de exames e vacinas, histórico do pet nem financeiro). */
 export interface RecursosPlano {
@@ -13,6 +13,8 @@ export interface RecursosPlano {
   internacao: boolean;
   /** Abre as telas de internação: com o módulo ou, sem ele, só para consulta, alta e óbito. */
   internacaoLeitura: boolean;
+  /** NFS-e (módulo Fiscal). */
+  fiscal: boolean;
 }
 
 /** Módulo no catálogo de um plano. */

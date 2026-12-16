@@ -3,6 +3,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AgendamentoCompleto, TipoAgendamento, TipoAgendamentoLabels } from '@core/models';
 import { AgendamentosService } from '@features/agendamentos';
+import { PERFIS_ATENDIMENTO } from '@infrastructure/guards';
+import { UserProfileService } from '@infrastructure/storage';
 import {
   atendimentoConcluido,
   classeStatus,
@@ -27,6 +29,8 @@ import {
 export class AgendamentosDoDia {
   private readonly agendamentosService = inject(AgendamentosService);
   private readonly destroyRef = inject(DestroyRef);
+
+  private readonly atende = inject(UserProfileService).possuiPerfil(PERFIS_ATENDIMENTO);
 
   readonly tipo = input.required<TipoAgendamento>();
   readonly titulo = input.required<string>();
@@ -59,6 +63,9 @@ export class AgendamentosDoDia {
     return this.pendentes().filter((p) => p.dia !== dia);
   });
   readonly ehHoje = computed(() => this.dia().getTime() === this.hojeMeiaNoite().getTime());
+
+  /** Fora os serviços, só o veterinário ou o administrador atende (a API também recusa o atendente). */
+  readonly podeAtender = computed(() => this.tipo() === TipoAgendamento.SERVICO || this.atende);
 
   readonly classeStatus = classeStatus;
   readonly rotuloStatus = rotuloStatus;

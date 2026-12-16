@@ -7,6 +7,7 @@ import {
   loginRedirectGuard,
   planoGuard,
   roleGuard,
+  trocaSenhaGuard,
 } from '@infrastructure/guards';
 
 export const routes: Routes = [
@@ -37,12 +38,18 @@ export const routes: Routes = [
   {
     path: '',
     // O autônomo só acessa o Estoque (autonomoGuard redireciona o resto).
-    canActivateChild: [authGuard, autonomoGuard],
+    canActivateChild: [authGuard, trocaSenhaGuard, autonomoGuard],
     children: [
       {
         path: 'dashboard',
         title: 'Dashboard',
         loadComponent: () => import('./components/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      // Minha conta: única tela aberta enquanto a troca de senha estiver pendente
+      {
+        path: 'alterar-senha',
+        title: 'Alterar senha',
+        loadComponent: () => import('./components/alterar-senha/alterar-senha').then((m) => m.AlterarSenha),
       },
 
       // Cadastros
@@ -214,6 +221,13 @@ export const routes: Routes = [
         canActivate: [roleGuard, planoGuard('financeiro')],
         data: { roles: ['ADMIN_SISTEMA', 'ADMIN', 'ATENDENTE'] },
         loadComponent: () => import('./components/financeiro/faturamento/faturamento').then((m) => m.FinanceiroFaturamento),
+      },
+      {
+        path: 'financeiro/notas-fiscais',
+        title: 'Notas fiscais',
+        canActivate: [roleGuard, planoGuard('financeiro'), planoGuard('fiscal')],
+        data: { roles: ['ADMIN_SISTEMA', 'ADMIN', 'ATENDENTE'] },
+        loadComponent: () => import('./components/financeiro/notas-fiscais/notas-fiscais').then((m) => m.FinanceiroNotasFiscais),
       },
       {
         path: 'financeiro/despesas',

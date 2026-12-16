@@ -139,6 +139,7 @@
                 <div class="col-12 col-md-6 col-xl-3 form-field">
                   <label for="adminSenha" class="form-label">Senha *</label>
                   <input id="adminSenha" type="password" class="formControl" formControlName="password" autocomplete="new-password" [placeholder]="'Mínimo de ' + senhaMin + ' caracteres'" />
+                  <small class="text-muted">Provisória: ele cria a dele no primeiro acesso.</small>
                   @if (erro('admin.password'); as msg) { <div class="field-error">{{ msg }}</div> }
                 </div>
                 <div class="col-12 col-md-6 col-xl-3 form-field">

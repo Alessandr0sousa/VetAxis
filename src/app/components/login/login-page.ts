@@ -39,9 +39,9 @@ export class LoginPage {
 
     this.authService.autenticar(email, password).subscribe({
       next: (response) => this.handleLoginSuccess(response),
-      error: () => {
+      error: (err) => {
         this.loading.set(false);
-        this.errorMessage.set('E-mail ou senha inválidos. Verifique suas credenciais.');
+        this.errorMessage.set(this.mensagemDeErro(err?.status));
       },
     });
   }
@@ -64,6 +64,14 @@ export class LoginPage {
         this.errorMessage.set(err?.error?.message ?? 'Não foi possível entrar com o Google. Tente de novo.');
       },
     });
+  }
+
+  /** Só culpa a senha quando a API recusou o login (401). */
+  private mensagemDeErro(status?: number): string {
+    if (status === 401) return 'E-mail ou senha inválidos. Verifique suas credenciais.';
+    if (status === 429) return 'Muitas tentativas. Aguarde um minuto e tente de novo.';
+    if (!status) return 'Não foi possível conectar ao servidor. Verifique sua internet e tente de novo.';
+    return 'Não foi possível entrar agora. Tente de novo em instantes.';
   }
 
   private handleLoginSuccess(response: AuthResponse): void {

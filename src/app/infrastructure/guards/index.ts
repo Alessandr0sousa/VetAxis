@@ -7,3 +7,4 @@ export * from './role.guard';
 export * from './perfis';
 export * from './autonomo.guard';
 export * from './plano.guard';
+export * from './troca-senha.guard';

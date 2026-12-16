@@ -98,8 +98,8 @@ export class Cirurgias {
     }
 
     this.agendamentoService.atualizarAgendamento(atualizado).subscribe({
-      error: () => {
-        this.alertService.error('Erro ao iniciar cirurgia');
+      error: (err) => {
+        this.alertService.error(err?.error?.message || 'Erro ao iniciar cirurgia');
         this.voltarParaLista();
       },
     });
@@ -112,7 +112,7 @@ export class Cirurgias {
         this.voltarParaLista();
         this.lista()?.recarregar();
       },
-      error: () => this.alertService.error('Erro ao finalizar cirurgia'),
+      error: (err) => this.alertService.error(err?.error?.message || 'Erro ao finalizar cirurgia'),
     });
   }
 }

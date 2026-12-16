@@ -76,6 +76,11 @@
             <i class="fa-regular fa-image"></i> Logo da clínica
           </button>
         }
+        @if (!user().google) {
+          <a class="user-dropdown-item" role="menuitem" routerLink="/alterar-senha" (click)="menuUsuarioAberto.set(false)">
+            <i class="fa-solid fa-key"></i> Alterar senha
+          </a>
+        }
         <button type="button" class="user-dropdown-item text-danger" role="menuitem" (click)="sair()">
           <i class="fa-solid fa-right-from-bracket"></i> Sair
         </button>
