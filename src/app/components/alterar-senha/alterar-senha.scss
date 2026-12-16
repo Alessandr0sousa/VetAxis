@@ -1,0 +1,52 @@
+.alterar-senha { max-width: 560px; }
+
+/* Sem a barra e o menu, a tela fica no centro e rola sozinha (o body não rola) */
+:host(.obrigatoria) {
+  display: block;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+
+  .alterar-senha {
+    margin: 0 auto;
+    padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.senha-campos {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.senha-requisitos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.3rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--va-text-muted);
+
+  i { width: 1.1rem; }
+  .ok { color: #17695f; }
+}
+
+.senha-mostrar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  font-size: 0.88rem;
+}
+
+.senha-erro {
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #fecaca;
+  border-radius: var(--va-radius-sm, 6px);
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.88rem;
+}

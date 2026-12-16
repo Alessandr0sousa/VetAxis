@@ -82,6 +82,7 @@
                 <h5>Senha</h5>
                 <small>
                   {{ editando() ? 'Deixe em branco para manter a senha atual.' : 'Mínimo de ' + senhaMin + ' caracteres.' }}
+                  @if (!ehProprioUsuario()) { A senha é provisória: o usuário cria a dele no próximo acesso. }
                 </small>
               </header>
               <div class="row g-3">
