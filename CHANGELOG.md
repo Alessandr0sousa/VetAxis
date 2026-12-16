@@ -8,7 +8,9 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
-Exige a API com `PUT /auth/senha` (publicar a API e o frontend juntos).
+## [2.26.0] - 2026-12-15
+
+Compatível com a API Vetlume 2.26.0.
 
 ### Adicionado
 - Tela Alterar senha (menu do usuário): pede a senha atual e mostra os requisitos da nova (8 caracteres ou mais, maiúscula, minúscula, número e símbolo). Não aparece para quem entra pelo Google.
