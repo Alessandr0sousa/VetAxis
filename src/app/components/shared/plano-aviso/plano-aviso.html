@@ -1,7 +1,8 @@
 @if (plano(); as p) {
   @if (compacto()) {
-    <a class="plano-compacto" [class.alerta]="!!mensagem()" [routerLink]="podeMudar ? '/meu-plano' : null" [title]="podeMudar ? 'Ver planos' : ''">
-      <strong>Plano {{ p.planoRotulo }}</strong>
+    <a class="plano-compacto" [class.alerta]="!!mensagem()" [routerLink]="rotaPlano" [title]="rotaPlano ? 'Ver planos' : ''">
+      <strong>Plano {{ p.planoEfetivoRotulo }}</strong>
+      @if (p.vencido) { <small>{{ p.planoRotulo }} venceu em {{ data(p.vencimento) }}</small> }
       <span>
         {{ p.uso.usuarios }}/{{ p.limites.usuarios }} usuário{{ p.limites.usuarios > 1 ? 's' : '' }}
         <i class="sep">·</i>
@@ -13,10 +14,10 @@
   <aside class="plano-aviso" [class.destaque]="!!mensagem()" aria-label="Plano da conta">
     <div class="plano-nome">
       <i class="fa-solid fa-tags"></i>
-      <span>Plano <strong>{{ p.planoRotulo }}</strong></span>
+      <span>Plano <strong>{{ p.planoEfetivoRotulo }}</strong></span>
       @if (p.vencimento && !p.vencido) { <span class="detalhe">· vence em {{ data(p.vencimento) }}</span> }
-      @if (podeMudar) {
-        <a routerLink="/meu-plano" class="btn btn-sm btn-outline-primary ms-2">
+      @if (rotaPlano) {
+        <a [routerLink]="rotaPlano" class="btn btn-sm btn-outline-primary ms-2">
           <i class="fa-solid fa-arrow-up-right-dots me-1"></i> Mudar de plano
         </a>
       }
@@ -38,7 +39,7 @@
     </div>
     @if (mensagem()) {
       <p class="plano-mensagem">
-        <i class="fa-solid fa-triangle-exclamation"></i> {{ mensagem() }} {{ podeMudar ? 'Veja os planos em “Mudar de plano”.' : 'Fale com o administrador da clínica para mudar de plano.' }}
+        <i class="fa-solid fa-triangle-exclamation"></i> {{ mensagem() }} {{ rotaPlano ? 'Veja os planos em “Mudar de plano”.' : 'Fale com o administrador da clínica para mudar de plano.' }}
       </p>
     }
   </aside>

@@ -21,9 +21,9 @@
     <div class="situacao card">
       <div class="card-body">
         <div>
-          Plano atual: <strong>{{ d.conta.planoRotulo }}</strong>
+          Plano atual: <strong>{{ d.conta.planoEfetivoRotulo }}</strong>
           @if (d.conta.vencido) {
-            <span class="text-danger"> · venceu (a conta está com os limites do {{ d.conta.planoEfetivoRotulo }})</span>
+            <span class="text-danger"> · o plano {{ d.conta.planoRotulo }} venceu em {{ data(d.conta.vencimento) }}</span>
           } @else if (d.conta.vencimento) {
             <span class="text-muted"> · vale até {{ data(d.conta.vencimento) }}</span>
           }

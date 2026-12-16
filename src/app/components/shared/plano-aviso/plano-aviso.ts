@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, si
 import { RouterLink } from '@angular/router';
 import { PlanoConta, PlanoService } from '@features/planos';
 import { UserProfileService } from '@infrastructure/storage';
-import { AVISAR_VENCIMENTO_EM_DIAS, diasParaVencer } from '../plano-vencimento/plano-vencimento';
+import { AVISAR_VENCIMENTO_EM_DIAS, diasParaVencer, rotaParaMudarPlano } from '../plano-vencimento/plano-vencimento';
 
 /** Limites mostrados além de usuários e pets (só aparecem os que o plano limita). */
 const OUTROS_LIMITES: { chave: 'clientes' | 'servicos' | 'medicamentos' | 'produtos' | 'agendamentosMes' | 'orcamentosMes' | 'diasEscala'; icone: string; rotulo: string }[] = [
@@ -33,8 +33,8 @@ export class PlanoAviso implements OnInit {
   readonly compacto = input(false);
 
   readonly plano = signal<PlanoConta | null>(null);
-  /** Quem pode mudar de plano: o autônomo e o ADMIN da clínica. */
-  readonly podeMudar = inject(UserProfileService).possuiPerfil(['ADMIN']);
+  /** Quem pode mudar de plano: o autônomo, o ADMIN da clínica e o ADMIN_SISTEMA. */
+  readonly rotaPlano = rotaParaMudarPlano(inject(UserProfileService));
 
   readonly diasParaVencer = computed(() => diasParaVencer(this.plano()));
 

@@ -13,11 +13,11 @@ describe('PlanoVencimento', () => {
     return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
   }
 
-  async function montar(dados: Partial<PlanoConta>, podeMudar = true): Promise<HTMLElement> {
+  async function montar(dados: Partial<PlanoConta>, role = 'ADMIN'): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [PlanoVencimento],
       providers: [
-        { provide: UserProfileService, useValue: { possuiPerfil: () => podeMudar } },
+        { provide: UserProfileService, useValue: { possuiPerfil: (roles: string[]) => roles.includes(role) } },
         provideRouter([]),
         provideZonelessChangeDetection(),
       ],
@@ -58,8 +58,14 @@ describe('PlanoVencimento', () => {
     expect(pagante).not.toContain('bloqueados');
   });
 
+  it('o ADMIN_SISTEMA muda o plano na tela Planos', async () => {
+    const el = await montar({ vencimento: emDias(1) }, 'ADMIN_SISTEMA');
+    expect(el.querySelector('a')?.getAttribute('href')).toBe('/configuracoes/planos');
+    expect(el.textContent).not.toContain('Fale com o administrador');
+  });
+
   it('quem não pode mudar o plano é orientado a falar com o administrador', async () => {
-    const el = await montar({ vencimento: emDias(3) }, false);
+    const el = await montar({ vencimento: emDias(3) }, 'ATENDENTE');
     expect(el.querySelector('a')).toBeNull();
     expect(el.textContent).toContain('. Fale com o administrador da clínica');
   });
