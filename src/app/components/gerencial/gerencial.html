@@ -305,9 +305,9 @@
                           <div class="sub">{{ c.email }}@if (c.telefone) { · {{ c.telefone }} }</div>
                         </td>
                         <td>
-                          {{ c.planoRotulo }}
+                          {{ c.vencido ? 'Freemium' : c.planoRotulo }}
                           @if (c.vencido) {
-                            <span class="status-chip status-cancelada">Vencido em {{ data(c.vencimento) }}</span>
+                            <span class="status-chip status-cancelada">{{ c.planoRotulo }} vencido em {{ data(c.vencimento) }}</span>
                           } @else if (c.vencimento) {
                             <div class="sub">até {{ data(c.vencimento) }}</div>
                           }

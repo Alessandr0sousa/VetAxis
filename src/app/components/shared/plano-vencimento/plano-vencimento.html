@@ -3,10 +3,10 @@
     <i class="icone fa-solid" [class.fa-clock]="!a.vencido" [class.fa-triangle-exclamation]="a.vencido" aria-hidden="true"></i>
     <div class="texto">
       <strong>{{ a.titulo }}</strong>
-      <span>{{ a.detalhe }}@if (!podeMudar) { Fale com o administrador da clínica para atualizar o plano.}</span>
+      <span>{{ a.detalhe }}@if (!rotaPlano) { Fale com o administrador da clínica para atualizar o plano.}</span>
     </div>
-    @if (podeMudar) {
-      <a routerLink="/meu-plano" class="btn btn-primary">
+    @if (rotaPlano) {
+      <a [routerLink]="rotaPlano" class="btn btn-primary">
         <i class="fa-solid fa-arrow-up-right-dots me-1"></i> Atualizar plano
       </a>
     }

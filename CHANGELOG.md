@@ -8,6 +8,14 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.28.1] - 2026-12-16
+
+Compatível com a API Vetlume 2.28.1.
+
+### Corrigido
+- Plano vencido: o Dashboard, **Meu plano** e o Gerencial mostram **Freemium**, que é o que vale, com o plano que venceu e a data, no lugar de só o nome do plano contratado.
+- Alerta de vencimento: o botão **Atualizar plano** aparece também para o administrador do sistema e abre **Configurações › Planos**. O quadro do plano no topo do Dashboard segue a mesma regra.
+
 ## [2.28.0] - 2026-12-16
 
 Compatível com a API Vetlume 2.28.0.

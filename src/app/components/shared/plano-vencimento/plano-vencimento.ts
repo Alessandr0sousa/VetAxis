@@ -15,9 +15,15 @@ export function diasParaVencer(plano: PlanoConta | null): number | null {
   return Math.round((new Date(a, m - 1, d).getTime() - hoje.getTime()) / 86_400_000);
 }
 
+/** Tela em que o usuário muda o plano da conta: ADMIN e autônomo assinam; o ADMIN_SISTEMA define. null = não pode. */
+export function rotaParaMudarPlano(perfil: UserProfileService): string | null {
+  if (perfil.possuiPerfil(['ADMIN'])) return '/meu-plano';
+  return perfil.possuiPerfil(['ADMIN_SISTEMA']) ? '/configuracoes/planos' : null;
+}
+
 /**
  * Alerta da tela inicial: quantos dias faltam para o plano vencer (ou que já venceu), o que muda
- * na conta e o botão para atualizar o plano (autônomo e ADMIN da clínica).
+ * na conta e o botão para atualizar o plano (autônomo, ADMIN da clínica e ADMIN_SISTEMA).
  */
 @Component({
   selector: 'app-plano-vencimento',
@@ -28,7 +34,7 @@ export function diasParaVencer(plano: PlanoConta | null): number | null {
 })
 export class PlanoVencimento {
   readonly plano = input<PlanoConta | null>(null);
-  readonly podeMudar = inject(UserProfileService).possuiPerfil(['ADMIN']);
+  readonly rotaPlano = rotaParaMudarPlano(inject(UserProfileService));
 
   readonly alerta = computed(() => {
     const p = this.plano();
