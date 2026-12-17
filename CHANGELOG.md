@@ -8,6 +8,13 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.29.0] - 2026-12-17
+
+Compatível com a API Vetlume 2.29.0.
+
+### Adicionado
+- Notificações no celular para o veterinário autônomo: no Dashboard, o quadro **Ativar notificações** inscreve o aparelho para receber o lembrete de cada agendamento 48h e 24h antes e, a partir de 10 dias antes do vencimento do plano, um aviso por dia até renovar. Tocar na notificação abre a Agenda ou **Meu plano**. No iPhone, só com o Vetlume instalado na Tela de Início. A inscrição continua depois de sair do sistema; **Desativar** desliga o aparelho. Clínicas não recebem.
+
 ## [2.28.1] - 2026-12-16
 
 Compatível com a API Vetlume 2.28.1.

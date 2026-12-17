@@ -17,6 +17,7 @@ import { formatarDataBR, obterStatusAgendamento } from '@shared/utils';
 import { RouterLink } from '@angular/router';
 import { PlanoAviso } from '../shared/plano-aviso/plano-aviso';
 import { PlanoVencimento } from '../shared/plano-vencimento/plano-vencimento';
+import { NotificacoesPush } from '../shared/notificacoes-push/notificacoes-push';
 import { VacinasAVencer } from './vacinas-a-vencer/vacinas-a-vencer';
 import { Subject, forkJoin, interval, of } from 'rxjs';
 import { startWith, takeUntil } from 'rxjs/operators';
@@ -24,7 +25,7 @@ import { startWith, takeUntil } from 'rxjs/operators';
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterLink, PlanoAviso, PlanoVencimento, VacinasAVencer],
+  imports: [CommonModule, RouterLink, PlanoAviso, PlanoVencimento, NotificacoesPush, VacinasAVencer],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
