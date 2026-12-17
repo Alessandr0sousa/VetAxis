@@ -12,6 +12,10 @@
 
   <app-plano-vencimento [plano]="avisoPlano.plano()"></app-plano-vencimento>
 
+  @if (ehAutonomo) {
+    <app-notificacoes-push></app-notificacoes-push>
+  }
+
   <section class="kpi-grid" aria-label="Resumo numérico do sistema">
     <a class="kpi-card" routerLink="/clientes">
       <span class="kpi-icon kpi-teal"><i class="fa-solid fa-user"></i></span>
