@@ -32,6 +32,8 @@
   @case ('ativado') {
     <p class="notificacoes-ativas">
       <i class="fa-solid fa-bell me-1" aria-hidden="true"></i> Notificações ativadas neste aparelho.
+      <button type="button" class="btn btn-link btn-sm p-0 align-baseline" [disabled]="enviando()" (click)="testar()">Enviar teste</button>
+      ·
       <button type="button" class="btn btn-link btn-sm p-0 align-baseline" [disabled]="enviando()" (click)="desativar()">Desativar</button>
     </p>
   }

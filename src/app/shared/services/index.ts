@@ -7,4 +7,4 @@ export { IbgeService } from './ibge.service';
 export type { Estado } from './ibge.service';
 export { GoogleIdentityService } from './google-identity.service';
 export { NotificacoesPushService } from './notificacoes-push.service';
-export type { SituacaoPush } from './notificacoes-push.service';
+export type { ResultadoTestePush, SituacaoPush } from './notificacoes-push.service';

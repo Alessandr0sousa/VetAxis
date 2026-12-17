@@ -8,6 +8,13 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.29.1] - 2026-12-17
+
+Compatível com a API Vetlume 2.29.1.
+
+### Adicionado
+- Notificações no celular: com as notificações ativadas, o Dashboard do autônomo tem **Enviar teste**, que manda uma notificação na hora e, se o serviço de push recusar, mostra o motivo. Se as chaves do push forem trocadas no servidor, o aparelho refaz a inscrição sozinho ao abrir o Dashboard.
+
 ## [2.29.0] - 2026-12-17
 
 Compatível com a API Vetlume 2.29.0.
