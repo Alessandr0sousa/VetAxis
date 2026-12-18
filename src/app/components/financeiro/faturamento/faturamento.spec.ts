@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { Conta, PreviaNotaFiscal } from '@features/financeiro';
 import { AlertService } from '@shared/services';
+import { navegacaoWhatsapp } from '@shared/utils';
 import { FinanceiroFaturamento } from './faturamento';
 
 describe('FinanceiroFaturamento', () => {
@@ -36,7 +37,7 @@ describe('FinanceiroFaturamento', () => {
     expect(responder()).toContain('PAGA|20');
   });
 
-  it('abre o WhatsApp com a mensagem da nota e fecha a aba se a API recusar', () => {
+  it('abre o WhatsApp Desktop com a mensagem da nota e avisa se a API recusar', () => {
     TestBed.configureTestingModule({
       imports: [FinanceiroFaturamento],
       providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -44,20 +45,24 @@ describe('FinanceiroFaturamento', () => {
     const http = TestBed.inject(HttpTestingController);
     const componente = TestBed.createComponent(FinanceiroFaturamento).componentInstance;
     const conta = { id: 1, notaFiscal: { id: 9, status: 'AUTORIZADA' } } as unknown as Conta;
-    const aba = { location: { href: '' }, close: jasmine.createSpy('close') };
-    spyOn(window, 'open').and.returnValue(aba as unknown as Window);
+    const ir = spyOn(navegacaoWhatsapp, 'ir');
     const erro = spyOn(TestBed.inject(AlertService), 'error');
     const pedido = () => http.expectOne((r) => r.method === 'POST' && r.url.endsWith('/financeiro/notas-fiscais/9/whatsapp'));
+    jasmine.clock().install();
+    try {
+      componente.whatsappNota(conta);
+      pedido().flush({ telefone: null, mensagem: 'Olá!', link: 'https://x/d.pdf', url: 'https://wa.me/?text=Ol%C3%A1!' });
+      expect(ir).toHaveBeenCalledWith('whatsapp://send?text=Ol%C3%A1%21');
+      window.dispatchEvent(new Event('blur')); // o aplicativo assumiu o foco
+      jasmine.clock().tick(2000);
 
-    componente.whatsappNota(conta);
-    pedido().flush({ telefone: null, mensagem: 'Olá!', link: 'https://x/d.pdf', url: 'https://wa.me/?text=Ol%C3%A1!' });
-    expect(aba.location.href).toBe('https://wa.me/?text=Ol%C3%A1!');
-    expect(aba.close).not.toHaveBeenCalled();
-
-    componente.whatsappNota(conta);
-    pedido().flush({ message: 'Só é possível enviar uma nota autorizada' }, { status: 400, statusText: 'Bad Request' });
-    expect(aba.close).toHaveBeenCalled();
-    expect(erro).toHaveBeenCalledWith('Só é possível enviar uma nota autorizada');
+      componente.whatsappNota(conta);
+      pedido().flush({ message: 'Só é possível enviar uma nota autorizada' }, { status: 400, statusText: 'Bad Request' });
+      expect(erro).toHaveBeenCalledWith('Só é possível enviar uma nota autorizada');
+      expect(ir).toHaveBeenCalledTimes(1);
+    } finally {
+      jasmine.clock().uninstall();
+    }
   });
 
   it('abre a emissão da NFS-e por cima do detalhe da conta', () => {
