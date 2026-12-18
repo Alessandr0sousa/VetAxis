@@ -8,6 +8,13 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.30.0] - 2026-12-17
+
+Compatível com a API Vetlume 2.30.0.
+
+### Alterado
+- WhatsApp no computador: os botões de Orçamentos, Faturamento e Notas fiscais abrem direto o WhatsApp Desktop, com a mensagem pronta, sem passar pela página do WhatsApp no navegador. Sem o aplicativo instalado, abre o WhatsApp Web (se o navegador bloquear a aba, pergunta antes). No celular nada muda.
+
 ## [2.29.1] - 2026-12-17
 
 Compatível com a API Vetlume 2.29.1.
