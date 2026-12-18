@@ -13,8 +13,8 @@ Ela oferece um **menu lateral responsivo** que se adapta ao tamanho da tela e in
 
 ### Backend
 O backend é responsável por fornecer os dados e autenticação da aplicação.  
-- **Node.js + Express** (API REST)  
-- **Banco de Dados**: PostgreSQL ou MySQL  
+- **Laravel 12 / PHP 8.4** (API REST, repositório `vetlumeBack/vetlume_php`)  
+- **Banco de Dados**: MySQL  
 - **Autenticação**: JWT (JSON Web Token) para login seguro  
 - **Serviços**: CRUD de clientes, pets, internações, estoque e financeiro  
 
@@ -46,6 +46,8 @@ src/
 - **Estoque**: gerenciamento de medicamentos e insumos, com baixa automática nos atendimentos (veja abaixo).  
 - **Financeiro**: controle de receitas e despesas.  
 - **Autenticação**: login seguro com JWT.  
+- **Notificações no celular** (veterinário autônomo): ativadas no Dashboard; lembretes 48h e 24h antes dos agendamentos e aviso diário de vencimento do plano. Usam o service worker ([public/sw.js](public/sw.js)), que só é registrado fora do `localhost`; no iPhone, só com o app instalado na Tela de Início.  
+- **WhatsApp**: orçamentos, faturamento e notas fiscais enviam mensagem pronta. No computador, abre direto o WhatsApp Desktop (`whatsapp://`) e, se ele não estiver instalado, o WhatsApp Web; no celular, o app (veja [whatsapp.utils.ts](src/app/shared/utils/whatsapp.utils.ts)).  
 
 ### Estoque nos atendimentos
 - **Vacinas**: no agendamento e na aplicação, a vacina pode ser escolhida do estoque (medicamentos ativos de categoria *Vacina*). O front envia `estoqueItemId` e `doseQuantidade` (quanto sai por aplicação, na unidade de uso do item). Nome, fabricante, lote e validade vêm do item e ficam somente leitura. A baixa acontece quando a vacina é aplicada; vacinas sem item continuam sendo informadas à mão.
