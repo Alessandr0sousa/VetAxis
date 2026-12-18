@@ -16,6 +16,7 @@ import { EstoqueService, ItemEstoque } from '@features/estoque';
 import { RecursosDoPlanoService } from '@features/planos';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
+import { abrirWhatsapp } from '@shared/utils';
 import { CampoMoedaDirective } from '@shared/directives';
 import { Cliente } from '../models/cliente';
 import { Pet } from '../models/pet';
@@ -434,23 +435,22 @@ export class Orcamentos implements OnInit {
 
   /** Abre o WhatsApp com a mensagem e o link do PDF (sem telefone, o WhatsApp pede o contato). */
   whatsapp(o: OrcamentoResumo): void {
-    const janela = window.open('', '_blank');
-    this.service.whatsapp(o.id, null).subscribe({
-      next: (msg) => {
-        if (janela) {
-          janela.location.href = msg.url;
-        } else {
-          window.location.href = msg.url;
-        }
+    abrirWhatsapp(this.service.whatsapp(o.id, null), {
+      aoAbrir: () => {
         this.carregar(this.pagina());
         if (this.detalhe()?.id === o.id) this.service.buscar(o.id).subscribe((orc) => this.detalhe.set(orc));
       },
-      error: (err) => {
-        janela?.close();
-        this.alert.error(err?.error?.message ?? 'Não foi possível montar a mensagem do WhatsApp.');
-      },
+      aoFalhar: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível montar a mensagem do WhatsApp.'),
+      semApp: this.whatsappWeb,
     });
   }
+
+  /** WhatsApp Desktop não abriu e o navegador bloqueou a aba do WhatsApp Web: abre com um clique. */
+  private readonly whatsappWeb = (web: string): void => {
+    void this.alert.confirm('O WhatsApp não abriu neste computador. Abrir pelo WhatsApp Web?', 'WhatsApp').then((ok) => {
+      if (ok) window.open(web, '_blank');
+    });
+  };
 
   // ======================= Decisão =======================
   abrirAprovacao(o: Orcamento): void {

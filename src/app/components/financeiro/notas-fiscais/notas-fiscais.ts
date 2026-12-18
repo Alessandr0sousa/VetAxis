@@ -6,7 +6,7 @@ import {
 } from '@features/financeiro';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService, ViaCepService } from '@shared/services';
-import { abrirEmOutraAba } from '@shared/utils';
+import { abrirWhatsapp } from '@shared/utils';
 
 /** Filtro de situação da lista, em botões com a contagem (como em Faturamento). */
 const SITUACOES: { status: '' | StatusNotaFiscal; rotulo: string; icone: string; classe: string }[] = [
@@ -148,9 +148,18 @@ export class FinanceiroNotasFiscais implements OnInit {
 
   /** Abre o WhatsApp com a mensagem e o link do PDF (sem telefone, o WhatsApp pede o contato). */
   whatsapp(n: NotaFiscal): void {
-    abrirEmOutraAba(this.service.whatsappNotaFiscal(n.id), (err) =>
-      this.alert.error(err?.error?.message ?? 'Não foi possível montar a mensagem do WhatsApp.'));
+    abrirWhatsapp(this.service.whatsappNotaFiscal(n.id), {
+      aoFalhar: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível montar a mensagem do WhatsApp.'),
+      semApp: this.whatsappWeb,
+    });
   }
+
+  /** WhatsApp Desktop não abriu e o navegador bloqueou a aba do WhatsApp Web: abre com um clique. */
+  private readonly whatsappWeb = (web: string): void => {
+    void this.alert.confirm('O WhatsApp não abriu neste computador. Abrir pelo WhatsApp Web?', 'WhatsApp').then((ok) => {
+      if (ok) window.open(web, '_blank');
+    });
+  };
 
   private substituir(nota: NotaFiscal): void {
     this.notas.update((l) => l.map((n) => (n.id === nota.id ? nota : n)));

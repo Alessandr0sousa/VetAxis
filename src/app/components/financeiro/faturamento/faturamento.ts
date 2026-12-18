@@ -9,7 +9,7 @@ import { RecursosDoPlanoService } from '@features/planos';
 import { UserProfileService } from '@infrastructure/storage';
 import { AlertService } from '@shared/services';
 import { CampoMoedaDirective } from '@shared/directives';
-import { abrirEmOutraAba, classeStatus, rotuloStatus } from '@shared/utils';
+import { abrirWhatsapp, classeStatus, rotuloStatus } from '@shared/utils';
 
 type Aba = 'aFaturar' | 'contas';
 
@@ -328,9 +328,18 @@ export class FinanceiroFaturamento implements OnInit {
   whatsappNota(conta: Conta): void {
     const nota = conta.notaFiscal;
     if (!nota) return;
-    abrirEmOutraAba(this.service.whatsappNotaFiscal(nota.id), (err) =>
-      this.alert.error(err?.error?.message ?? 'Não foi possível montar a mensagem do WhatsApp.'));
+    abrirWhatsapp(this.service.whatsappNotaFiscal(nota.id), {
+      aoFalhar: (err) => this.alert.error(err?.error?.message ?? 'Não foi possível montar a mensagem do WhatsApp.'),
+      semApp: this.whatsappWeb,
+    });
   }
+
+  /** WhatsApp Desktop não abriu e o navegador bloqueou a aba do WhatsApp Web: abre com um clique. */
+  private readonly whatsappWeb = (web: string): void => {
+    void this.alert.confirm('O WhatsApp não abriu neste computador. Abrir pelo WhatsApp Web?', 'WhatsApp').then((ok) => {
+      if (ok) window.open(web, '_blank');
+    });
+  };
 
   private reabrirDetalhe(contaId: number): void {
     this.service.conta(contaId).subscribe({ next: (c) => this.detalhe.set(c) });
