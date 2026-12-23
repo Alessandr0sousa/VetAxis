@@ -8,6 +8,13 @@ correções a *patch*. O frontend e a API Vetlume compartilham a mesma numeraç�
 
 ## [Não lançado]
 
+## [2.30.1] - 2026-12-23
+
+Compatível com a API Vetlume 2.30.1.
+
+### Alterado
+- Só a numeração, para acompanhar a API: a correção das notificações no iPhone está nela.
+
 ## [2.30.0] - 2026-12-17
 
 Compatível com a API Vetlume 2.30.0.
